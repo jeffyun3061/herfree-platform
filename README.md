@@ -74,6 +74,35 @@ herfree-platform/
 
 ---
 
+## Mac에서 UI/UX 미리보기
+
+JDK 17과 Node.js 22를 준비합니다. 본인 포크를 클론한 폴더에서 원본 저장소를 처음 한 번만 upstream으로 등록합니다.
+
+```sh
+git remote add upstream https://github.com/jeffyun3061/herfree-platform.git
+git fetch upstream develop
+git switch --no-track -c feature/uiux upstream/develop
+```
+
+첫 번째 터미널에서 로컬 API를 시작합니다.
+
+```sh
+cd backend
+sh ./gradlew --console plain -I ../scripts/uiux.gradle uiPreview
+```
+
+서버 시작 후 두 번째 터미널에서 같은 저장소 루트로 이동해 실행합니다.
+
+```sh
+cd frontend
+npm ci
+API_REWRITE_TARGET=http://127.0.0.1:8080 npx next dev --hostname localhost --port 3000
+```
+
+[로컬 화면](http://localhost:3000)에서 첫 터미널의 `LOCAL PREVIEW` 줄에 표시된 일반 회원 계정과 임시 비밀번호로 로그인합니다.
+별도 설정 파일은 필요 없습니다. H2 메모리 DB의 예시 데이터는 종료하면 사라집니다. 실제 메일 발송과 S3 파일 업로드는 지원하지 않습니다.
+작업을 커밋한 후 `git push -u origin feature/uiux`로 포크에 올리고 원본 저장소의 `develop`을 대상으로 PR을 엽니다.
+
 ## 로컬 실행
 
 **사전 요구:** JDK 17+, Node 20+, Docker(또는 MySQL 8), Git

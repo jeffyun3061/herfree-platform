@@ -386,17 +386,10 @@ class PostServiceTest {
     }
 
     @Test
-    void guestConcernKeywordSearchPreservesAnonymousVisibilityScope() {
-        Pageable pageable = PageRequest.of(0, 15);
-        Board board = buildBoard("ANONYMOUS_QUESTION");
-        given(boardRepository.findById(1L)).willReturn(Optional.of(board));
-        given(postFulltextSearchRepository.searchBoardPosts(eq(1L), eq("고민"), isNull(), any(), any(), eq(pageable)))
-                .willReturn(Page.empty(pageable));
-
-        postService.getPosts(1L, "고민", pageable, null, "week");
-
-        verify(postFulltextSearchRepository).searchBoardPosts(
-                1L, "고민", null, PostListSort.LATEST, PostListPeriod.WEEK, pageable);
+    void guestConcernKeywordSearchIsBlockedBeforeQueryingContent() {
+        var page = postService.getPosts(1L, "고민", PageRequest.of(0, 15), null, "week");
+        assertThat(page.getTotalElements()).isZero();
+        verifyNoInteractions(postFulltextSearchRepository);
     }
 
     @Test

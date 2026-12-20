@@ -9,9 +9,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBackNavigationGuard } from '@/hooks/useBackNavigationGuard';
 import { shouldShowBottomNav, shouldShowShellHeader } from '@/lib/navigation';
 import { AppNoticeToast } from '@/components/ui/AppNoticeToast';
-import { cn } from '@/lib/cn';
 import { AdminMfaBoundary } from '@/components/admin/AdminMfaBoundary';
 import { isStaff } from '@/domain/user/types';
+import { cn } from '@/lib/cn';
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -22,20 +22,26 @@ export function AppShell({ children }: AppShellProps) {
   const { isLoggedIn, user } = useAuth();
   useBackNavigationGuard();
   const isAdminPage = pathname.startsWith('/admin');
+  const isCommunityReader = pathname === '/community/write' || pathname.startsWith('/community/write/') || pathname.startsWith('/community/posts/');
+  const isCommunityPage = pathname === '/community' || pathname.startsWith('/community/');
+  const usesReadingPalette = isCommunityPage || pathname.startsWith('/contents/');
   const showNav = shouldShowBottomNav(pathname);
   const showHeader = shouldShowShellHeader(pathname) && (pathname !== '/' || isLoggedIn);
+
   const operatorCommunity = isStaff(user?.role) && (pathname === '/' ||
     ['/community', '/inquiry', '/consult'].some((root) => pathname === root || pathname.startsWith(`${root}/`)));
 
   return (
     <PageHeaderProvider>
-      <div className="app-canvas">
+      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas')}>
         <AppHeader visible={showHeader} desktopOnly />
-        <div className={cn('app-phone-shell', isAdminPage && 'admin-shell')}>
+        <div className={cn('app-phone-shell', isAdminPage && 'admin-shell', isCommunityReader && 'community-reader-shell')}>
           <AppHeader visible={showHeader} mobileOnly />
           <main
             className={cn(
-              'min-h-[100dvh] bg-[#F3EDE3]',
+              'min-h-[100dvh]',
+              usesReadingPalette ? 'bg-[#F8F5EF]' : 'bg-[#F3EDE3]',
+              !isCommunityReader && 'lg:min-h-[min(844px,calc(100vh-4rem))]',
               showNav && 'hf-main-with-bottom-nav',
             )}
           >

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const boards=[{id:1,name:'공지',boardType:'NOTICE'},{id:2,name:'자유게시판',boardType:'FREE'},{id:23,name:'익명 고민',boardType:'ANONYMOUS_QUESTION'}];
-const detail={id:11,boardId:23,boardName:'익명 고민',title:'같은 고민을 나눠요',content:'혼자 고민했던 이야기를 나눕니다.\n경험을 듣고 싶어요.',authorNickname:'익명',viewCount:1,visibility:'PUBLIC',isAnonymous:true,isMyPost:false,readable:true,shareable:true,imageUrl:null,staffReplied:true,createdAt:'2026-10-14T01:00:00Z',updatedAt:'2026-10-14T01:00:00Z'};
+const detail={id:11,boardId:23,boardName:'익명 고민',title:'같은 고민을 나눠요',content:'혼자 고민했던 이야기를 나눕니다.\n경험을 듣고 싶어요.',authorNickname:'익명',viewCount:1,visibility:'PUBLIC',isAnonymous:true,isMyPost:false,readable:true,imageUrl:null,staffReplied:true,createdAt:'2026-10-14T01:00:00Z',updatedAt:'2026-10-14T01:00:00Z'};
 const post={...detail,boardType:'ANONYMOUS_QUESTION',contentPreview:'혼자 고민했던 이야기를 나눕니다.',commentCount:2,reactionCount:0};
 const paged=(content:unknown[])=>({content,totalElements:content.length,totalPages:content.length?1:0,number:0,size:20,first:true,last:true});
 
@@ -15,6 +15,7 @@ async function fixtures(page:Page,role?:'USER'|'ADMIN') {
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname;
     if(path==='/api/users/me'&&!role){await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({success:false,message:'인증이 필요합니다.'})});return;}
+    if(!role&&(path==='/api/posts/11'||path==='/api/posts/11/comments')){await route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({success:false,message:'글을 찾을 수 없습니다.'})});return;}
     let data:unknown={};
     if(path==='/api/users/me')data={id:1,nickname:'실제 닉네임',email:'fixture@example.invalid',role,status:'ACTIVE'};
     else if(path==='/api/auth/admin-mfa/status')data={enrolled:true,verified:true,expiresIn:900};
@@ -24,7 +25,7 @@ async function fixtures(page:Page,role?:'USER'|'ADMIN') {
       currentDetail={...detail,title:String(submitted?.title),content:String(submitted?.content),isMyPost:true};
       data=currentDetail;
     }
-    else if(path==='/api/posts')data=paged([post]);
+    else if(path==='/api/posts')data=paged([{...post,contentPreview:role?post.contentPreview:''}]);
     else if(path==='/api/posts/11')data=currentDetail;
     else if(path==='/api/posts/11/comments')data=paged([{id:1,postId:11,authorNickname:'익명',content:'저도 비슷한 고민을 했어요.',isAnonymous:true,isMyComment:false,parentId:null,operatorReply:false,createdAt:detail.createdAt},{id:2,postId:11,authorNickname:'운영팀',content:'함께 경험을 나눠 주세요.',isAnonymous:true,isMyComment:false,parentId:null,operatorReply:true,createdAt:detail.createdAt}]);
     else if(path==='/api/admin/concerns')data=paged([post]);
@@ -36,19 +37,24 @@ async function fixtures(page:Page,role?:'USER'|'ADMIN') {
   return ()=>submitted;
 }
 
-test('anonymous concerns are readable without login and show genuine operator badges',async({page})=>{
+test('guest sees a title and login guidance without the concern body',async({page})=>{
   await fixtures(page);
   await page.goto('/community/23');
   await expect(page.getByRole('heading',{name:'익명 고민'})).toBeVisible();
-  await expect(page.getByLabel('고민 검색')).toBeVisible();
+  await expect(page.getByLabel('고민 검색')).toBeDisabled();
   await expect(page.locator('.community-feed-row__title')).toHaveText('같은 고민을 나눠요');
   await page.getByRole('link',{name:/같은 고민을 나눠요/}).click();
+  await expect(page.getByRole('link',{name:'로그인하고 보기'})).toBeVisible();
+  await expect(page.getByText('혼자 고민했던 이야기를 나눕니다.',{exact:false})).toHaveCount(0);
+});
+
+test('signed-in members see operator replies and share only the link',async({page})=>{
+  await fixtures(page,'USER');
+  await page.goto('/community/posts/11');
   await expect(page.getByText('혼자 고민했던 이야기를 나눕니다.',{exact:false})).toBeVisible();
   await expect(page.getByText('운영자 답변',{exact:true})).toBeVisible();
-  await expect(page.getByText('실제 닉네임')).toHaveCount(0);
-  await expect(page.getByText('댓글을 남기려면 로그인이 필요합니다.')).toBeVisible();
   await page.getByRole('button',{name:'게시글 공유'}).click();
-  await expect.poll(()=>page.evaluate(()=>(window as unknown as {sharedText:string}).sharedText)).toContain('같은 고민을 나눠요\n혼자 고민했던 이야기를 나눕니다. 경험을 듣고 싶어요.');
+  await expect.poll(()=>page.evaluate(()=>(window as unknown as {sharedText:string}).sharedText)).toBe(`${new URL(page.url()).origin}/community/posts/11`);
 });
 
 test('writing preview keeps exact line breaks and wrapping on the published post',async({page})=>{
@@ -59,16 +65,18 @@ test('writing preview keeps exact line breaks and wrapping on the published post
   await page.locator('#content').fill(content);
   const metrics=async(selector:string)=>page.locator(selector).evaluate(element=>{
     const style=getComputedStyle(element);
-    return {width:element.clientWidth,fontFamily:style.fontFamily,fontSize:style.fontSize,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing};
+    const width=element.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+    return {width,fontFamily:style.fontFamily,fontSize:style.fontSize,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing};
   });
   const editorMetrics=await metrics('#content');
   expect(editorMetrics.fontSize).toBe('17px');
-  await page.getByRole('button',{name:'본문 미리보기',exact:true}).click();
+  await page.getByRole('button',{name:'미리보기'}).click();
   const preview=page.locator('section[aria-label="게시글 본문 미리보기"] .hf-community-body');
   await expect(preview).toHaveText(content);
   expect(await metrics('section[aria-label="게시글 본문 미리보기"] .hf-community-body')).toEqual(editorMetrics);
-  await page.getByLabel('본문이 공개되는 것을 확인했습니다.').check();
+  await page.getByLabel('제목 공개 및 회원 본문 열람 범위를 확인했습니다.').check();
   await page.locator('button[type=submit]').last().click();
+  await page.getByRole('button',{name:'글 등록',exact:true}).click();
   await expect(page).toHaveURL(/\/community\/posts\/11$/);
   const published=page.locator('.hf-readable-content--community');
   await expect(published).toHaveText(content);
@@ -85,7 +93,7 @@ test('narrow phones can read the thread without horizontal scrolling',async({pag
   await expect(page.getByRole('link',{name:'같은 고민을 나눠요'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.getByRole('link',{name:'같은 고민을 나눠요'}).click();
-  await expect(page.getByRole('button',{name:'게시글 공유'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'로그인하고 보기'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
 
@@ -126,10 +134,10 @@ test('mixed-board mobile feed remains readable with several posts',async({page})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   const lastRow=await page.locator('.community-feed-row').last().boundingBox();
-  const fab=await page.getByRole('link',{name:'커뮤니티 글쓰기'}).boundingBox();
+  const bottomMenu=await page.getByRole('navigation',{name:'하단 메뉴'}).boundingBox();
   expect(lastRow).not.toBeNull();
-  expect(fab).not.toBeNull();
-  expect(lastRow!.y+lastRow!.height).toBeLessThanOrEqual(fab!.y);
+  expect(bottomMenu).not.toBeNull();
+  expect(lastRow!.y+lastRow!.height).toBeLessThanOrEqual(bottomMenu!.y);
   if(process.env.UI_CAPTURE) await page.screenshot({path:'test-results/community-feed-390.png',fullPage:true});
 });
 
@@ -163,6 +171,7 @@ test('later board tabs scroll into view when selected on a phone',async({page})=
   await page.setViewportSize({width:320,height:700});
   await page.goto('/community/23');
   const lastTab=page.getByRole('tab',{name:'검사대기'});
+  await page.getByRole('button',{name:'다음 게시판 보기'}).click();
   await lastTab.click();
   await expect(lastTab).toHaveAttribute('aria-selected','true');
   expect(await lastTab.evaluate(element=>{
@@ -179,11 +188,13 @@ test('concern writing acknowledges public content and forces hidden nicknames',a
   await page.locator('#title').fill('나누고 싶은 고민');
   await page.locator('#content').fill('경험을 나누고 싶습니다.');
   await page.locator('button[type=submit]').last().click();
-  await expect(page.getByText('본문이 공개되는 것을 확인해 주세요.')).toBeVisible();
+  await expect(page.getByText('제목 공개 및 회원 본문 열람 범위를 확인해 주세요.')).toBeVisible();
   expect(submitted()).toBeNull();
   await expect(page.getByText('닉네임 비공개로 작성됩니다.')).toBeVisible();
-  await page.getByLabel('본문이 공개되는 것을 확인했습니다.').check();
+  await page.getByLabel('제목 공개 및 회원 본문 열람 범위를 확인했습니다.').check();
   await page.locator('button[type=submit]').last().click();
+  expect(submitted()).toBeNull();
+  await page.getByRole('button',{name:'글 등록',exact:true}).click();
   await expect.poll(submitted).toMatchObject({isAnonymous:true,visibility:'PUBLIC',publicDisclosureAccepted:true});
 });
 
@@ -225,6 +236,67 @@ test('question author cannot reveal their nickname in comments or nested replies
   await expect(page.getByRole('radio',{name:'닉네임 공개'})).toHaveCount(0);
   await page.getByRole('button',{name:'답글',exact:true}).first().click();
   await expect(page.getByRole('radio',{name:'닉네임 공개'})).toHaveCount(0);
+});
+
+test('deep replies keep their width and link to the exact parent on mobile', async ({ page }) => {
+  await fixtures(page, 'ADMIN');
+  await page.setViewportSize({ width: 320, height: 720 });
+  const longReply = '가나다라마바사'.repeat(30);
+  const thread = [
+    { id: 20, parentId: null, content: '처음 남긴 답변' },
+    { id: 21, parentId: 20, content: '첫 번째 답글' },
+    { id: 22, parentId: 21, content: '두 번째 답글' },
+    { id: 23, parentId: 22, content: longReply },
+    { id: 24, parentId: 20, content: '같은 댓글에 남긴 별도 답글' },
+    { id: 25, parentId: 99, content: '원댓글이 현재 페이지에 없는 답글' },
+    { id: 26, parentId: null, content: '내가 작성한 댓글', isMyComment: true },
+  ].map((comment) => ({
+    postId: 11,
+    authorNickname: '익명',
+    isAnonymous: true,
+    isMyComment: false,
+    createdAt: detail.createdAt,
+    ...comment,
+  }));
+  let submittedReply: { parentId: number } | undefined;
+  await page.route('**/api/posts/11/comments**', async (route) => {
+    if (route.request().method() === 'POST') {
+      const reply = route.request().postDataJSON();
+      submittedReply = reply;
+      return route.fulfill({ status: 201, json: { success: true, data: { ...thread[0], ...reply, id: 27 } } });
+    }
+    return route.fulfill({ json: { success: true, data: paged(thread) } });
+  });
+  await page.goto('/community/posts/11');
+  const firstReply = page.locator('#comment-21');
+  const deepReply = page.locator('#comment-23');
+  const siblingReply = page.locator('#comment-24');
+  await expect(deepReply.getByText(longReply, { exact: true })).toBeVisible();
+  const firstBody = await firstReply.getByText('첫 번째 답글', { exact: true }).boundingBox();
+  const deepBody = await deepReply.getByText(longReply, { exact: true }).boundingBox();
+  expect(deepBody).toMatchObject({ x: firstBody?.x, width: firstBody?.width });
+  expect(deepBody?.width ?? 0).toBeGreaterThan(210);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await siblingReply.getByRole('button', { name: '익명님에게 답글' }).click();
+  await expect(page.locator('#comment-20')).toBeFocused();
+  await deepReply.getByRole('button', { name: '익명님에게 답글' }).click();
+  await expect(page.locator('#comment-22')).toBeFocused();
+  await expect(page).toHaveURL(/\/community\/posts\/11$/);
+  await expect(page.locator('#comment-25')).toContainText('원댓글은 이 페이지에서 볼 수 없어요');
+  for (const [comment, action, dialogTitle] of [
+    ['#comment-26', '삭제', '댓글 삭제'],
+    ['#comment-23', '신고', '신고하기'],
+    ['#comment-23', '숨김', '댓글 숨김 처리'],
+  ]) {
+    await page.locator(comment).getByRole('button', { name: action, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: dialogTitle });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: '닫기', exact: true }).click();
+  }
+  await deepReply.getByRole('button', { name: '답글', exact: true }).click();
+  await page.getByPlaceholder(/답글을 남겨 주세요/).fill('이전 답글에 이어서 남깁니다.');
+  await page.getByRole('button', { name: '답글 등록' }).click();
+  await expect.poll(() => submittedReply?.parentId).toBe(23);
 });
 
 test('operators have a concern queue and can open the public reply thread',async({page})=>{

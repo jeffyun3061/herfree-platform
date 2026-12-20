@@ -160,13 +160,11 @@ export default function PostDetailContainer() {
   };
 
   const handleCopyLink = async () => {
-    if (post?.shareable !== true) return;
     try {
       const result = await shareCommunityPost({
-        title: post?.title ?? '', content: post?.content ?? '',
+        title: post?.title ?? '',
         url: communityPostUrl(postId, window.location.origin),
-        publicPreview: post.shareable,
-        titleOnly: post.visibility === 'MEMBERS_ONLY',
+        publicPreview: post?.readable !== false && postBoard != null && !isMaskedBoardType(postBoard.boardType),
       });
       if (result === 'cancelled') return;
       setCopyMessage(result === 'shared' ? '공유 창이 열렸어요.' : '공유 내용을 복사했어요.');
@@ -178,27 +176,40 @@ export default function PostDetailContainer() {
 
   if (!isReady || isLoading || boardsLoading) {
     return (
-      <div className="mx-auto max-w-[720px] px-4 py-12 sm:px-5">
+      <div className="mx-auto max-w-app px-5 py-12">
         <LoadingSpinner label="글을 준비하는 중..." />
       </div>
     );
   }
-  if (error || !post) {
-    if (!isLoggedIn && (errorStatus === 401 || errorStatus === 403 || errorStatus === 404)) {
-      return <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5"><CommunityGuestPostPanel loginFrom={encodeURIComponent(`/community/posts/${postId}`)} /></div>;
-    }
-    if (isLoggedIn && (errorStatus === 403 || errorStatus === 404)) {
-      return <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5"><ErrorMessage message="이 글에 접근할 수 없습니다." /><Link className="mt-4 inline-block font-bold text-primary underline" href="/">홈으로 이동</Link></div>;
-    }
+  if (!isLoggedIn && error && errorStatus !== null && [401, 403, 404].includes(errorStatus)) {
+    const returnPath = Number.isSafeInteger(postId) && postId > 0 ? `/community/posts/${postId}` : '/community';
+    return (
+      <div className="mx-auto max-w-app hf-scroll-pad-nav-tight">
+        <PostDetailBackHeader backHref="/community" pathname={pathname} />
+        <div className="px-5">
+          <CommunityGuestPostPanel unavailable loginFrom={encodeURIComponent(returnPath)} />
+        </div>
+      </div>
+    );
+  }
+  if (isLoggedIn && (errorStatus === 403 || errorStatus === 404)) {
     return (
       <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5">
+        <ErrorMessage message="이 글에 접근할 수 없습니다." />
+        <Link className="mt-4 inline-block font-bold text-primary underline" href="/">홈으로 이동</Link>
+      </div>
+    );
+  }
+  if (error || !post) {
+    return (
+      <div className="mx-auto max-w-app px-5 py-10">
         <ErrorMessage message={error ? getErrorMessage(error) : '글을 찾을 수 없습니다.'} />
       </div>
     );
   }
-  if (!isLoggedIn && post.visibility !== 'PUBLIC') {
+  if (!isLoggedIn) {
     return (
-      <div className="mx-auto max-w-[720px] hf-scroll-pad-nav-tight">
+      <div className="mx-auto max-w-app hf-scroll-pad-nav-tight">
         <PostDetailBackHeader backHref="/community" pathname={pathname} />
         <div className="px-5">
           <CommunityGuestPostPanel loginFrom={encodeURIComponent(`/community/posts/${postId}`)} />
@@ -207,16 +218,13 @@ export default function PostDetailContainer() {
     );
   }
 
-  if (post.readable === false) {
-    return <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5"><ErrorMessage message="이 글에 접근할 수 없습니다." /><Link className="mt-4 inline-block font-bold text-primary underline" href="/">홈으로 이동</Link></div>;
-  }
-
   const isStaffOnlyPost = postBoard != null && isStaffOnlyBoardType(postBoard.boardType);
   const isMaskedPost = postBoard != null && isMaskedBoardType(postBoard.boardType);
+  const isContentMasked = post.readable === false;
   const backHref = postBoard
     ? getMaskedBoardBackHref(postBoard.boardType, postBoard.id)
     : `/community/${post.boardId}`;
-  const showComments = !isMaskedPost || post.isMyPost || staffUser;
+  const showComments = (!isMaskedPost || post.isMyPost || staffUser) && !isContentMasked;
   const canWriteComments = isMaskedPost ? staffUser && isLoggedIn : isLoggedIn;
   const privateCommentHint = isMaskedPost && post.isMyPost && !staffUser;
   const boardTagLabel = normalizeBoardTagLabel(postBoard?.boardType, post.boardName);
@@ -235,7 +243,7 @@ export default function PostDetailContainer() {
             <span className="text-[22px] font-normal leading-none text-[#6E7671]">‹</span>
             커뮤니티
           </button>
-          {post.shareable === true && <button
+          {postBoard && !isMaskedPost && !isContentMasked && <button
             type="button"
             onClick={() => void handleCopyLink()}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#65706B] shadow-[0_10px_22px_-18px_rgba(7,37,31,.45)]"
@@ -297,7 +305,7 @@ export default function PostDetailContainer() {
             {canWriteComments ? (
               <>
                 {isConcernPost && post.isMyPost && (
-                  <p className="mt-4 text-[12px] text-muted">글쓴이의 답변과 대댓글은 닉네임 비공개로 표시됩니다. 내용은 모두에게 공개됩니다.</p>
+                  <p className="mt-4 text-[12px] text-muted">글쓴이의 답변과 대댓글은 닉네임 비공개로 표시됩니다. 본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
                 )}
                 {isConcernPost && !post.isMyPost && (
                   <fieldset className="mt-4">
@@ -319,7 +327,7 @@ export default function PostDetailContainer() {
                         </label>
                       ))}
                     </div>
-                    <p className="mt-2 text-[12px] text-muted">답변 내용은 모두에게 공개됩니다.</p>
+                    <p className="mt-2 text-[12px] text-muted">본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
                   </fieldset>
                 )}
                 <CommentComposer

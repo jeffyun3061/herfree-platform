@@ -61,6 +61,7 @@ test.describe('community writing rich formats', () => {
     const inputPositions = await positions(editor); expect(await positions(preview)).toEqual(inputPositions);
     await page.screenshot({ path: info.outputPath('rich-writing-preview.png'), fullPage: true });
     await page.getByRole('button', { name: '등록하기', exact: true }).click();
+    await page.getByRole('button', { name: '글 등록', exact: true }).click();
     await expect.poll(() => saved?.richContent).toBeTruthy(); expect(saved?.content).toContain('마지막 안내');
     expect(saved?.richContent).not.toContain('javascript:');
     await expect(page).toHaveURL(/\/community\/posts\/41/);

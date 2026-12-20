@@ -1,0 +1,38 @@
+// Local UI review only. Run from backend with ./gradlew -I ../scripts/uiux.gradle uiPreview
+gradle.projectsEvaluated {
+    def app = gradle.rootProject
+    if (!app.file('src/main/java/com/herfree/HerfreeApplication.java').isFile()) {
+        throw new GradleException('Run this task in herfree-platform/backend')
+    }
+    app.tasks.register('uiPreview', JavaExec) {
+        dependsOn app.tasks.named('classes')
+        classpath = app.sourceSets.main.runtimeClasspath + app.configurations.testRuntimeClasspath.filter {
+            it.name.startsWith('h2-') && it.name.endsWith('.jar')
+        }
+        mainClass.set('com.herfree.HerfreeApplication')
+        def temp = new File(app.layout.buildDirectory.get().asFile, 'ui-preview')
+        workingDir temp
+        def pwd = 'Ui7!' + UUID.randomUUID().toString().substring(0,8)
+        setEnvironment(System.getenv().findAll { k,v -> k in ['PATH','HOME','JAVA_HOME','LANG','TMPDIR','TEMP','TMP','SystemRoot','SystemDrive','USERPROFILE','Path'] })
+        environment 'JWT_SECRET', UUID.randomUUID().toString() + UUID.randomUUID().toString()
+        environment 'AWS_EC2_METADATA_DISABLED','true'
+        environment 'DEMO_PASSWORD', pwd
+        environment 'APP_DEMOSEED_PASSWORD',pwd
+        args '--spring.profiles.active=local', '--spring.config.location=classpath:/application.yml',
+             '--server.address=127.0.0.1','--server.port=8080',
+             '--spring.datasource.url=jdbc:h2:mem:uiux;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE',
+             '--spring.datasource.driver-class-name=org.h2.Driver','--spring.datasource.username=sa',
+             '--spring.jpa.hibernate.ddl-auto=create-drop','--spring.flyway.enabled=false',
+             '--spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect',
+             '--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
+             '--spring.sql.init.data-locations=classpath:/db/migration/V2__seed_boards.sql',
+             '--app.bootstrap.enabled=false','--app.demo-seed.enabled=true',
+             '--app.mail.mode=console','--app.s3.bucket=',
+             '--app.s3.access-key=local-only','--app.s3.secret-key=local-only',
+             '--logging.level.com.herfree=INFO'
+        doFirst {
+            temp.mkdirs()
+            println "LOCAL PREVIEW  http://127.0.0.1:8080  demo1@herfree.local  " + pwd
+        }
+    }
+}
