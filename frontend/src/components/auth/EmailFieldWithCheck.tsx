@@ -82,7 +82,7 @@ export function EmailFieldWithCheck({
             onChange={(e) => handleEmailChange(e.target.value)}
             maxLength={254}
             placeholder="이메일을 입력해 주세요"
-            className="h-[46px] w-full rounded-[12px] border border-[#ECE5D8] bg-white px-3.5 text-[14px] text-[#1E2621] outline-none transition focus:border-[#0B3B36] focus:ring-2 focus:ring-[#0B3B36]/15"
+            className="h-[46px] w-full rounded-[12px] border border-[#ECE5D8] bg-hf-card px-3.5 text-[14px] text-[#1E2621] outline-none transition focus:border-[#0B3B36] focus:ring-2 focus:ring-[#0B3B36]/15"
           />
         </div>
         <Button

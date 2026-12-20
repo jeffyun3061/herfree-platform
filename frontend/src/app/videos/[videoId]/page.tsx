@@ -119,7 +119,7 @@ export default function VideoDetailPage() {
               전체 영상
             </Link>
           </div>
-          <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
+          <div className="overflow-hidden rounded-[16px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
             {relatedLoading ? (
               <div className="px-4 py-6">
                 <LoadingSpinner label="다른 영상 확인 중..." />

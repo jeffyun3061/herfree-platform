@@ -193,7 +193,7 @@ export function JournalInlineRecordForm({
           <p className="text-[13.5px] font-bold text-[#1E2621]">{formatRecordDateBadge(currentRecordDate)}</p>
           <p className="mt-0.5 text-[11.5px] text-[#9A9F94]">하루에 한 번 기록해요</p>
         </div>
-        <label className="flex shrink-0 items-center gap-1.5 rounded-[9px] border-[0.5px] border-[#DCD6C8] bg-white px-2.5 py-1.5">
+        <label className="flex shrink-0 items-center gap-1.5 rounded-[9px] border-[0.5px] border-[#DCD6C8] bg-hf-card px-2.5 py-1.5">
           <span className="text-[10px] font-semibold text-[#9A9F94]">날짜</span>
           <input
             type="date"

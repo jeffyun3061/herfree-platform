@@ -189,6 +189,18 @@ test.describe('release smoke', () => {
     await expect(page.locator('#faq-0-0')).toHaveAttribute('open', '');
   });
 
+  test('FAQ filters stay usable after a deep link and browser back', async ({ page }) => {
+    await page.goto('/qna?faq=3-3');
+    await expect(page.locator('#faq-3-3')).toHaveAttribute('open', '');
+    await page.getByRole('group', { name: 'FAQ 분류' }).getByRole('button', { name: /연애고지/ }).click();
+    await expect(page.locator('#faq-3-3')).toHaveCount(0);
+    await page.getByRole('searchbox', { name: 'FAQ 검색' }).fill('제왕절개');
+    await expect(page.locator('#faq-0-6')).toBeVisible();
+    await page.goto('/terms');
+    await page.goBack();
+    await expect(page.locator('#faq-3-3')).toHaveAttribute('open', '');
+  });
+
   test('public API and authorization boundary', async ({ request }) => {
     const home = await request.get('/');
     expect(home.headers()['content-security-policy']).toContain("default-src 'self'");

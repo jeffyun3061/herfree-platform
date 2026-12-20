@@ -33,14 +33,14 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <PageHeaderProvider>
-      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas')}>
+      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas', isAdminPage && 'admin-palette')}>
         <AppHeader visible={showHeader} desktopOnly />
         <div className={cn('app-phone-shell', isAdminPage && 'admin-shell', isCommunityReader && 'community-reader-shell')}>
           <AppHeader visible={showHeader} mobileOnly />
           <main
             className={cn(
               'min-h-[100dvh]',
-              usesReadingPalette ? 'bg-[#F8F5EF]' : 'bg-[#F3EDE3]',
+              'bg-hf-page',
               !isCommunityReader && 'lg:min-h-[min(844px,calc(100vh-4rem))]',
               showNav && 'hf-main-with-bottom-nav',
             )}

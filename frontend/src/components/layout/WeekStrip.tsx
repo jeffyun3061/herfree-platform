@@ -39,7 +39,7 @@ export function WeekStrip({ recordDateKeys, weekOffset = 0 }: WeekStripProps) {
   const dates = getWeekDates(weekOffset);
 
   return (
-    <div className="flex justify-between gap-1 rounded-2xl bg-card p-2 shadow-sm ring-1 ring-border/60">
+    <div className="flex justify-between gap-1 rounded-2xl bg-hf-card p-2 shadow-sm ring-1 ring-border/60">
       {dates.map((date, index) => {
         const active = weekOffset === 0 && isSameDay(date, today);
         const hasRecord = recordDateKeys?.has(toDateKey(date));

@@ -6,7 +6,7 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-[#0B3B36] text-white shadow-[0_10px_22px_-14px_rgba(11,59,54,.7)] hover:bg-[#0F4F48]',
-  secondary: 'bg-white text-[#1E2621] ring-1 ring-[#ECE5D8] hover:bg-[#F6F1E8]',
+  secondary: 'bg-hf-card text-[#1E2621] ring-1 ring-[#ECE5D8] hover:bg-[#F6F1E8]',
   ghost: 'bg-transparent text-primary hover:bg-primary/5',
   danger: 'bg-red-600 text-white hover:bg-red-700',
   dark: 'bg-[#07251F] text-white hover:bg-[#0B3B36]',

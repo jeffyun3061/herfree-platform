@@ -30,7 +30,7 @@ export function CommunitySortTabs({ value, onChange }: CommunitySortTabsProps) {
               'rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
               selected
                 ? 'border-primary bg-primary text-white'
-                : 'border-[#DDE3E1] bg-white text-[#5B6864] hover:bg-[#F4F6F5]',
+                : 'border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40',
             )}
           >
             {option.label}
@@ -66,7 +66,7 @@ export function CommunityPeriodToggle({ value, onChange }: CommunityPeriodToggle
               'rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
               selected
                 ? 'border-primary bg-primary text-white'
-                : 'border-[#DDE3E1] bg-white text-[#5B6864] hover:bg-[#F4F6F5]',
+                : 'border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40',
             )}
           >
             {option.label}

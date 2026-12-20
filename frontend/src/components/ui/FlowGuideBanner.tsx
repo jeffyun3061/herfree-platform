@@ -22,7 +22,7 @@ export function FlowGuideBanner({
         'rounded-2xl border px-4 py-3 text-sm leading-relaxed',
         variant === 'accent'
           ? 'border-primary/25 bg-primary/5 text-ink'
-          : 'border-border/80 bg-card text-muted',
+          : 'border-border/80 bg-hf-card text-muted',
         className,
       )}
     >

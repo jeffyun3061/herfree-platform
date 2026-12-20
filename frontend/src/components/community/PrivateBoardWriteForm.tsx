@@ -152,7 +152,7 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
         backHref={meta.path}
       />
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6 px-4 py-5 sm:px-5">
-        <p className="rounded-xl border border-wrtn-border bg-white px-4 py-3 text-sm leading-relaxed text-muted">
+        <p className="rounded-xl border border-wrtn-border bg-hf-card px-4 py-3 text-sm leading-relaxed text-muted">
           {meta.description}
         </p>
 

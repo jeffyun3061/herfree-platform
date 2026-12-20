@@ -20,7 +20,7 @@ export function DesktopHeader() {
   const { isLoggedIn, user } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 hidden border-b border-[#E5DDCF]/70 bg-[#F3EDE3]/90 backdrop-blur-md lg:block">
+    <header className="sticky top-0 z-50 hidden border-b border-[#E5DDCF]/70 bg-hf-page/90 backdrop-blur-md lg:block">
       <div className="mx-auto flex h-[4.25rem] max-w-content items-center justify-between gap-8 px-10">
         <Link href="/" className="shrink-0" aria-label="홈">
           <BrandMark size="md" showText={false} />

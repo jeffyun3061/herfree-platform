@@ -167,6 +167,8 @@ export function JournalDashboardCard({
         <div className="relative h-[196px] overflow-hidden bg-[#07251F] text-white">
           <img
             src={PUBLIC_IMAGES.journalDashboardCard}
+            srcSet={`${PUBLIC_IMAGES.journalDashboardCardSmall} 750w, ${PUBLIC_IMAGES.journalDashboardCard} 1125w`}
+            sizes="(min-width: 430px) 398px, 100vw"
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
           />

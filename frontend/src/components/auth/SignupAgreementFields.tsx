@@ -31,7 +31,7 @@ export function SignupAgreementFields({ value, onChange }: SignupAgreementFields
   };
 
   return (
-    <div className="space-y-3 rounded-[18px] border border-[#ECE5D8] bg-white p-4 shadow-card">
+    <div className="space-y-3 rounded-[18px] border border-[#ECE5D8] bg-hf-card p-4 shadow-card">
       <label className="flex items-center gap-3 border-b border-[#ECE5D8] pb-3 text-sm font-bold text-[#0B3B36]">
         <input
           type="checkbox"

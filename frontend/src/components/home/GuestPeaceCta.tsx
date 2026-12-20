@@ -13,7 +13,7 @@ function CheckIcon() {
 
 export function GuestPeaceCta() {
   return (
-    <section className="mx-4 mt-3 overflow-hidden rounded-[26px] border border-[#E7DFD2] bg-white shadow-[0_22px_52px_-34px_rgba(24,34,28,.5)]">
+    <section className="mx-4 mt-3 overflow-hidden rounded-[26px] border border-[#E7DFD2] bg-hf-card shadow-[0_22px_52px_-34px_rgba(24,34,28,.5)]">
       <div className="relative">
         <div className="relative aspect-[16/9] overflow-hidden bg-[#0B3B36]">
           <img
@@ -43,7 +43,7 @@ export function GuestPeaceCta() {
                 ['복용', '체크'],
                 ['컨디션', '메모'],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-[13px] bg-white px-2 py-2 text-center">
+                <div key={label} className="rounded-[13px] bg-hf-card px-2 py-2 text-center">
                   <p className="text-[12px] font-extrabold text-[#0B3B36]">{value}</p>
                   <p className="mt-1 text-[12px] text-[#7B837E]">{label}</p>
                 </div>

@@ -76,7 +76,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
       aria-label={direction < 0 ? '이전 게시판 보기' : '다음 게시판 보기'}
       disabled={!available}
       onClick={() => scrollTabs(direction)}
-      className="flex h-10 w-9 items-center justify-center self-center rounded-full border border-[#DEDCD5] bg-white text-[#0B3B36] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B3B36] disabled:invisible"
+      className="flex h-10 w-9 items-center justify-center self-center rounded-full border border-[#DEDCD5] bg-hf-card text-[#0B3B36] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B3B36] disabled:invisible"
     >
       <span aria-hidden="true" className="text-xl leading-none">{direction < 0 ? '‹' : '›'}</span>
     </button>
@@ -108,7 +108,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
                 'min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-default',
                 active
                   ? 'border-[#0B3B36] bg-[#0B3B36] text-white'
-                  : 'border-[#DEDCD5] bg-white text-[#44534B] hover:border-[#A3B7AA]',
+                  : 'border-[#E5DDCF] bg-transparent text-[#44534B] hover:border-primary/40',
               )}
             >
               {tab.label}

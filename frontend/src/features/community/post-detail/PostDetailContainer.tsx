@@ -246,7 +246,7 @@ export default function PostDetailContainer() {
           {postBoard && !isMaskedPost && !isContentMasked && <button
             type="button"
             onClick={() => void handleCopyLink()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#65706B] shadow-[0_10px_22px_-18px_rgba(7,37,31,.45)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hf-card text-[#65706B] shadow-[0_10px_22px_-18px_rgba(7,37,31,.45)]"
             aria-label="게시글 공유"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -315,7 +315,7 @@ export default function PostDetailContainer() {
                         { anonymous: true, label: '익명' },
                         { anonymous: false, label: '닉네임 공개' },
                       ].map((option) => (
-                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded text-[12px] font-semibold ${commentIsAnonymous === option.anonymous ? 'bg-white text-[#0B3B36] shadow-sm' : 'text-[#5C645A]'}`}>
+                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded text-[12px] font-semibold ${commentIsAnonymous === option.anonymous ? 'bg-hf-card text-[#0B3B36] shadow-sm' : 'text-[#5C645A]'}`}>
                           <input
                             type="radio"
                             name="comment-identity"

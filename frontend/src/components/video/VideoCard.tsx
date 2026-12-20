@@ -42,7 +42,7 @@ export function VideoCard({ video, variant = 'grid', className }: VideoCardProps
       <Link
         href={`/videos/${video.id}`}
         className={cn(
-          'group block overflow-hidden rounded-shell border border-border/60 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lg',
+          'group block overflow-hidden rounded-shell border border-border/60 bg-hf-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lg',
           className,
         )}
       >
@@ -75,7 +75,7 @@ export function VideoCard({ video, variant = 'grid', className }: VideoCardProps
     <Link
       href={`/videos/${video.id}`}
       className={cn(
-        'group block overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md',
+        'group block overflow-hidden rounded-2xl border border-border/70 bg-hf-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md',
         className,
       )}
     >
@@ -106,7 +106,7 @@ export function VideoCard({ video, variant = 'grid', className }: VideoCardProps
 export function VideoCardSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'featured' }) {
   if (variant === 'featured') {
     return (
-      <div className="animate-pulse overflow-hidden rounded-shell border border-border/50 bg-card">
+      <div className="animate-pulse overflow-hidden rounded-shell border border-border/50 bg-hf-card">
         <div className="flex flex-col lg:flex-row">
           <div className="aspect-video w-full bg-cream-dark lg:w-[58%]" />
           <div className="flex-1 space-y-3 p-5 lg:p-7">
@@ -120,7 +120,7 @@ export function VideoCardSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'fe
   }
 
   return (
-    <div className="animate-pulse overflow-hidden rounded-2xl border border-border/50 bg-card">
+    <div className="animate-pulse overflow-hidden rounded-2xl border border-border/50 bg-hf-card">
       <div className="aspect-video bg-cream-dark" />
       <div className="space-y-2 p-3">
         <div className="h-4 w-full rounded bg-cream-dark" />

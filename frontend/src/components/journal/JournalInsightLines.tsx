@@ -16,7 +16,7 @@ export function JournalInsightLines({
   if (lines.length === 0) return null;
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[#E6DDD0] bg-[#F3EDE3] shadow-[0_12px_28px_-24px_rgba(7,37,31,.35)]">
+    <section className="overflow-hidden rounded-[24px] border border-[#E6DDD0] bg-hf-page shadow-[0_12px_28px_-24px_rgba(7,37,31,.35)]">
       <div className="border-b border-[#E6DDD0]/80 bg-[#07251F] px-5 py-4">
         <h3 className="text-[14px] font-bold text-white">{title}</h3>
         <p className="mt-1 text-[11.5px] leading-relaxed text-white/68">
@@ -32,7 +32,7 @@ export function JournalInsightLines({
             className={cn(
               'rounded-[14px] px-4 py-3 text-[13px] leading-relaxed',
               sufficientData
-                ? 'bg-white font-medium text-[#1E2621] shadow-[0_1px_0_rgba(7,37,31,.04)]'
+                ? 'bg-hf-card font-medium text-[#1E2621] shadow-[0_1px_0_rgba(7,37,31,.04)]'
                 : 'bg-white/70 text-[#5C645A]',
             )}
           >

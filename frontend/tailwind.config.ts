@@ -11,6 +11,11 @@ const config: Config = {
           dark: '#082E2A',
           foreground: '#FFFFFF',
         },
+        /** 사용자 화면 공통 바탕·카드. 값은 globals.css — 관리자 화면(.admin-palette)에서는 기존 색으로 바뀐다. */
+        hf: {
+          page: 'rgb(var(--hf-page) / <alpha-value>)',
+          card: 'rgb(var(--hf-card) / <alpha-value>)',
+        },
         navy: {
           DEFAULT: '#1A1C1E',
           light: '#2A2D31',
@@ -112,6 +117,7 @@ const config: Config = {
         pill: '9999px',
       },
       boxShadow: {
+        hf: '0 1px 2px rgba(20, 30, 25, 0.04), 0 14px 30px -24px rgba(20, 30, 25, 0.22)',
         card: '0 1px 2px rgba(20, 30, 25, 0.04), 0 14px 32px -22px rgba(20, 30, 25, 0.22)',
         'card-hover': '0 8px 28px -18px rgba(20, 30, 25, 0.34)',
         product: '0 4px 20px rgba(30, 41, 59, 0.08)',

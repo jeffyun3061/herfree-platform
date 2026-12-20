@@ -128,7 +128,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
     >
       <button type="button" className="absolute inset-0" aria-label="메뉴 닫기" onClick={onClose} />
       <aside
-        className="hf-menu-panel absolute bottom-0 right-0 top-0 flex h-full w-[82%] max-w-[340px] animate-[hfMenuSlideIn_.28s_cubic-bezier(.2,.7,.3,1)_both] flex-col overflow-hidden rounded-bl-[30px] bg-[#F3EDE3] shadow-[-20px_0_50px_-20px_rgba(7,37,31,.5)]"
+        className="hf-menu-panel absolute bottom-0 right-0 top-0 flex h-full w-[82%] max-w-[340px] animate-[hfMenuSlideIn_.28s_cubic-bezier(.2,.7,.3,1)_both] flex-col overflow-hidden rounded-bl-[30px] bg-hf-page shadow-[-20px_0_50px_-20px_rgba(7,37,31,.5)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="shrink-0 bg-[#07251F] px-[22px] pb-[18px] pt-[max(20px,env(safe-area-inset-top))] text-white">
@@ -214,7 +214,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
 
         </nav>
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[64px] items-end justify-center bg-gradient-to-t from-[#F3EDE3] via-[#F3EDE3]/95 to-[#F3EDE3]/0 pb-[calc(14px+env(safe-area-inset-bottom))]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[64px] items-end justify-center bg-gradient-to-t from-hf-page via-hf-page/95 to-hf-page/0 pb-[calc(14px+env(safe-area-inset-bottom))]"
           aria-hidden
         >
           <span className="h-[3px] w-12 rounded-full bg-[#D8CDB9]/75" />

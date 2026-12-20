@@ -51,7 +51,7 @@ export function VideoFeedCard({ video, categoryLabel, featured }: VideoFeedCardP
     <Link href={`/videos/${video.id}`} className="block" aria-label={`${video.title} 영상 보기`}>
       <article
         className={cn(
-          'overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)]',
+          'overflow-hidden rounded-[18px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)]',
           featured && 'rounded-[20px] shadow-[0_1px_2px_rgba(20,30,25,.05),0_18px_38px_-24px_rgba(20,30,25,.28)]',
         )}
       >
@@ -102,7 +102,7 @@ export function VideoFeedCard({ video, categoryLabel, featured }: VideoFeedCardP
 
 export function VideoFeedCardSkeleton() {
   return (
-    <div className="animate-pulse overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)]">
+    <div className="animate-pulse overflow-hidden rounded-[18px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)]">
       <div className="aspect-video bg-[#E3E6E4]" />
       <div className="space-y-2 px-4 pb-4 pt-3.5">
         <div className="h-4 w-16 rounded-md bg-[#E3E6E4]" />

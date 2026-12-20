@@ -5,7 +5,7 @@ import { operatorContactMailtoHref } from '@/domain/site/contact';
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#ECE5D8] bg-[#F3EDE3] px-4 py-8 lg:hidden">
+    <footer className="border-t border-[#ECE5D8] bg-hf-page px-4 py-8 lg:hidden">
       <div className="mx-auto max-w-app">
         <BrandMark size="sm" showText={false} />
         <p className="mt-2 text-xs leading-relaxed text-[#5C645A]">

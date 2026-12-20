@@ -7,7 +7,6 @@ import { usePostList } from '@/hooks/usePosts';
 import { useJournalDashboard } from '@/hooks/useJournal';
 import { useJournalCheckin } from '@/hooks/useJournalCheckin';
 import { useBoards } from '@/hooks/useBoards';
-import { BrandMark } from '@/components/brand/BrandMark';
 import { GuestHomePage } from '@/components/home/GuestHomePage';
 import { JournalPersonalDashboard } from '@/components/journal/JournalPersonalDashboard';
 import { JournalRecordSheet } from '@/components/journal/JournalRecordSheet';
@@ -69,16 +68,10 @@ function LoggedInHomePage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F3EDE3] lg:pb-10">
+    <div className="min-h-screen bg-hf-page lg:pb-10">
       <div className="home-dashboard-screen mx-auto w-full max-w-app">
         <div className="flex w-full flex-col gap-[22px]">
-          <ScreenHeader
-            align="center"
-            inset="narrow"
-            titleAs="div"
-            title={<BrandMark size="md" showText={false} />}
-            titleClassName="text-[0px] leading-none"
-          />
+          <ScreenHeader inset="narrow" />
 
           <div className="hf-dashboard-x">
           <JournalPersonalDashboard
