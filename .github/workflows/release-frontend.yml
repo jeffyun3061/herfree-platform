@@ -1,7 +1,7 @@
 name: Release changed frontend
 on:
   push:
-    branches: [main, develop]
+    branches: [main]  # develop releases are manual only
     paths:
       - 'frontend/**'
       - 'amplify.yml'
