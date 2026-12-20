@@ -6,7 +6,6 @@ import com.herfree.domain.user.entity.UserRole;
 import com.herfree.global.util.AnonymousNicknamePolicy;
 import com.herfree.global.util.PrivateBoardPolicy;
 import com.herfree.global.util.AnonymousConcernPolicy;
-import com.herfree.global.util.PostVisibilityPolicy;
 import java.time.Instant;
 
 // 게시글 상세 응답 DTO — 목록 응답에 content, visibility, isMyPost 필드를 추가한다
@@ -23,7 +22,6 @@ public record PostDetailResponse(
         boolean isMyPost,
         boolean readable,
         boolean shareable,
-        boolean shareTitlePublicly,
         String imageUrl,
         boolean staffReplied,
         Instant createdAt,
@@ -75,8 +73,7 @@ public record PostDetailResponse(
                 post.isAnonymous() || AnonymousConcernPolicy.isConcernBoard(post.getBoard().getBoardType()),
                 isMyPost,
                 readable,
-                readable && PostVisibilityPolicy.isShareable(post),
-                PostVisibilityPolicy.isTitleOnlyShareable(post),
+                readable && !PrivateBoardPolicy.isAdminMaskedBoard(post.getBoard().getBoardType()),
                 mask ? null : imageUrl,
                 staffReplied,
                 post.getCreatedAt(),

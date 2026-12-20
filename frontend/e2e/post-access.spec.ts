@@ -30,22 +30,22 @@ test('even an authorized author cannot share a private inquiry', async ({ page }
 
 test('guest direct URLs offer login without private data', async ({ page }) => {
   await fixture(page, false, 404); await page.goto('/community/posts/11');
-  await expect(page.getByRole('heading', { name: '로그인 후 글을 확인해 주세요' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '로그인이 필요하거나 글을 볼 수 없습니다' })).toBeVisible();
   await expect(page.getByRole('link', { name: /로그인/ }).first()).toHaveAttribute('href', /\/login\?from=/);
   await expect(page.getByText('private-fixture-body')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '게시글 공유' })).toHaveCount(0);
 });
 
-test('public ordinary posts are readable without a login wall', async ({ page }) => {
+test('even stale public posts stay hidden for guests', async ({ page }) => {
   await fixture(page, false);
   await page.route('**/api/posts/11', route => route.fulfill({ json: { success: true, data: {
-    id: 11, boardId: 1, boardName: '자유', title: '공개한 이야기', content: '공개 글은 비회원도 읽을 수 있습니다.',
+    id: 11, boardId: 1, boardName: '자유', title: '공개한 이야기', content: '비회원에게 숨길 본문',
     visibility: 'PUBLIC', readable: true, shareable: true, isMyPost: false, authorNickname: '익명', isAnonymous: true,
     staffReplied: false, viewCount: 1, createdAt: '2026-10-23T00:00:00Z',
   } } }));
   await page.goto('/community/posts/11');
-  await expect(page.getByText('공개 글은 비회원도 읽을 수 있습니다.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '로그인 후 글을 확인해 주세요' })).toHaveCount(0);
+  await expect(page.getByText('비회원에게 숨길 본문', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '로그인하고 보기' })).toBeVisible();
 });
 
 for (const allowed of [true, false]) {
@@ -71,9 +71,9 @@ for (const allowed of [true, false]) {
     });
     await page.goto('/community/posts/42');
     await expect(page.getByText('허용된 회원에게만 표시할 본문')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: '로그인 후 글을 확인해 주세요' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '로그인이 필요하거나 글을 볼 수 없습니다' })).toBeVisible();
     if (allowed) await page.screenshot({ path: info.outputPath('shared-member-login-notice.png'), fullPage: true });
-    await page.getByRole('link', { name: '로그인하고 계속하기' }).click();
+    await page.getByRole('link', { name: '로그인하고 보기' }).click();
     await expect(page).toHaveURL(/\/login\?from=%2Fcommunity%2Fposts%2F42/);
     await expect(page.getByRole('status')).toContainText('요청한 글로 돌아갑니다');
     await page.getByLabel('이메일', { exact: true }).fill('member-link@example.invalid');

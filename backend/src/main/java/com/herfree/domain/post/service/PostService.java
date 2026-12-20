@@ -98,11 +98,6 @@ public class PostService {
                 ? PostVisibility.MEMBERS_ONLY
                 : concern ? PostVisibility.PUBLIC : request.visibility();
 
-        if (request.shareTitlePublicly() && (visibility != PostVisibility.MEMBERS_ONLY
-                || PrivateBoardPolicy.isAdminMaskedBoard(board.getBoardType()))) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT);
-        }
-
         Post post = Post.builder()
                 .board(board)
                 .user(user)
@@ -111,8 +106,6 @@ public class PostService {
                 .visibility(visibility)
                 .isAnonymous(concern || request.isAnonymous())
                 .build();
-
-        post.setShareTitlePublicly(request.shareTitlePublicly());
 
         post.updateRichContent(RichPostContent.validate(request.content(), request.richContent()));
         postRepository.save(post);
@@ -175,9 +168,7 @@ public class PostService {
             PostListPeriod period
     ) {
         // 비회원 통합·게시판 검색 차단 — 커뮤니티 목록 잠금과 동일 정책
-        boolean publicConcernSearch = boardId != null && boardRepository.findById(boardId)
-                .map(board -> AnonymousConcernPolicy.isConcernBoard(board.getBoardType())).orElse(false);
-        if (userId == null && StringUtils.hasText(keyword) && !publicConcernSearch) {
+        if (userId == null && StringUtils.hasText(keyword)) {
             return Page.empty(pageable);
         }
 
@@ -287,15 +278,8 @@ public class PostService {
 
         BoardWritePolicy.assertCommunityWritable(post.getBoard());
 
-        if (Boolean.TRUE.equals(request.shareTitlePublicly()) &&
-                (post.getVisibility() != PostVisibility.MEMBERS_ONLY
-                || PrivateBoardPolicy.isAdminMaskedBoard(post.getBoard().getBoardType()))) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT);
-        }
-
         post.update(request.title(), request.content(),
                 AnonymousConcernPolicy.isConcernBoard(post.getBoard().getBoardType()) || request.isAnonymous());
-        post.setShareTitlePublicly(Boolean.TRUE.equals(request.shareTitlePublicly()));
         post.updateRichContent(RichPostContent.validate(request.content(), request.richContent()));
         postImageStorageService.assertImageUrlAllowed(userId, request.imageUrl());
         updatePostImage(post, request.imageUrl());
