@@ -9,6 +9,12 @@ export function formatDate(isoString: string): string {
   return `${year}.${month}.${day}`;
 }
 
+/** 홈 목록용 짧은 날짜 — 올해는 `12.06`, 지난해부터는 `25.12.06` */
+export function formatShortDate(isoString: string, now = new Date()): string {
+  const full = formatDate(isoString);
+  return full.startsWith(`${now.getFullYear()}.`) ? full.slice(5) : full.slice(2);
+}
+
 // 커뮤니티 목록에서는 절대 시각보다 상대 시각이 읽기 편하다
 export function formatTimeClock(isoString: string): string {
   const date = new Date(isoString);

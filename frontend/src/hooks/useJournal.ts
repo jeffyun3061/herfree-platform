@@ -1,7 +1,15 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { JournalRecordInput } from '@/domain/journal/types';
+import type { JournalRecord, JournalRecordInput } from '@/domain/journal/types';
+import { todayJournalDate } from '@/domain/journal/calendar';
+import {
+  daysBetween,
+  HOME_SUMMARY_DAYS,
+  summarizeHabits,
+  summarizeRelapses,
+  type JournalHomeSummary,
+} from '@/domain/journal/homeSummary';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { getErrorMessage } from '@/lib/api/client';
 import * as usersApi from '@/lib/api/users';
@@ -10,6 +18,48 @@ import * as journalApi from '@/features/journal/api';
 export function useJournalDashboard(enabled = true) {
   return useApiQuery<import('@/domain/journal/types').JournalDashboard>(
     () => journalApi.fetchJournalDashboard(),
+    [],
+    { enabled },
+  );
+}
+
+/** 서버가 한 번에 주는 기록은 최대 50개다 (application.yml max-page-size). */
+const SUMMARY_PAGE_SIZE = 50;
+const RELAPSE_MAX_PAGES = 6;
+
+async function fetchSummaryRecords(today: string): Promise<JournalRecord[]> {
+  const first = await journalApi.fetchJournalRecords(0, SUMMARY_PAGE_SIZE);
+  const oldest = first.content[first.content.length - 1];
+  const needsMore =
+    first.totalPages > 1 && oldest != null && daysBetween(oldest.recordDate, today) < HOME_SUMMARY_DAYS - 1;
+  if (!needsMore) return first.content;
+  const second = await journalApi.fetchJournalRecords(1, SUMMARY_PAGE_SIZE);
+  return [...first.content, ...second.content];
+}
+
+/** 재발 날짜 전체. 너무 많아 다 읽지 못하면 일부만으로 계산하지 않도록 null을 준다. */
+async function fetchAllSymptomDates(): Promise<string[] | null> {
+  const first = await journalApi.fetchJournalRecords(0, SUMMARY_PAGE_SIZE, true);
+  if (first.totalPages > RELAPSE_MAX_PAGES) return null;
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, index) =>
+      journalApi.fetchJournalRecords(index + 1, SUMMARY_PAGE_SIZE, true),
+    ),
+  );
+  return [first, ...rest].flatMap((page) => page.content.map((record) => record.recordDate));
+}
+
+/** 홈 일지 카드의 숫자. 건강정보 이용에 동의한 회원만 조회한다. */
+export function useJournalHomeSummary(enabled = true) {
+  return useApiQuery<JournalHomeSummary>(
+    async () => {
+      const today = todayJournalDate();
+      const [records, symptomDates] = await Promise.all([fetchSummaryRecords(today), fetchAllSymptomDates()]);
+      return {
+        habit: summarizeHabits(records, today),
+        relapse: symptomDates ? summarizeRelapses(symptomDates, today) : null,
+      };
+    },
     [],
     { enabled },
   );
@@ -55,12 +105,10 @@ export function useHealthDataConsent(enabled = true) {
   return { ...query, update, isUpdating, updateError };
 }
 
+/** data가 null이면 아직 확인 전이고, `{ record: null }`이면 그 날짜에 기록이 없다고 확인된 것이다. */
 export function useJournalRecordByDate(date: string, enabled = true) {
   return useApiQuery(
-    async () => {
-      const result = await journalApi.fetchJournalRecordByDate(date);
-      return result ?? null;
-    },
+    async () => ({ record: (await journalApi.fetchJournalRecordByDate(date)) ?? null }),
     [date],
     { enabled },
   );
