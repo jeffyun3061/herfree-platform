@@ -71,3 +71,19 @@ export function ConsultIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+export function HeartIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </svg>
+  );
+}
+
+export function CommentIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.2A7.5 7.5 0 1 1 20 11.5z" />
+    </svg>
+  );
+}

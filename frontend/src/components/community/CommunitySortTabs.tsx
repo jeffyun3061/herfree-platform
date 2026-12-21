@@ -6,7 +6,7 @@ import type { PostListPeriod, PostSortOption } from '@/domain/post/sort';
 const SORT_OPTIONS: { value: PostSortOption; label: string }[] = [
   { value: 'latest', label: '최신' },
   { value: 'popular', label: '인기' },
-  { value: 'comments', label: '댓글' },
+  { value: 'comments', label: '댓글 많은' },
 ];
 
 type CommunitySortTabsProps = {
@@ -16,21 +16,18 @@ type CommunitySortTabsProps = {
 
 export function CommunitySortTabs({ value, onChange }: CommunitySortTabsProps) {
   return (
-    <div className="inline-flex gap-1" role="tablist" aria-label="게시글 정렬">
+    <div className="inline-flex items-center gap-0.5" role="group" aria-label="게시글 정렬">
       {SORT_OPTIONS.map((option) => {
         const selected = value === option.value;
         return (
           <button
             key={option.value}
             type="button"
-            role="tab"
-            aria-selected={selected}
+            aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
-              selected
-                ? 'border-primary bg-primary text-white'
-                : 'border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40',
+              'min-h-9 rounded-md px-2 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+              selected ? 'font-bold text-[#1E2621]' : 'font-medium text-[#8A8F86] hover:text-[#44534B]',
             )}
           >
             {option.label}
@@ -63,9 +60,9 @@ export function CommunityPeriodToggle({ value, onChange }: CommunityPeriodToggle
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+              'min-h-8 rounded-full border px-2.5 text-[11.5px] font-semibold transition-colors',
               selected
-                ? 'border-primary bg-primary text-white'
+                ? 'border-[#0B3B36] bg-[#0B3B36] text-white'
                 : 'border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40',
             )}
           >
