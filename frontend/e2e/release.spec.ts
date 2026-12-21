@@ -367,7 +367,7 @@ test.describe('staging data flow', () => {
       await useAccountOnPage(page, account);
       const response = await page.goto('/journal', { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
-      await expect(page.locator('input[type="date"]')).toBeVisible({ timeout: 8_000 });
+      await expect(page.getByRole('button', { name: '기록 저장하기' })).toBeVisible({ timeout: 8_000 });
       await expect(page.getByText('개인일지를 준비하는 중...')).toHaveCount(0);
     } finally {
       await deleteAccount(account);

@@ -5,11 +5,23 @@ import type { JournalRecord, JournalRecordInput } from '@/domain/journal/types';
 import { todayJournalDate } from '@/domain/journal/calendar';
 import {
   daysBetween,
+  groupRelapseEpisodes,
   HOME_SUMMARY_DAYS,
   summarizeHabits,
   summarizeRelapses,
+  type HabitSummary,
   type JournalHomeSummary,
+  type RelapseEpisode,
+  type RelapseSummary,
 } from '@/domain/journal/homeSummary';
+import {
+  buildRelapsePrecursors,
+  precursorWindowDates,
+  PRECURSOR_MIN_EPISODES,
+  summarizeLifestyle,
+  type LifestyleSummary,
+  type RelapsePrecursors,
+} from '@/domain/journal/journalSummary';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { getErrorMessage } from '@/lib/api/client';
 import * as usersApi from '@/lib/api/users';
@@ -37,8 +49,8 @@ async function fetchSummaryRecords(today: string): Promise<JournalRecord[]> {
   return [...first.content, ...second.content];
 }
 
-/** 재발 날짜 전체. 너무 많아 다 읽지 못하면 일부만으로 계산하지 않도록 null을 준다. */
-async function fetchAllSymptomDates(): Promise<string[] | null> {
+/** 증상 있던 기록 전체. 너무 많아 다 읽지 못하면 일부만으로 계산하지 않도록 null을 준다. */
+async function fetchAllSymptomRecords(): Promise<JournalRecord[] | null> {
   const first = await journalApi.fetchJournalRecords(0, SUMMARY_PAGE_SIZE, true);
   if (first.totalPages > RELAPSE_MAX_PAGES) return null;
   const rest = await Promise.all(
@@ -46,7 +58,7 @@ async function fetchAllSymptomDates(): Promise<string[] | null> {
       journalApi.fetchJournalRecords(index + 1, SUMMARY_PAGE_SIZE, true),
     ),
   );
-  return [first, ...rest].flatMap((page) => page.content.map((record) => record.recordDate));
+  return [first, ...rest].flatMap((page) => page.content);
 }
 
 /** 홈 일지 카드의 숫자. 건강정보 이용에 동의한 회원만 조회한다. */
@@ -54,14 +66,67 @@ export function useJournalHomeSummary(enabled = true) {
   return useApiQuery<JournalHomeSummary>(
     async () => {
       const today = todayJournalDate();
-      const [records, symptomDates] = await Promise.all([fetchSummaryRecords(today), fetchAllSymptomDates()]);
+      const [records, symptomRecords] = await Promise.all([fetchSummaryRecords(today), fetchAllSymptomRecords()]);
       return {
         habit: summarizeHabits(records, today),
-        relapse: symptomDates ? summarizeRelapses(symptomDates, today) : null,
+        relapse: symptomRecords ? summarizeRelapses(symptomRecords.map((record) => record.recordDate), today) : null,
       };
     },
     [],
     { enabled },
+  );
+}
+
+export type JournalSummaryData = {
+  today: string;
+  /** 최근 90일을 덮는 기록 */
+  records: JournalRecord[];
+  /** 증상 기록 전체. 너무 많으면 null */
+  symptomRecords: JournalRecord[] | null;
+  episodes: RelapseEpisode[] | null;
+  relapse: RelapseSummary | null;
+  habit: HabitSummary;
+  lifestyle: LifestyleSummary;
+};
+
+/** 개인일지 요약 탭: 무재발·재발 간격·생활 습관. */
+export function useJournalSummary(enabled = true) {
+  return useApiQuery<JournalSummaryData>(
+    async () => {
+      const today = todayJournalDate();
+      const [records, symptomRecords] = await Promise.all([fetchSummaryRecords(today), fetchAllSymptomRecords()]);
+      const symptomDates = symptomRecords?.map((record) => record.recordDate).filter((date) => date <= today) ?? null;
+      return {
+        today,
+        records,
+        symptomRecords,
+        episodes: symptomDates ? groupRelapseEpisodes(symptomDates) : null,
+        relapse: symptomDates ? summarizeRelapses(symptomDates, today) : null,
+        habit: summarizeHabits(records, today),
+        lifestyle: summarizeLifestyle(records, today),
+      };
+    },
+    [],
+    { enabled },
+  );
+}
+
+/** 재발 무렵 공통점: 최근 재발 직전 3일이 든 달만 따로 읽는다(달 중복 제거). */
+export function useRelapsePrecursors(summary: JournalSummaryData | null | undefined) {
+  const episodes = summary?.episodes ?? null;
+  const symptomRecords = summary?.symptomRecords ?? null;
+  const months = episodes
+    ? Array.from(new Set(precursorWindowDates(episodes).map((date) => date.slice(0, 7)))).sort()
+    : [];
+  return useApiQuery<RelapsePrecursors>(
+    async () => {
+      const pages = await Promise.all(
+        months.map((month) => journalApi.fetchJournalRecordsByMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))),
+      );
+      return buildRelapsePrecursors(episodes ?? [], symptomRecords ?? [], pages.flat());
+    },
+    [months.join(','), episodes?.length ?? -1, symptomRecords?.length ?? -1],
+    { enabled: episodes != null && symptomRecords != null && episodes.length >= PRECURSOR_MIN_EPISODES },
   );
 }
 
