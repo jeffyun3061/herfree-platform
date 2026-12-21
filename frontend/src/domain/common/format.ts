@@ -65,5 +65,5 @@ export function formatMemberDays(isoString: string | null | undefined): string {
   if (!isoString) return '헤르프리 회원';
   const diffMs = Date.now() - new Date(isoString).getTime();
   const days = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-  return `가입 ${days}일째`;
+  return `함께한 지 ${days}일째`;
 }

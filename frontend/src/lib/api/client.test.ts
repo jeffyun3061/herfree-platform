@@ -18,7 +18,7 @@ async function unauthorizedOn(path: string) {
   await request('/api/users/me').catch(() => undefined);
 }
 
-describe('401 notice on the journal page', () => {
+describe('401 notice on guest landing pages', () => {
   beforeEach(() => {
     publishAppNotice.mockReset();
     sessionUser = null;
@@ -38,8 +38,21 @@ describe('401 notice on the journal page', () => {
     expect(publishAppNotice).toHaveBeenCalledWith('session_expired');
   });
 
-  it('keeps asking guests to log in on other member pages', async () => {
+  it('stays quiet on the guest mypage home but not on its sub pages', async () => {
     await unauthorizedOn('/mypage');
+    expect(publishAppNotice).not.toHaveBeenCalled();
+    await unauthorizedOn('/mypage/bookmarks');
+    expect(publishAppNotice).toHaveBeenCalledWith('login_required');
+  });
+
+  it('still tells a member on mypage that the session expired', async () => {
+    sessionUser = { id: 1 };
+    await unauthorizedOn('/mypage');
+    expect(publishAppNotice).toHaveBeenCalledWith('session_expired');
+  });
+
+  it('keeps asking guests to log in on other member pages', async () => {
+    await unauthorizedOn('/record');
     expect(publishAppNotice).toHaveBeenCalledWith('login_required');
   });
 });

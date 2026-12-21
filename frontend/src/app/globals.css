@@ -357,6 +357,11 @@ body {
     @apply px-4 py-6 lg:max-w-none lg:px-4 lg:py-6;
   }
 
+  /* 마이페이지 하위 화면은 본화면과 같은 PC 폭(760px)에 맞춘다. */
+  .app-phone-shell .page-container.mypage-subpage {
+    @apply lg:max-w-[760px];
+  }
+
   .app-phone-shell .page-container.home-dashboard-screen {
     @apply px-0 py-0;
   }

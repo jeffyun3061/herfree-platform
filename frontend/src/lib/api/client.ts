@@ -139,6 +139,10 @@ function handleUnauthorized(): void {
   if (path.startsWith('/journal') && !hadSession) {
     return;
   }
+  // 비회원 마이페이지 첫 화면도 가입·로그인 안내 화면이라 같은 알림을 겹쳐 띄우지 않는다.
+  if (path === '/mypage' && !hadSession) {
+    return;
+  }
 
   publishAppNotice(hadSession ? 'session_expired' : 'login_required');
   // staging Amplify Basic Auth 환경에서 /login 자동 이동 시 Chrome HTTP 401이 반복된다.

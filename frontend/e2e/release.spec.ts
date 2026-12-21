@@ -389,13 +389,16 @@ test.describe('staging data flow', () => {
       await expect(bookmarkLink).toBeVisible();
       await expect(consultLink).toBeVisible();
 
+      // 시안 05: 내 활동(받은 공감·스크랩) → 설정(회원정보 수정) → 도움(상담문의)
       const positions = await Promise.all(
-        [accountLink, receivedLink, bookmarkLink, consultLink].map(async (item) => (await item.boundingBox())?.y),
+        [receivedLink, bookmarkLink, accountLink, consultLink].map(async (item) => (await item.boundingBox())?.y),
       );
       expect(positions.every((value) => value !== undefined)).toBe(true);
       expect(positions[0]!).toBeLessThan(positions[1]!);
       expect(positions[1]!).toBeLessThan(positions[2]!);
       expect(positions[2]!).toBeLessThan(positions[3]!);
+      await expect(page.getByRole('link', { name: /문의하기/ })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /동의 철회/ })).toHaveCount(0);
 
       await accountLink.click();
       await expect(page).toHaveURL(/\/mypage\/account$/);
@@ -405,6 +408,36 @@ test.describe('staging data flow', () => {
       await expect(page.getByLabel('현재 비밀번호')).toBeVisible();
       await expect(page.locator('#new-password')).toBeVisible();
       await expect(page.getByLabel('새 비밀번호 확인')).toBeVisible();
+    } finally {
+      await deleteAccount(account);
+    }
+  });
+
+  test('consent management keeps both cards and cancelling revocation sends nothing', async ({ page }, testInfo) => {
+    const account = await signupAndLogin(`consent-${testInfo.project.name}`);
+
+    try {
+      await useAccountOnPage(page, account);
+      await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('link', { name: /개인정보 · 동의 관리/ }).click();
+      await expect(page).toHaveURL(/\/mypage\/consent$/);
+      await expect(page.getByText('개인일지 건강정보 처리', { exact: true })).toBeVisible();
+      await expect(page.getByText('건강정보 통계 활용', { exact: true })).toBeVisible();
+
+      const revoke = page.getByRole('button', { name: '동의 철회 및 기록 삭제' });
+      await expect(revoke).toBeVisible();
+      const consentWrites: string[] = [];
+      page.on('request', (request) => {
+        if (request.method() !== 'GET' && request.url().includes('consent')) consentWrites.push(`${request.method()} ${request.url()}`);
+      });
+      await revoke.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByText('개인일지 건강정보 동의 철회')).toBeVisible();
+      // 로컬 dev 서버의 Next.js 표시기가 휴대폰 폭에서 취소 버튼을 가려서, 클릭 이벤트를 버튼에 직접 보낸다.
+      await dialog.getByRole('button', { name: '취소' }).dispatchEvent('click');
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByText('동의 중', { exact: true })).toBeVisible();
+      expect(consentWrites).toEqual([]);
     } finally {
       await deleteAccount(account);
     }
@@ -455,9 +488,13 @@ test.describe('staging data flow', () => {
 
       await useAccountOnPage(page, owner);
       await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: /내가 쓴 글/ }).click();
+      await page.getByRole('link', { name: /내가 쓴 글/ }).click();
+      await expect(page).toHaveURL(/\/mypage\/posts$/);
       await expect(page.getByRole('heading', { name: '내가 쓴 글' })).toBeVisible();
       await expect(page.getByText(title)).toBeVisible();
+      await page.getByText(title).click();
+      await expect(page).toHaveURL(new RegExp(`/community/posts/${postId}`));
+      await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
       await page.getByRole('link', { name: /받은 공감/ }).click();
       await expect(page).toHaveURL(/\/mypage\/received-reactions$/);
       await expect(page.getByRole('heading', { name: '받은 공감' })).toBeVisible();
