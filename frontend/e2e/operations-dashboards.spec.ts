@@ -31,8 +31,8 @@ test.describe('operations dashboards', () => {
   test('operator handles waiting tasks and reads member actions without developer menus', async ({ page }, info) => {
     await fixture(page, 'ADMIN'); await page.goto('/admin?tab=dashboard');
     await expect(page.getByRole('heading', { name: '먼저 처리할 일' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /이용 문의.*4건 미답변/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /이용 문의 #41/ })).toHaveAttribute('href', '/community/posts/41');
+    await expect(page.getByRole('link', { name: /상담문의.*4건 미답변/ })).toHaveAttribute('href', '/consult?status=pending');
+    await expect(page.getByRole('link', { name: /운영 문의\(이전\) #41/ })).toHaveAttribute('href', '/community/posts/41');
     expect(await page.locator('#admin-tab-select option[value="developer"]').count()).toBe(0);
     await fits(page); await page.screenshot({ path: info.outputPath('operator-tasks.png'), fullPage: true });
     await page.getByLabel('관리 메뉴').selectOption('audit');

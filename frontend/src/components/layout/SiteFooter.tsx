@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { BrandMark } from '@/components/brand/BrandMark';
-import { PRIVATE_BOARD_META } from '@/domain/board/privateBoard';
 import { operatorContactMailtoHref } from '@/domain/site/contact';
 
 export function SiteFooter() {
@@ -21,8 +20,8 @@ export function SiteFooter() {
           <Link href="/forgot-password" className="text-[#5C645A] hover:text-[#0B3B36]">
             비밀번호 찾기
           </Link>
-          <Link href={PRIVATE_BOARD_META.INQUIRY.writePath} className="text-[#5C645A] hover:text-[#0B3B36]">
-            문의하기
+          <Link href="/consult" className="text-[#5C645A] hover:text-[#0B3B36]">
+            상담문의
           </Link>
           <a href={operatorContactMailtoHref()} className="text-[#5C645A] hover:text-[#0B3B36]">
             운영 문의

@@ -85,9 +85,10 @@ export const PRIVATE_BOARD_META: Record<
   OffCommunityPrivateBoardType,
   { path: string; writePath: string; title: string; description: string; writeLabel: string }
 > = {
+  // 운영 문의는 상담문의로 합쳤다. 예전 글은 그대로 두고 화면·경로만 상담문의를 쓴다.
   INQUIRY: {
-    path: '/inquiry',
-    writePath: '/inquiry/write',
+    path: '/consult',
+    writePath: '/consult/write',
     title: '운영 문의',
     description:
       '서비스 문의·건의·악성 이용 신고 등 운영팀에 전달하는 비공개 게시판입니다. 다른 회원 글은 제목만 마스킹되어 보이며, 본인 글만 열람·수정할 수 있습니다. 답글은 운영자만 작성합니다.',
