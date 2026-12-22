@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { PencilIcon } from '@/components/home/HomeIcons';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { HealthDataConsentGate } from '@/components/journal/HealthDataConsentGate';
+import { HealthDataConsentGate, HealthStatisticsSaveNotice } from '@/components/journal/HealthDataConsentGate';
 import { JournalHistoryList } from '@/components/journal/JournalHistoryList';
 import { JournalRecordForm } from '@/components/journal/JournalRecordForm';
 import { JournalRecordFromQuery } from '@/components/journal/JournalRecordFromQuery';
@@ -260,6 +260,9 @@ function MemberJournal() {
     <>
       <ScreenHeader title="개인일지" subtitle="나만 볼 수 있는 기록이에요" />
       <div className={activeTab === 'records' ? 'hf-page-x space-y-3 pb-[4.5rem]' : 'hf-page-x space-y-3'}>
+        {consent.statisticsError ? (
+          <HealthStatisticsSaveNotice message={consent.statisticsError} onClose={consent.clearStatisticsError} />
+        ) : null}
         {consent.isLoading ? (
           <div className="flex min-h-[40vh] items-center justify-center">
             <LoadingSpinner label="개인일지 권한을 확인하는 중…" />
@@ -268,7 +271,7 @@ function MemberJournal() {
           <HealthDataConsentGate
             isUpdating={consent.isUpdating}
             error={consent.updateError ?? consent.error}
-            onAgree={() => consent.update(true).then(() => undefined)}
+            onAgree={(statistics) => consent.update(true, { statistics }).then(() => undefined)}
           />
         ) : (
           <>

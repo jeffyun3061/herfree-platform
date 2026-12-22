@@ -150,12 +150,25 @@ export function useHealthDataConsent(enabled = true) {
   const query = useApiQuery(() => usersApi.fetchHealthDataConsent(), [], { enabled });
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [statisticsError, setStatisticsError] = useState<string | null>(null);
 
-  const update = async (agreed: boolean) => {
+  /**
+   * 개인일지 이용 동의. options.statistics가 true면 동의 저장에 성공한 뒤 건강정보 통계 활용 동의도 저장한다.
+   * 통계 저장이 실패해도 일지는 쓸 수 있게 두고 statisticsError로 따로 알린다(체크하지 않았으면 통계 API는 부르지 않는다).
+   */
+  const update = async (agreed: boolean, options: { statistics?: boolean } = {}) => {
     setIsUpdating(true);
     setUpdateError(null);
+    setStatisticsError(null);
     try {
       const result = await usersApi.updateHealthDataConsent(agreed);
+      if (agreed && options.statistics) {
+        try {
+          await usersApi.updateHealthStatisticsConsent(true);
+        } catch {
+          setStatisticsError('통계 활용 동의는 저장하지 못했어요. 마이페이지의 개인정보 · 동의 관리에서 다시 설정할 수 있어요.');
+        }
+      }
       await query.refetch();
       return result;
     } catch (error) {
@@ -167,7 +180,9 @@ export function useHealthDataConsent(enabled = true) {
     }
   };
 
-  return { ...query, update, isUpdating, updateError };
+  const clearStatisticsError = () => setStatisticsError(null);
+
+  return { ...query, update, isUpdating, updateError, statisticsError, clearStatisticsError };
 }
 
 /** data가 null이면 아직 확인 전이고, `{ record: null }`이면 그 날짜에 기록이 없다고 확인된 것이다. */

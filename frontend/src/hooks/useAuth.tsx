@@ -10,11 +10,11 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import type { LoginRequest, OAuthLoginResult, SignupRequest } from '@/domain/auth/types';
+import type { LoginRequest, LoginResult, OAuthLoginResult, SignupRequest } from '@/domain/auth/types';
 import type { SessionUser } from '@/domain/user/types';
 import * as authApi from '@/lib/api/auth';
 import * as usersApi from '@/lib/api/users';
-import { isApiError } from '@/lib/api/client';
+import { createApiError, getErrorMessage, isApiError } from '@/lib/api/client';
 import {
   bumpAuthEpoch,
   clearAuth,
@@ -23,6 +23,9 @@ import {
 } from '@/lib/auth-storage';
 import { clearAppNotice } from '@/lib/app-notice';
 import { forceUnlockBodyScroll } from '@/lib/body-scroll-lock';
+
+/** 가입은 끝났고 자동 로그인만 실패했을 때 useAuth().signup이 던지는 오류 코드. */
+export const SIGNUP_LOGIN_FAILED = 'SIGNUP_LOGIN_FAILED';
 
 type AuthContextValue = {
   user: SessionUser | null;
@@ -149,7 +152,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     await authApi.signup(input);
 
-    const result = await authApi.login({ email: input.email, password: input.password });
+    // 가입은 됐는데 이어지는 자동 로그인만 실패한 경우를 구분한다(다시 가입하게 만들지 않도록).
+    let result: LoginResult;
+    try {
+      result = await authApi.login({ email: input.email, password: input.password });
+    } catch (error) {
+      const status = isApiError(error) ? error.status : 0;
+      const wrapped = createApiError(status, getErrorMessage(error), SIGNUP_LOGIN_FAILED);
+      (wrapped as Error & { cause?: unknown }).cause = error;
+      throw wrapped;
+    }
     establishSession(result);
   }, [establishSession]);
 

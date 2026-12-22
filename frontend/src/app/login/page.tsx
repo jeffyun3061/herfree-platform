@@ -22,6 +22,9 @@ import {
   setRememberedEmail,
 } from '@/lib/auth-storage';
 import { safeInternalReturnPath } from '@/domain/auth/returnPath';
+import { authHrefWithFrom, loginReasonFor, loginStatusNotice } from '@/domain/auth/loginReason';
+import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
+import { AuthNotice, AuthTrustCards } from '@/components/auth/AuthScreenParts';
 
 function resolveReturnUrl(from: string | null): string {
   return safeInternalReturnPath(from, '/');
@@ -38,17 +41,10 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const returnUrl = resolveReturnUrl(searchParams.get('from'));
-  const returningToPost = /^\/community\/posts\/\d+$/.test(returnUrl);
-
-  const sessionNotice =
-    searchParams.get('reason') === 'session_expired'
-      ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
-      : searchParams.get('reason') === 'password_reset'
-        ? '비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.'
-        : searchParams.get('reason') === 'password_changed'
-          ? '비밀번호가 안전하게 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.'
-        : null;
+  const fromParam = searchParams.get('from');
+  const returnUrl = resolveReturnUrl(fromParam);
+  const statusNotice = loginStatusNotice(searchParams.get('reason'));
+  const reasonNotice = statusNotice ? null : loginReasonFor(fromParam);
 
   useEffect(() => {
     const savedEmail = getRememberedEmail();
@@ -93,17 +89,17 @@ function LoginForm() {
       backHref="/"
       title="만나서 반가워요"
       subtitle="오늘도 담담하게."
+      notice={
+        statusNotice ? (
+          <AuthNotice tone="amber">{statusNotice}</AuthNotice>
+        ) : reasonNotice ? (
+          <AuthNotice tone="green">{reasonNotice}</AuthNotice>
+        ) : null
+      }
     >
-      {(sessionNotice || returningToPost) && (
-        <div
-          className="mt-5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900"
-          role="status"
-        >
-          {sessionNotice || '로그인하면 요청한 글로 돌아갑니다. 글의 공개 범위에 따라 열람이 제한될 수 있어요.'}
-        </div>
-      )}
+      <AuthTrustCards className="mt-6" />
 
-      <SocialLoginSection returnUrl={returnUrl} mode="login" order="social-first" className="mt-7" />
+      <SocialLoginSection returnUrl={returnUrl} mode="login" order="social-first" className="mt-5" />
 
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-7 flex flex-col gap-3.5">
         <Input
@@ -133,11 +129,11 @@ function LoginForm() {
               type="checkbox"
               checked={rememberEmail}
               onChange={(e) => setRememberEmail(e.target.checked)}
-              className="h-4 w-4 rounded border-[#ECE5D8] text-[#0B3B36] focus:ring-[#0B3B36]"
+              className="h-4 w-4 accent-[#0B3B36]"
             />
             이메일 저장
           </label>
-          <Link href="/forgot-password" className="text-[12px] text-[#A6ABA0]">
+          <Link href="/forgot-password" className="text-[12.5px] text-[#6B7268]">
             이메일/비밀번호 찾기
           </Link>
         </div>
@@ -149,17 +145,14 @@ function LoginForm() {
         </Button>
       </form>
 
-      <p className="mt-auto pt-6 text-center text-[12.5px] text-[#9A9F94]">
-        아직 계정이 없으신가요?{' '}
-        <Link
-          href={searchParams.get('from') ? `/signup?from=${encodeURIComponent(returnUrl)}` : '/signup'}
-          className="font-semibold text-[#0B3B36]"
-        >
-          회원가입
-        </Link>
-      </p>
+      <AuthEntryLink
+        href={authHrefWithFrom('/signup', fromParam)}
+        className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-[#E6DECF] bg-hf-card text-[14.5px] text-[#3A433D] transition-colors hover:bg-[#F6F1E7]"
+      >
+        처음이신가요?&nbsp;<strong className="font-bold text-[#0B3B36]">1분 만에 회원가입</strong>
+      </AuthEntryLink>
 
-      <p className="mt-5 text-center text-[13px] leading-relaxed hf-text-subtle">
+      <p className="mt-auto pt-6 text-center text-[12.5px] leading-relaxed text-[#6B7268]">
         로그인하면{' '}
         <Link href="/terms" className="underline underline-offset-2">
           이용약관
