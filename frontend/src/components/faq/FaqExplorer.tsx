@@ -16,8 +16,7 @@ import {
   searchFaqs,
   type FaqEntry,
 } from '@/domain/faq/explore';
-import { useAuth } from '@/hooks/useAuth';
-import { useBoards } from '@/hooks/useBoards';
+import { useAskAnonymouslyLink } from '@/hooks/useAskAnonymouslyLink';
 import { cn } from '@/lib/cn';
 
 const CHIPS = [
@@ -57,30 +56,12 @@ function LineIcon({ name }: { name: 'journal' | 'talk' }) {
  * 게시판 id는 API로만 알 수 있다. 확인되지 않으면 글쓰기로 보내지 않는다.
  * 글쓰기 화면은 게시판이 없을 때 첫 게시판을 자동 선택해 닉네임으로 올라갈 수 있다.
  */
-function useCommunityLinks() {
-  const { isLoggedIn } = useAuth();
-  const { boards, isLoading } = useBoards();
-  const concernId = boards.find((board) => board.boardType === 'ANONYMOUS_QUESTION')?.id;
-  const relationshipId = boards.find((board) => board.boardType === 'RELATIONSHIP')?.id;
-  const writePath = `/community/write?boardId=${concernId}`;
-
-  return {
-    askLabel: concernId || isLoading ? '익명으로 물어보기' : '커뮤니티 둘러보기',
-    askHref: !concernId
-      ? '/community'
-      : isLoggedIn
-        ? writePath
-        : `/login?from=${encodeURIComponent(writePath)}`,
-    relationshipHref: relationshipId ? `/community/${relationshipId}` : '/community',
-  };
-}
-
 export function FaqExplorer() {
   const [category, setCategory] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [targetKey, setTargetKey] = useState<string | null>(null);
   const selectedChipRef = useRef<HTMLButtonElement>(null);
-  const { askLabel, askHref, relationshipHref } = useCommunityLinks();
+  const { askLabel, askHref, relationshipHref } = useAskAnonymouslyLink();
 
   const isSearching = query.trim().length > 0;
   const results = useMemo(() => searchFaqs(query), [query]);

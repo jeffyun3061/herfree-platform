@@ -14,6 +14,10 @@ export type Video = {
   sortOrder: number;
   isFeatured: boolean;
   createdAt: string;
+  /** 서버에 아직 없는 칸(개발자 요청 중). 생기면 주제 버튼·라벨이 켜진다. 값은 normalizeVideoTopic으로만 읽는다. */
+  topic?: unknown;
+  /** 서버에 아직 없는 칸(개발자 요청 중). "처음이라면 이 영상" 고정. */
+  isPinned?: unknown;
 };
 
 // 썸네일이 비어 있으면 유튜브 기본 썸네일 URL을 만들어 빈 이미지를 방지한다

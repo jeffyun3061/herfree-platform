@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAllContents, useContentDetail } from '@/hooks/useContents';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ShareIcon } from '@/components/ui/ShareIcon';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { ColumnBody } from '@/components/content/ColumnBody';
 import { ColumnImage } from '@/components/content/ColumnListParts';
@@ -95,12 +96,7 @@ export default function ContentDetailPage() {
             <ChevronRightIcon className="h-5 w-5 rotate-180" />
           </RoundButton>
           <RoundButton label="칼럼 공유하기" onClick={() => void handleShare()}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden>
-              <circle cx="18" cy="5.5" r="2.5" />
-              <circle cx="6" cy="12" r="2.5" />
-              <circle cx="18" cy="18.5" r="2.5" />
-              <path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" />
-            </svg>
+            <ShareIcon />
           </RoundButton>
         </div>
         <div className="relative z-10 flex min-h-[250px] flex-col items-start justify-end px-[22px] pb-[18px] pt-[72px] text-white">

@@ -75,10 +75,10 @@ export function ColumnFeaturedCard({ content, labelAsNew }: { content: Content; 
 
 export function ColumnRow({ content }: { content: Content }) {
   return (
-    <li>
+    <li className="border-t border-[#F2ECE1] first:border-t-0">
       <Link
         href={`/contents/${content.id}`}
-        className="flex items-center gap-3.5 border-t border-[#F2ECE1] px-4 py-3.5 transition-colors first:border-t-0 hover:bg-[#FBF7EE]"
+        className="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#FBF7EE]"
       >
         <span className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[12px]">
           <ColumnImage content={content} />

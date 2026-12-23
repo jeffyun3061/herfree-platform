@@ -1,20 +1,59 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useApiQuery } from '@/hooks/useApiQuery';
-import { useVideos } from '@/hooks/useVideos';
+import { useAllVideos } from '@/hooks/useVideos';
+import { useAskAnonymouslyLink } from '@/hooks/useAskAnonymouslyLink';
 import { fetchVideo } from '@/lib/api/videos';
 import { VideoPlayerSection } from '@/components/video/VideoPlayerSection';
+import { VideoRow, VideoTopicLabel } from '@/components/video/VideoListParts';
+import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { Button } from '@/components/ui/Button';
-import { getVideoThumbnail } from '@/domain/video/types';
-import { formatDate } from '@/domain/common/format';
+import { ShareIcon } from '@/components/ui/ShareIcon';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { ReadableContent } from '@/components/content/ReadableContent';
+import { shareContent } from '@/domain/content/share';
+import { getFaqsByCategory } from '@/domain/faq/explore';
+import {
+  findRelatedVideos,
+  normalizeVideoTopic,
+  shouldShowDescription,
+  VIDEO_TOPIC_FAQ_CATEGORY,
+  VIDEO_TOPIC_LABELS,
+} from '@/domain/video/videoList';
 import { getErrorMessage } from '@/lib/api/client';
 import { navigateBack } from '@/lib/navigateBack';
-import { ReadableContent } from '@/components/content/ReadableContent';
+
+const SHARE_MESSAGES = {
+  copied: '링크를 복사했어요',
+  failed: '링크를 복사하지 못했어요. 주소창의 주소를 복사해 주세요',
+} as const;
+
+function YoutubeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-[17px] w-[17px]" aria-hidden>
+      <rect x="3" y="5.5" width="18" height="13" rx="3.5" />
+      <path d="M10.5 9.5v5l4-2.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function QuestionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="h-[17px] w-[17px]" aria-hidden>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 1.9-2.2 3.3" />
+      <circle cx="12" cy="16.6" r=".6" fill="currentColor" />
+    </svg>
+  );
+}
+
+const ACTION_BUTTON =
+  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#E2DACB] bg-hf-card px-3 text-[13.5px] font-semibold text-[#2B332E] transition-colors hover:bg-[#FBF7EE]';
 
 export default function VideoDetailPage() {
   const params = useParams();
@@ -23,11 +62,11 @@ export default function VideoDetailPage() {
   const videoId = Number(params.videoId);
 
   const { data: video, isLoading, error } = useApiQuery(() => fetchVideo(videoId), [videoId]);
-  const { videoPage, isLoading: relatedLoading } = useVideos(8);
-  const relatedVideos = useMemo(
-    () => videoPage.content.filter((item) => item.id !== videoId).slice(0, 3),
-    [videoPage.content, videoId],
-  );
+  const { all } = useAllVideos();
+  const { askHref, hasAskBoard } = useAskAnonymouslyLink();
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
+
+  const related = useMemo(() => (video && all ? findRelatedVideos(all.items, video) : null), [video, all]);
 
   if (isLoading) return <LoadingSpinner label="영상 불러오는 중…" />;
 
@@ -44,103 +83,102 @@ export default function VideoDetailPage() {
     );
   }
 
-  const thumbnail = getVideoThumbnail(video);
+  const topic = normalizeVideoTopic(video.topic);
+  const faqCategory = topic ? VIDEO_TOPIC_FAQ_CATEGORY[topic] : null;
+  const faqCount = faqCategory ? getFaqsByCategory(faqCategory).length : 0;
+
+  const handleShare = async () => {
+    const result = await shareContent({ title: video.title, url: new URL(`/videos/${video.id}`, window.location.origin).toString() });
+    setShareMessage(result === 'copied' || result === 'failed' ? SHARE_MESSAGES[result] : null);
+    if (result === 'copied') setTimeout(() => setShareMessage(null), 2500);
+  };
 
   return (
-    <article className="mx-auto max-w-app pb-[60px] lg:pb-10">
-      <section className="overflow-hidden bg-[#07251F]">
-        <div className="relative min-h-[230px]">
-          <img src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.08)_0%,rgba(7,37,31,.35)_42%,rgba(7,37,31,.88)_100%)]" />
-          <button
-            type="button"
-            aria-label="영상 목록으로 돌아가기"
-            className="absolute left-4 z-10 text-[24px] leading-none text-white"
-            style={{ top: 'var(--hf-page-pt)' }}
-            onClick={() => navigateBack(router, { pathname, fallbackHref: '/videos' })}
-          >
-            ‹
-          </button>
-          <div className="relative z-10 flex min-h-[230px] flex-col justify-end px-[22px] pb-[18px] pt-[72px] text-white">
-            <span className="inline-block rounded-[7px] bg-white/[0.92] px-2.5 py-1 text-[12px] font-bold text-[#04342C]">
-              YouTube
-            </span>
-            {video.isFeatured && (
-              <span className="ml-2 inline-block rounded-[7px] bg-[#F0C778] px-2.5 py-1 text-[12px] font-bold text-[#07251F]">
-                추천 영상
-              </span>
-            )}
-            <h1 className="hf-display break-words text-[22px] font-extrabold leading-[1.35] tracking-[-0.01em] drop-shadow-[0_2px_14px_rgba(7,37,31,.4)]">
-              {video.title}
-            </h1>
-          </div>
-        </div>
-      </section>
-
-      <div className="flex items-center gap-2 px-6 pt-[14px] text-[12px] hf-text-muted">
-        <span>{formatDate(video.createdAt)}</span>
-        <span className="h-0.5 w-0.5 rounded-full bg-[#CBD0C7]" aria-hidden />
-        <span>YouTube</span>
+    <article className="mx-auto max-w-app pb-[60px] lg:max-w-[760px] lg:pb-10">
+      <div className="flex items-center justify-between px-3 pb-2.5" style={{ paddingTop: 'var(--hf-page-pt)' }}>
+        <button
+          type="button"
+          onClick={() => navigateBack(router, { pathname, fallbackHref: '/videos' })}
+          className="flex min-h-11 items-center gap-1 rounded-full pl-1.5 pr-3 text-[16px] font-bold text-[#1E2621]"
+          aria-label="영상 목록으로 돌아가기"
+        >
+          <ChevronRightIcon className="h-5 w-5 rotate-180" />
+          <span aria-hidden>영상</span>
+        </button>
+        <button
+          type="button"
+          aria-label="영상 공유하기"
+          onClick={() => void handleShare()}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[#1E2621] hover:bg-black/[0.04]"
+        >
+          <ShareIcon className="h-5 w-5" />
+        </button>
       </div>
 
-      <div className="px-5 pt-4">
+      <div className="px-4">
         <VideoPlayerSection youtubeVideoId={video.youtubeVideoId} title={video.title} />
       </div>
 
-      <div className="px-6 pt-[18px]">
-        {video.description ? (
-          <ReadableContent text={video.description} variant="video" />
-        ) : (
-          <p className="text-[14px] leading-[1.85] text-[#6E766F]">영상 설명이 준비 중입니다.</p>
-        )}
-      </div>
-
-      <Link
-        href="/consult"
-        className="mx-4 mt-3 flex items-center gap-3 rounded-[16px] bg-[#07251F] px-4 py-3.5"
+      <p
+        role="status"
+        className={shareMessage ? 'mx-4 mt-3 rounded-xl bg-[#0B3B36] px-4 py-2.5 text-center text-[12.5px] font-medium text-white' : 'sr-only'}
       >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13.5px] font-bold text-white">영상만으로 부족하다면</span>
-          <span className="mt-[3px] block text-[12px] text-white/72">
-            상담문의로 서비스 이용 관련 내용을 남겨보세요.
-          </span>
-        </span>
-        <span className="text-[20px] text-[#F0C778]">›</span>
-      </Link>
+        {shareMessage}
+      </p>
 
-      {relatedVideos.length > 0 && (
-        <section className="px-5 pt-7">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#9B8B70]">Related</p>
-              <h2 className="mt-1 text-[15px] font-extrabold text-[#15201D]">다른 영상</h2>
-            </div>
-            <Link href="/videos" className="text-[12px] font-bold text-[#15695E]">
-              전체 영상
+      <div className="space-y-3 px-4 pt-4">
+        <header className="px-1">
+          <VideoTopicLabel video={video} className="mb-2" />
+          <h1 className="break-keep text-[19px] font-bold leading-[1.45] text-[#1E2621] [overflow-wrap:anywhere]">{video.title}</h1>
+        </header>
+
+        {shouldShowDescription(video) ? (
+          <div className="px-1">
+            <ReadableContent text={video.description ?? ''} variant="video" />
+          </div>
+        ) : null}
+
+        <div className="flex gap-2.5 pt-1">
+          <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className={ACTION_BUTTON}>
+            <YoutubeIcon />
+            유튜브에서 보기
+          </a>
+          {faqCategory && faqCount > 0 ? (
+            <Link href={`/qna?category=${encodeURIComponent(faqCategory)}`} className={ACTION_BUTTON}>
+              <QuestionIcon />
+              관련 FAQ {faqCount}개
             </Link>
-          </div>
-          <div className="overflow-hidden rounded-[16px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
-            {relatedLoading ? (
-              <div className="px-4 py-6">
-                <LoadingSpinner label="다른 영상 확인 중..." />
-              </div>
-            ) : (
-              relatedVideos.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/videos/${item.id}`}
-                  className="block border-t border-[#F2ECE1] px-4 py-3.5 first:border-t-0"
-                >
-                  <p className="text-[12px] font-extrabold text-[#15695E]">YouTube</p>
-                  <h3 className="mt-1 truncate text-[13.5px] font-bold leading-[1.45] text-[#15201D]" title={item.title}>
-                    {item.title}
-                  </h3>
-                </Link>
-              ))
-            )}
-          </div>
+          ) : null}
+        </div>
+
+        <section className="flex items-center gap-3 rounded-[18px] bg-[#0B3B36] px-5 py-4 text-white" aria-label="커뮤니티에 물어보기">
+          <p className="min-w-0 flex-1">
+            <span className="block break-keep text-[15px] font-bold">영상 보고 궁금한 점, 익명으로 물어보기</span>
+            <span className="mt-0.5 block break-keep text-[12px] text-white/75">같은 경험을 한 사람들이 답해줘요</span>
+          </p>
+          <AuthEntryLink href={askHref} className="shrink-0 rounded-[12px] bg-[#FFFDF8] px-4 py-2.5 text-[13.5px] font-bold text-[#0B3B36]">
+            {hasAskBoard ? '글쓰기' : '둘러보기'}
+          </AuthEntryLink>
         </section>
-      )}
+
+        {related && related.items.length > 0 ? (
+          <section aria-labelledby="related-videos-heading" className="pt-2">
+            <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
+              <h2 id="related-videos-heading" className="text-[15px] font-bold text-[#1E2621]">
+                {related.sameTopic && topic ? `${VIDEO_TOPIC_LABELS[topic]} 영상 더 보기` : '다른 영상 더 보기'}
+              </h2>
+              <Link href="/videos" className="inline-flex min-h-9 items-center text-[12.5px] text-[#6B7268] hover:text-[#2B332E]">
+                전체 영상 <span className="ml-1" aria-hidden>›</span>
+              </Link>
+            </div>
+            <ul className="hf-card overflow-hidden">
+              {related.items.map((item) => (
+                <VideoRow key={item.id} video={item} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </article>
   );
 }
