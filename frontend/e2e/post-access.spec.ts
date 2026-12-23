@@ -22,10 +22,11 @@ async function fixture(page: Page, signedIn: boolean, status = 200, shareable: b
 }
 
 test('even an authorized author cannot share a private inquiry', async ({ page }) => {
+  // 작성자가 예전 글 주소로 열면 상담문의 상세로 옮겨지고, 거기에도 공유 수단은 없다
   await fixture(page, true); await page.goto('/community/posts/11');
+  await expect(page).toHaveURL(/\/consult\/11$/);
   await expect(page.getByText('private-fixture-body', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '게시글 공유' })).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /공유/ })).toHaveCount(0);
 });
 
 test('guest direct URLs offer login without private data', async ({ page }) => {

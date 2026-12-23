@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { CommunityGuestPostPanel } from '@/components/community/CommunityGuestPostPanel';
@@ -22,6 +22,7 @@ import {
   isAnonymousConcernBoard,
 } from '@/domain/board/privateBoard';
 import { validateCommentInput } from '@/domain/comment/types';
+import { isInquiryBoard } from '@/domain/consult/inquiry';
 import { isAdmin, isStaff } from '@/domain/user/types';
 import { getErrorMessage } from '@/lib/api/client';
 import { navigateBack } from '@/lib/navigateBack';
@@ -81,6 +82,13 @@ export default function PostDetailContainer() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const commentInputRef = useRef<HTMLTextAreaElement>(null);
+
+  // 회원이 자기 문의를 예전 글 주소로 열면 상담문의 화면으로 보낸다(운영자는 여기서 답변)
+  const openAsInquiry =
+    isReady && isLoggedIn && post != null && post.isMyPost && !isStaff(user?.role) && isInquiryBoard(postBoard?.boardType);
+  useEffect(() => {
+    if (openAsInquiry) router.replace(`/consult/${postId}`);
+  }, [openAsInquiry, postId, router]);
 
   const loginHref = `/login?from=${encodeURIComponent(`/community/posts/${postId}`)}`;
   const staffUser = isStaff(user?.role);
@@ -174,7 +182,7 @@ export default function PostDetailContainer() {
     window.setTimeout(() => setCopyMessage(null), 2200);
   };
 
-  if (!isReady || isLoading || boardsLoading) {
+  if (!isReady || isLoading || boardsLoading || openAsInquiry) {
     return (
       <div className="mx-auto max-w-app px-5 py-12">
         <LoadingSpinner label="글을 준비하는 중..." />
