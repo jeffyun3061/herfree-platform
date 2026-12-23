@@ -76,7 +76,7 @@ for (const allowed of [true, false]) {
     if (allowed) await page.screenshot({ path: info.outputPath('shared-member-login-notice.png'), fullPage: true });
     await page.getByRole('link', { name: '로그인하고 보기' }).click();
     await expect(page).toHaveURL(/\/login\?from=%2Fcommunity%2Fposts%2F42/);
-    await expect(page.getByRole('status')).toContainText('요청한 글로 돌아갑니다');
+    await expect(page.getByRole('status')).toContainText('로그인하면 이 글로 돌아가요');
     await page.getByLabel('이메일', { exact: true }).fill('member-link@example.invalid');
     await page.getByLabel('비밀번호', { exact: true }).fill('Fixture-Only!1234');
     await page.getByRole('button', { name: '로그인', exact: true }).click();

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { JournalRecordSheet } from '@/components/journal/JournalRecordSheet';
-import { HealthDataConsentGate } from '@/components/journal/HealthDataConsentGate';
+import { HealthDataConsentGate, HealthStatisticsSaveNotice } from '@/components/journal/HealthDataConsentGate';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { todayJournalDate } from '@/domain/journal/calendar';
@@ -31,6 +31,8 @@ function RecordPageContent() {
     update: updateHealthDataConsent,
     isUpdating: isHealthDataConsentUpdating,
     updateError: healthDataConsentUpdateError,
+    statisticsError: healthStatisticsError,
+    clearStatisticsError: clearHealthStatisticsError,
   } = useHealthDataConsent(isReady && isLoggedIn);
   const {
     data: recordLookup,
@@ -64,6 +66,13 @@ function RecordPageContent() {
     router.push('/journal?tab=records');
   };
 
+  // 통계 동의 저장만 실패한 경우 — 동의 재조회 실패·로딩·오류·기록 시트 어느 화면에서도 보이도록 화면 위에 띄운다.
+  const statisticsNotice = healthStatisticsError ? (
+    <div className="fixed left-1/2 top-4 z-[80] w-[calc(100%-2rem)] max-w-app -translate-x-1/2">
+      <HealthStatisticsSaveNotice message={healthStatisticsError} onClose={clearHealthStatisticsError} />
+    </div>
+  ) : null;
+
   if (!isReady || (!isLoggedIn && isReady)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-hf-page">
@@ -75,6 +84,7 @@ function RecordPageContent() {
   if (healthDataConsentLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-hf-page">
+        {statisticsNotice}
         <LoadingSpinner label="개인일지 권한을 확인하는 중..." />
       </div>
     );
@@ -83,10 +93,11 @@ function RecordPageContent() {
   if (!healthDataConsent?.agreed) {
     return (
       <div className="min-h-[50vh] bg-hf-page px-4 py-10">
+        {statisticsNotice}
         <HealthDataConsentGate
           isUpdating={isHealthDataConsentUpdating}
           error={healthDataConsentUpdateError ?? healthDataConsentError}
-          onAgree={() => updateHealthDataConsent(true).then(() => undefined)}
+          onAgree={(statistics) => updateHealthDataConsent(true, { statistics }).then(() => undefined)}
         />
       </div>
     );
@@ -95,6 +106,7 @@ function RecordPageContent() {
   if (!loadError && (recordLoading || !recordLookup)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-hf-page">
+        {statisticsNotice}
         <LoadingSpinner label="기록을 확인하는 중..." />
       </div>
     );
@@ -104,6 +116,7 @@ function RecordPageContent() {
   if (loadError || !recordLookup) {
     return (
       <div className="min-h-[50vh] bg-hf-page px-4 py-10">
+        {statisticsNotice}
         <div className="mx-auto max-w-app space-y-3">
           <ErrorMessage message={loadError ?? '기록을 불러오지 못했어요.'} />
           <Button type="button" fullWidth onClick={() => void refetchRecord()}>
@@ -118,6 +131,7 @@ function RecordPageContent() {
 
   return (
     <>
+      {statisticsNotice}
       {saveError && (
         <div className="fixed left-1/2 top-4 z-[70] w-[calc(100%-2rem)] max-w-app -translate-x-1/2">
           <ErrorMessage message={saveError} />
