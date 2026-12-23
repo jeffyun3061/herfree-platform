@@ -1,0 +1,115 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
+import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
+import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
+import { HomeNoticeStrip } from '@/components/home/HomeNoticeStrip';
+import { JournalDashboardCard, JournalStartCard } from '@/components/journal/JournalDashboardCard';
+import { MedicalDisclaimer } from '@/components/layout/MedicalDisclaimer';
+import { ScreenHeader } from '@/components/layout/ScreenHeader';
+import { Button } from '@/components/ui/Button';
+import { ErrorMessage } from '@/components/ui/ErrorMessage';
+import { useAuth } from '@/hooks/useAuth';
+import { useBoards } from '@/hooks/useBoards';
+import { useHomeCommunityPosts } from '@/hooks/useHomeCommunityPosts';
+import { useHealthDataConsent, useJournalDashboard, useJournalHomeSummary } from '@/hooks/useJournal';
+import { usePostList } from '@/hooks/usePosts';
+
+function MemberJournalCard() {
+  const router = useRouter();
+  const consent = useHealthDataConsent();
+  const agreed = consent.data?.agreed === true;
+  const dashboard = useJournalDashboard(agreed);
+  const summary = useJournalHomeSummary(agreed);
+
+  const recordDaily = () => router.push('/record');
+  const error = consent.error ?? dashboard.error;
+
+  if (error) {
+    return (
+      <div className="hf-card space-y-3 p-4">
+        <ErrorMessage message={error} />
+        <Button type="button" fullWidth onClick={() => void (consent.error ? consent.refetch() : dashboard.refetch())}>
+          개인일지 다시 불러오기
+        </Button>
+      </div>
+    );
+  }
+  if (consent.data && !agreed) return <JournalStartCard needsConsent onStart={recordDaily} />;
+  if (!dashboard.data || (summary.isLoading && !summary.data)) {
+    return (
+      <div
+        role="status"
+        aria-label="개인일지 불러오는 중"
+        className="h-[486px] animate-pulse rounded-[24px] bg-[#DDD5C5]"
+      />
+    );
+  }
+  const { todayRecord, lastRelapseDate, relapseFreeDays } = dashboard.data;
+  const hasNoRecord = !todayRecord && !lastRelapseDate && relapseFreeDays === 0;
+  if (hasNoRecord) return <JournalStartCard needsConsent={false} onStart={recordDaily} />;
+  return (
+    <JournalDashboardCard
+      dashboard={dashboard.data}
+      summary={summary.data}
+      onRecordDaily={recordDaily}
+      onRecordRelapse={() => router.push('/record?type=relapse')}
+    />
+  );
+}
+
+export function MemberHomePage() {
+  const { user } = useAuth();
+  const { boards } = useBoards();
+  const noticeBoardId = useMemo(
+    () => boards.find((board) => board.boardType === 'NOTICE')?.id ?? null,
+    [boards],
+  );
+  const { postPage: noticePosts, isLoading: noticeLoading } = usePostList(
+    noticeBoardId,
+    1,
+    '',
+    'createdAt,desc',
+    undefined,
+    { enabled: noticeBoardId !== null },
+  );
+  const { data: posts, isLoading, error } = useHomeCommunityPosts();
+
+  return (
+    <div className="mx-auto w-full max-w-app bg-hf-page">
+      <ScreenHeader inset="narrow" />
+      <div className="hf-dashboard-x flex flex-col gap-12 pb-5 pt-2">
+        <div>
+          <h1 className="mb-3 break-keep px-1.5 text-[15px] leading-[1.5] text-[#4A514B]">
+            {user?.nickname ? (
+              <>
+                <strong className="font-bold text-[#1E2621]">{user.nickname}</strong>님,{' '}
+              </>
+            ) : null}
+            오늘 컨디션은 어떠세요?
+          </h1>
+          <MemberJournalCard />
+          <div className="mt-4 empty:mt-0">
+            <HomeNoticeStrip post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
+          </div>
+        </div>
+        <HomeCommunitySection
+          audience="member"
+          posts={posts ?? []}
+          isLoading={isLoading}
+          hasError={Boolean(error)}
+        />
+        <div>
+          <HomeColumnPreview />
+          <HomeFooterLinks />
+          <MedicalDisclaimer
+            compact
+            className="mt-5 rounded-[14px] border-0 bg-[#F5EFDF] px-4 py-3.5 text-[12px] leading-[1.65] text-[#755A22]"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

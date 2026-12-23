@@ -618,6 +618,23 @@ body {
     @apply rounded-[18px] bg-hf-card shadow-hf;
   }
 
+  .hf-range {
+    @apply block h-1.5 w-full cursor-pointer appearance-none rounded-full;
+  }
+
+  .hf-range::-webkit-slider-thumb {
+    @apply h-[22px] w-[22px] appearance-none rounded-full bg-primary;
+    box-shadow: 0 1px 4px rgba(20, 30, 25, 0.3);
+  }
+
+  .hf-range::-moz-range-thumb {
+    @apply h-[22px] w-[22px] rounded-full border-0 bg-primary;
+  }
+
+  .hf-range:focus-visible {
+    @apply outline outline-2 outline-offset-8 outline-primary;
+  }
+
   .community-chip {
     @apply shrink-0 rounded-full border px-3.5 py-2.5 text-[12.5px] font-semibold leading-none transition-colors;
   }

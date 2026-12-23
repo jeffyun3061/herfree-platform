@@ -184,6 +184,16 @@ test.describe('release smoke', () => {
     }
   });
 
+  test('guest home explains the journal first and sends saving and reading to login', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1, name: '개인 건강일지' })).toBeVisible();
+    await page.getByRole('button', { name: '과로', exact: true }).click();
+    await expect(page.getByRole('button', { name: '과로', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: '로그인하고 글 읽기' })).toHaveAttribute('href', /^\/login\?from=/);
+    await page.getByRole('button', { name: '로그인하고 저장하기' }).click();
+    await expect(page).toHaveURL(/\/login\?from=%2Frecord%3Fdate%3D/);
+  });
+
   test('FAQ deep link opens the requested item', async ({ page }) => {
     await page.goto('/qna?faq=0-0#faq-0-0');
     await expect(page.locator('#faq-0-0')).toHaveAttribute('open', '');

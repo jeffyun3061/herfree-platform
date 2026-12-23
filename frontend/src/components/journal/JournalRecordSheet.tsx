@@ -11,9 +11,12 @@ import {
   JOURNAL_DETAIL_PRODROMAL_OPTIONS,
   JOURNAL_DETAIL_PRODROMAL_VALUES,
   JOURNAL_DETAIL_STRESS_OPTIONS,
+  JOURNAL_DETAIL_TRIGGER_OPTIONS,
 } from '@/domain/journal/options';
+import { applyTryDraft, type JournalTryDraft } from '@/domain/journal/tryDraft';
 import type { WizardEntryMode } from '@/domain/journal/wizard';
 import { JournalIcon } from '@/components/journal/JournalIcon';
+import { ChipButton, SegmentButton, SeverityScale, ToggleSwitch } from '@/components/journal/RecordFields';
 import { cn } from '@/lib/cn';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/body-scroll-lock';
 
@@ -22,21 +25,14 @@ type JournalRecordSheetProps = {
   targetDate: string;
   initialRecord?: JournalRecord | null;
   entryMode?: WizardEntryMode;
+  /** 로그인 전 홈에서 고른 값. 해당 날짜에 기록이 없을 때만 쓴다. */
+  tryDraft?: JournalTryDraft | null;
   isSubmitting: boolean;
   /** Containers that navigate after a save own their close action to avoid a second route transition. */
   closeOnSave?: boolean;
   onClose: () => void;
   onSave: (input: JournalRecordInput) => Promise<void>;
 };
-
-/** 디자이너 원본 심각도 셀 색상 (1~5). */
-const SEVERITY_CELLS: Array<[string, string]> = [
-  ['#FBE3DA', '#7A2E12'],
-  ['#F4C3B1', '#7A2E12'],
-  ['#EA9C7F', '#fff'],
-  ['#DD6E48', '#fff'],
-  ['#CF5B36', '#fff'],
-];
 
 function FieldCard({
   children,
@@ -57,89 +53,12 @@ function FieldCard({
   );
 }
 
-function SegmentButton({
-  selected,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'flex min-h-11 flex-1 items-center justify-center rounded-[11px] border px-3 text-[13px] transition-colors',
-        selected
-          ? 'border-[1.5px] border-[#1D9E75] bg-[#E3F1EA] font-semibold text-[#04342C]'
-          : 'border-[#ECE5D8] bg-[#F6F1E8] text-[#5C645A]',
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ChipButton({
-  selected,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'rounded-[9px] border px-3 py-2 text-[12px] transition-colors',
-        selected
-          ? 'border-[#1D9E75] bg-[#E3F1EA] font-medium text-[#04342C]'
-          : 'border-[#ECE5D8] bg-[#F6F1E8] text-[#5C645A]',
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ToggleSwitch({
-  on,
-  onClick,
-}: {
-  on: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={onClick}
-      className={cn(
-        'relative h-[23px] w-10 rounded-full transition-colors',
-        on ? 'bg-[#1D9E75]' : 'bg-[#E8E0D2]',
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-0.5 h-[19px] w-[19px] rounded-full bg-white transition-all',
-          on ? 'right-0.5' : 'left-0.5',
-        )}
-      />
-    </button>
-  );
-}
-
 export function JournalRecordSheet({
   open,
   targetDate,
   initialRecord,
   entryMode = 'edit',
+  tryDraft = null,
   isSubmitting,
   closeOnSave = true,
   onClose,
@@ -149,15 +68,18 @@ export function JournalRecordSheet({
     recordToSheetForm(initialRecord, targetDate, entryMode),
   );
   const [sleepHours, setSleepHours] = useState(7);
+  const [sleepTouched, setSleepTouched] = useState(false);
   const [customProdromeText, setCustomProdromeText] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    const nextForm = recordToSheetForm(initialRecord, targetDate, entryMode);
+    const baseForm = recordToSheetForm(initialRecord, targetDate, entryMode);
+    const nextForm = tryDraft && !initialRecord ? applyTryDraft(baseForm, tryDraft) : baseForm;
     setForm(nextForm);
     setSleepHours(nextForm.sleepHours ?? 7);
+    setSleepTouched(false);
     setCustomProdromeText('');
-  }, [open, initialRecord, targetDate, entryMode]);
+  }, [open, initialRecord, targetDate, entryMode, tryDraft]);
 
   useEffect(() => {
     if (!open) return;
@@ -168,7 +90,7 @@ export function JournalRecordSheet({
   if (!open) return null;
 
   const currentRecordDate = form.recordDate || targetDate || toDateInputValue();
-  const isEditMode = entryMode === 'edit' && Boolean(initialRecord);
+  const isEditMode = Boolean(initialRecord);
   const hasProdromal = (form.prodromalSymptoms ?? []).length > 0;
   const hasSymptoms = Boolean(form.hadSymptoms);
   const customProdromeValues = (form.prodromalSymptoms ?? []).filter(
@@ -219,14 +141,30 @@ export function JournalRecordSheet({
     }));
   };
 
+  const toggleTrigger = (value: string) => {
+    setForm((prev) => {
+      const current = prev.triggers ?? [];
+      return {
+        ...prev,
+        triggers: current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
+      };
+    });
+  };
+
   const handleSave = async () => {
     const payload = sheetFormToInput({ ...form, recordDate: currentRecordDate }, sleepHours);
-    await onSave(payload);
+    // 슬라이더는 한 시간 단위라, 손대지 않은 수면값(예: 7.5시간)은 원래 기록 그대로 보낸다.
+    const keepSleep = initialRecord && !sleepTouched;
+    await onSave(
+      keepSleep
+        ? { ...payload, sleepHours: initialRecord.sleepHours, avgSleep: initialRecord.avgSleep }
+        : payload,
+    );
     if (closeOnSave) onClose();
   };
 
   return (
-    <div className="journal-record-screen bg-[#F3F6F4]">
+    <div className="journal-record-screen bg-hf-page">
       <div className="hf-page-top hf-page-x mx-auto flex min-h-screen w-full max-w-app flex-col gap-3.5 pb-10">
         <header className="flex items-center justify-between px-1">
           <button
@@ -271,7 +209,10 @@ export function JournalRecordSheet({
               min={0}
               max={12}
               value={sleepHours}
-              onChange={(event) => setSleepHours(Number(event.target.value))}
+              onChange={(event) => {
+                setSleepHours(Number(event.target.value));
+                setSleepTouched(true);
+              }}
               className="h-2 w-full accent-[#15695E]"
               aria-label="수면 시간"
             />
@@ -323,7 +264,7 @@ export function JournalRecordSheet({
               <span className="h-[9px] w-[9px] rounded-full bg-[#E0936B]" />
               전조증상이 있었어요
             </div>
-            <ToggleSwitch on={hasProdromal} onClick={toggleProdromal} />
+            <ToggleSwitch label="전조증상이 있었어요" on={hasProdromal} onClick={toggleProdromal} />
           </div>
 
           {hasProdromal && (
@@ -340,17 +281,9 @@ export function JournalRecordSheet({
                   </ChipButton>
                 ))}
                 {customProdromeValues.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => removeCustomProdrome(value)}
-                    className="rounded-[9px] border border-[#1D9E75] bg-[#E3F1EA] px-3 py-2 text-[12px] font-medium text-[#04342C]"
-                  >
-                    {value}
-                    <span className="ml-1.5 text-[#54766A]" aria-hidden>
-                      ×
-                    </span>
-                  </button>
+                  <ChipButton key={value} selected onClick={() => removeCustomProdrome(value)}>
+                    {value} ×
+                  </ChipButton>
                 ))}
               </div>
               <div className="mt-3 flex gap-2">
@@ -384,7 +317,7 @@ export function JournalRecordSheet({
               <span className="h-[9px] w-[9px] rounded-full bg-[#CF5B36]" />
               증상이 있었어요
             </div>
-            <ToggleSwitch on={hasSymptoms} onClick={toggleSymptoms} />
+            <ToggleSwitch label="증상이 있었어요" on={hasSymptoms} onClick={toggleSymptoms} />
           </div>
 
           <div
@@ -394,28 +327,27 @@ export function JournalRecordSheet({
             )}
           >
             <p className="mb-2.5 text-[12.5px] text-[#5C645A]">심각도</p>
-            <div className="flex gap-1.5">
-              {SEVERITY_CELLS.map(([bg, fg], index) => {
-                const value = index + 1;
-                const active = form.severity === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    disabled={!hasSymptoms}
-                    onClick={() => setForm((prev) => ({ ...prev, severity: value }))}
-                    className={cn(
-                      'flex h-[34px] flex-1 items-center justify-center rounded-[9px] text-[11.5px] transition-shadow',
-                      active ? 'font-extrabold shadow-[inset_0_0_0_2px_#1E2621]' : 'font-normal',
-                    )}
-                    style={{ background: bg, color: fg }}
-                    aria-pressed={active}
-                  >
-                    {value}
-                  </button>
-                );
-              })}
-            </div>
+            <SeverityScale
+              value={form.severity}
+              disabled={!hasSymptoms}
+              onSelect={(severity) => setForm((prev) => ({ ...prev, severity }))}
+            />
+            {hasSymptoms ? (
+              <>
+                <p className="mb-2.5 mt-5 text-[12.5px] text-[#5C645A]">짐작 가는 계기</p>
+                <div className="flex flex-wrap gap-2">
+                  {JOURNAL_DETAIL_TRIGGER_OPTIONS.map((option) => (
+                    <ChipButton
+                      key={option.value}
+                      selected={(form.triggers ?? []).includes(option.value)}
+                      onClick={() => toggleTrigger(option.value)}
+                    >
+                      {option.label}
+                    </ChipButton>
+                  ))}
+                </div>
+              </>
+            ) : null}
           </div>
         </FieldCard>
 
