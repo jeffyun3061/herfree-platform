@@ -173,7 +173,7 @@ test('later board tabs scroll into view when selected on a phone',async({page})=
   await page.getByRole('button',{name:'다음 게시판 보기'}).click();
   await lastTab.click();
   await expect(lastTab).toHaveAttribute('aria-pressed','true');
-  expect(await lastTab.evaluate(element=>{
+  await expect.poll(()=>lastTab.evaluate(element=>{
     const bounds=element.getBoundingClientRect();
     const viewport=element.parentElement!.getBoundingClientRect();
     return bounds.left>=viewport.left && bounds.right<=viewport.right;
