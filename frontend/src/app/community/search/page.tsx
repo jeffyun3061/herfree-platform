@@ -108,7 +108,7 @@ function ResultGroup({
   return (
     <section>
       <h2 className="px-0.5 pb-2 text-[12.5px] font-extrabold text-[#15695E]">{title}</h2>
-      <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
+      <div className="overflow-hidden rounded-[16px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
         {children}
       </div>
     </section>
@@ -182,8 +182,10 @@ export default function CommunitySearchPage() {
 
     const faqResults = FAQ_GROUPS.flatMap((group, groupIndex) =>
       group.items
-        .filter((item) => `${item.question} ${item.answer}`.toLowerCase().includes(query))
-        .map((item, index) => ({
+        // 딥링크는 원본 순번을 쓰므로 거르기 전에 순번을 붙인다.
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => `${item.question} ${item.answer}`.toLowerCase().includes(query))
+        .map(({ item, index }) => ({
           id: `faq-${groupIndex}-${index}`,
           type: 'faq' as const,
           label: 'FAQ',
@@ -207,7 +209,7 @@ export default function CommunitySearchPage() {
   );
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-app flex-col bg-[#F3EDE3] pb-8 lg:max-w-content">
+    <main className="mx-auto flex min-h-screen max-w-app flex-col bg-hf-page pb-8 lg:max-w-content">
       <div
         className="flex items-center gap-2 border-b border-[#EAE3D6] px-4 pb-3"
         style={{ paddingTop: 'var(--hf-page-pt)' }}
@@ -220,7 +222,7 @@ export default function CommunitySearchPage() {
         >
           ‹
         </button>
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-[#E6DECF] bg-white px-3 py-2.5">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-[#E6DECF] bg-hf-card px-3 py-2.5">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65706B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.4-3.4" />

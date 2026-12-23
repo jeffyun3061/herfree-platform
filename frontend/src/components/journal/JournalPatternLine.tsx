@@ -21,7 +21,7 @@ export function JournalPatternLine({ line, isLoading }: JournalPatternLineProps)
   if (!line) return null;
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[#E6DDD0] bg-white shadow-[0_12px_28px_-24px_rgba(7,37,31,.28)]">
+    <section className="overflow-hidden rounded-[24px] border border-[#E6DDD0] bg-hf-card shadow-[0_12px_28px_-24px_rgba(7,37,31,.28)]">
       <div className="border-b border-[#ECE5D8] bg-[#F8F4EC] px-5 py-3.5">
         <h3 className="text-[14px] font-bold text-[#1E2621]">패턴 한줄</h3>
         <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#5C645A]">

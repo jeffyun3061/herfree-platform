@@ -19,7 +19,7 @@ export function HomeVideoPreview({ maxItems = 2, className }: HomeVideoPreviewPr
   return (
     <section
       className={cn(
-        'rounded-[1.25rem] border border-[#ECE5D8] bg-white px-4 py-4 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)] sm:px-5 sm:py-5',
+        'rounded-[1.25rem] border border-[#ECE5D8] bg-hf-card px-4 py-4 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)] sm:px-5 sm:py-5',
         className,
       )}
     >

@@ -68,7 +68,7 @@ function DayColumn({
 export function JournalTimeline14Days({ days, isLoading, onDaySelect }: JournalTimeline14DaysProps) {
   if (isLoading) {
     return (
-      <section className="rounded-card border border-border/50 bg-white p-5 shadow-card">
+      <section className="rounded-card border border-border/50 bg-hf-card p-5 shadow-card">
         <div className="animate-pulse space-y-4">
           <div className="h-4 w-32 rounded bg-canvas-dark" />
           <div className="h-24 rounded-xl bg-canvas-dark" />
@@ -78,7 +78,7 @@ export function JournalTimeline14Days({ days, isLoading, onDaySelect }: JournalT
   }
 
   return (
-    <section className="rounded-card border border-border/50 bg-white p-4 shadow-card">
+    <section className="rounded-card border border-border/50 bg-hf-card p-4 shadow-card">
       <h3 className="text-[13px] font-semibold text-ink">최근 14일 흐름</h3>
       <p className="mt-0.5 text-[11px] text-muted">날짜를 눌러 기록을 수정할 수 있어요</p>
 

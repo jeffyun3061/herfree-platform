@@ -45,7 +45,7 @@ export function JournalReviewDashboard({ summary, isLoading }: JournalReviewDash
             최근 30일 · 증상 {summary.symptomDays}일
           </p>
         </div>
-        <div className="flex shrink-0 rounded-lg border border-[var(--color-border-tertiary)] bg-white p-0.5">
+        <div className="flex shrink-0 rounded-lg border border-[var(--color-border-tertiary)] bg-hf-card p-0.5">
           {(
             [
               { id: 'summary' as const, label: '요약' },

@@ -39,6 +39,31 @@ export function validateNickname(nickname: string): string | null {
   return null;
 }
 
+export const NICKNAME_MIN_LENGTH = 2;
+export const NICKNAME_MAX_LENGTH = 20;
+
+export type PasswordChecks = { length: boolean; special: boolean };
+
+/** 회원가입 비밀번호 조건 실시간 표시용. validatePassword와 같은 기준이다. */
+export function passwordChecks(password: string): PasswordChecks {
+  return {
+    length: password.length >= PASSWORD_MIN_LENGTH && password.length <= PASSWORD_MAX_LENGTH,
+    special: PASSWORD_SPECIAL_CHAR_PATTERN.test(password),
+  };
+}
+
+/**
+ * 가입·소셜 프로필 완성용 닉네임 검사. 서버 중복확인 API가 앞뒤 공백을 뺀 2~20자를 요구하므로 같은 기준으로 먼저 알려준다.
+ * (마이페이지 등 기존 validateNickname 사용처는 그대로 둔다.)
+ */
+export function validateSignupNickname(nickname: string): string | null {
+  const trimmed = nickname.trim();
+  if (!trimmed) return '닉네임을 입력해 주세요.';
+  if (trimmed.length < NICKNAME_MIN_LENGTH) return `닉네임은 ${NICKNAME_MIN_LENGTH}자 이상 입력해 주세요.`;
+  if (trimmed.length > NICKNAME_MAX_LENGTH) return `닉네임은 최대 ${NICKNAME_MAX_LENGTH}자까지 입력할 수 있습니다.`;
+  return null;
+}
+
 export function validateSignup(input: {
   email: string;
   password: string;

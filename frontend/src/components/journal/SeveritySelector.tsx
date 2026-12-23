@@ -23,7 +23,7 @@ export function SeveritySelector({ value, onChange }: SeveritySelectorProps) {
               'flex h-11 w-11 items-center justify-center rounded-full border text-lg transition-all',
               active
                 ? 'border-primary bg-primary/10 scale-110'
-                : 'border-border bg-white hover:border-primary/30',
+                : 'border-border bg-hf-card hover:border-primary/30',
             )}
             aria-label={`심각도 ${level}`}
           >

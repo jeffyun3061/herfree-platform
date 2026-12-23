@@ -1,18 +1,19 @@
 'use client';
 
+import Link from 'next/link';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { InlineTopActions } from '@/components/layout/InlineTopActions';
 import { cn } from '@/lib/cn';
 
 type ScreenHeaderProps = {
-  title: React.ReactNode;
-  subtitle?: string;
+  /** 생략하면 로고·상단 아이콘 줄만 보인다. */
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
   eyebrow?: string;
-  reserveEyebrow?: boolean;
   titleAs?: 'h1' | 'h2' | 'div';
   titleClassName?: string;
   tone?: 'default' | 'editorial' | 'media' | 'community';
   actions?: React.ReactNode | false;
-  align?: 'start' | 'center';
   className?: string;
   topPadding?: boolean;
   inset?: 'default' | 'narrow';
@@ -22,12 +23,10 @@ export function ScreenHeader({
   title,
   subtitle,
   eyebrow,
-  reserveEyebrow = false,
   titleAs = 'h1',
   titleClassName,
   tone = 'default',
   actions,
-  align = 'start',
   className,
   topPadding = true,
   inset = 'default',
@@ -44,28 +43,27 @@ export function ScreenHeader({
         className,
       )}
     >
-      <div className={cn('hf-screen-header-row', align === 'center' && 'items-center')}>
-        <div className="min-w-0 flex-1">
-          {eyebrow ? (
-            <p className="hf-screen-eyebrow">{eyebrow}</p>
-          ) : reserveEyebrow ? (
-            <p className="hf-screen-eyebrow invisible" aria-hidden="true">
-              &nbsp;
-            </p>
-          ) : null}
+      {actions !== false ? (
+        <div className="flex h-11 items-center justify-between gap-3">
+          <Link href="/" aria-label="헤르프리 홈" className="-ml-1 flex h-11 w-11 items-center pl-1">
+            <BrandMark variant="glyph" />
+          </Link>
+          <div className="shrink-0">{actions ?? <InlineTopActions />}</div>
+        </div>
+      ) : null}
+      {title ? (
+        <div className={cn(actions !== false && 'mt-3')}>
+          {eyebrow ? <p className="hf-screen-eyebrow">{eyebrow}</p> : null}
           <TitleTag
             className={cn(
-              'hf-display hf-screen-title break-words text-[24px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#1E2621]',
+              'hf-display hf-screen-title break-words text-[26px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#1E2621]',
               titleClassName,
             )}
           >
             {title}
           </TitleTag>
         </div>
-        {actions !== false ? (
-          <div className="ml-1 shrink-0">{actions ?? <InlineTopActions />}</div>
-        ) : null}
-      </div>
+      ) : null}
       {subtitle ? <p className="hf-screen-subtitle">{subtitle}</p> : null}
     </div>
   );

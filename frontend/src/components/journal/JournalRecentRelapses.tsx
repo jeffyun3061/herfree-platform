@@ -10,7 +10,7 @@ type JournalRecentRelapsesProps = {
 export function JournalRecentRelapses({ relapses, isLoading }: JournalRecentRelapsesProps) {
   if (isLoading) {
     return (
-      <section className="animate-pulse rounded-card border border-border/50 bg-white p-5 shadow-card">
+      <section className="animate-pulse rounded-card border border-border/50 bg-hf-card p-5 shadow-card">
         <div className="h-4 w-32 rounded bg-canvas-dark" />
         <div className="mt-4 h-20 rounded-xl bg-canvas-dark" />
       </section>
@@ -22,7 +22,7 @@ export function JournalRecentRelapses({ relapses, isLoading }: JournalRecentRela
   const latest = relapses[0];
 
   return (
-    <section className="rounded-card border border-border/50 bg-white p-5 shadow-card">
+    <section className="rounded-card border border-border/50 bg-hf-card p-5 shadow-card">
       <h3 className="text-sm font-semibold text-ink">최근 재발 기록</h3>
       <p className="mt-1 text-xs text-muted">가장 최근 재발 일지</p>
 

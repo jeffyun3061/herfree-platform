@@ -32,7 +32,9 @@ export const PUBLIC_IMAGES = {
   logoHCream: publicPath('assets/logo-h-cream.png'),
   logoHMark: publicPath('assets/logo-h-mark.png'),
   journalDashboardHero: publicPath('images/dashboard/hero-landscape.png'),
-  journalDashboardCard: publicPath('images/dashboard/bg_dash.png'),
+  /** 일지 카드 배경 — 작은 화면은 750, 고해상도·캔버스는 1125 */
+  journalDashboardCard: publicPath('images/dashboard/journal-bg-1125.webp'),
+  journalDashboardCardSmall: publicPath('images/dashboard/journal-bg-750.webp'),
 } as const;
 
 /** 일지 UI 아이콘 (PNG 우선) */

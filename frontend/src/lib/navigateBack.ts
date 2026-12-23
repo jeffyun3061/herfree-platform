@@ -55,14 +55,14 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
     return '/videos';
   }
 
-  if (pathname === '/consult/write') {
+  if (pathname === '/consult/write' || /^\/consult\/\d+$/.test(pathname)) {
     return '/consult';
   }
   if (pathname === '/consult') {
     return '/mypage';
   }
   if (pathname === '/inquiry/write' || pathname === '/inquiry') {
-    return '/mypage';
+    return '/consult';
   }
 
   if (pathname === '/terms' || pathname === '/privacy') {

@@ -7,6 +7,9 @@
 
 :root {
   --font-display: 'AppleMyungjo', 'Batang', 'Noto Serif KR', Georgia, serif;
+  /* 사용자 화면 바탕 #FAF7F0 · 카드 #FFFDF8 */
+  --hf-page: 250 247 240;
+  --hf-card: 255 253 248;
   /* Surface */
   --color-background-primary: #ffffff;
   --color-background-secondary: #e9ebea;
@@ -300,7 +303,7 @@ body {
   }
 
   .app-phone-shell {
-    @apply relative mx-auto min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-[#F3EDE3] shadow-none lg:my-8 lg:min-h-[min(844px,calc(100vh-4rem))] lg:max-w-app lg:overflow-y-auto lg:rounded-[48px] lg:shadow-[0_50px_90px_-34px_rgba(24,34,28,.5),0_0_0_11px_#16181a,0_0_0_13px_#2c2f31];
+    @apply relative mx-auto min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-hf-page shadow-none;
   }
 
   /* Community reading and writing use the browser viewport on large screens. */
@@ -309,14 +312,20 @@ body {
   }
 
   .reading-canvas .app-phone-shell {
-    background-color: #f8f5ef;
+    @apply bg-hf-page;
   }
 
   .app-phone-shell.community-reader-shell {
     @apply lg:my-0 lg:min-h-[100dvh] lg:max-w-none lg:overflow-visible lg:rounded-none lg:shadow-none;
   }
 
-  /* 관리자: 웹에서도 폰 테두리 유지 + 태블릿형 넓이 */
+  /* 관리자 화면은 개편 전 색(#F3EDE3 · #FFFFFF)을 유지한다 */
+  .admin-palette {
+    --hf-page: 243 237 227;
+    --hf-card: 255 255 255;
+  }
+
+  /* Operator panels are centered without a simulated device frame. */
   .app-phone-shell.admin-shell {
     @apply lg:max-w-app lg:min-h-[min(844px,calc(100vh-4rem))];
   }
@@ -327,6 +336,11 @@ body {
 
   .app-phone-shell .page-container {
     @apply px-4 py-6 lg:max-w-none lg:px-4 lg:py-6;
+  }
+
+  /* 마이페이지 하위 화면은 본화면과 같은 PC 폭(760px)에 맞춘다. */
+  .app-phone-shell .page-container.mypage-subpage {
+    @apply lg:max-w-[760px];
   }
 
   .app-phone-shell .page-container.home-dashboard-screen {
@@ -385,11 +399,11 @@ body {
   }
 
   .cta-pill-secondary {
-    @apply cta-pill border border-wrtn-border bg-white text-ink hover:border-primary/30 hover:text-primary;
+    @apply cta-pill border border-wrtn-border bg-hf-card text-ink hover:border-primary/30 hover:text-primary;
   }
 
   .cta-pill-ghost {
-    @apply cta-pill bg-white/90 text-ink backdrop-blur-sm hover:bg-white;
+    @apply cta-pill bg-white/90 text-ink backdrop-blur-sm hover:bg-hf-card;
   }
 
   .section-heading {
@@ -409,7 +423,7 @@ body {
   }
 
   .surface-card {
-    @apply rounded-shell border border-border/50 bg-card shadow-card;
+    @apply rounded-shell border border-border/50 bg-hf-card shadow-card;
   }
 
   /* Hero — 베이지 카드, 텍스트 좌 / 이미지 우 */
@@ -438,7 +452,7 @@ body {
   }
 
   .quick-access-panel {
-    @apply rounded-shell border border-border/50 bg-white p-6 shadow-card lg:p-7;
+    @apply rounded-shell border border-border/50 bg-hf-card p-6 shadow-card lg:p-7;
   }
 
   .quick-access-panel__grid {
@@ -477,11 +491,11 @@ body {
   }
 
   .journal-status-strip {
-    @apply flex items-center gap-2 rounded-[1rem] border border-[var(--color-border-tertiary)] bg-white px-3 py-2.5 shadow-sm;
+    @apply flex items-center gap-2 rounded-[1rem] border border-[var(--color-border-tertiary)] bg-hf-card px-3 py-2.5 shadow-sm;
   }
 
   .journal-review-panel {
-    @apply rounded-[1.25rem] border border-[var(--color-border-tertiary)] bg-white p-4 shadow-card;
+    @apply rounded-[1.25rem] border border-[var(--color-border-tertiary)] bg-hf-card p-4 shadow-card;
   }
 
   .journal-record-screen {
@@ -489,7 +503,7 @@ body {
   }
 
   .journal-record-card {
-    @apply rounded-2xl border border-border/80 bg-white p-5;
+    @apply rounded-2xl border border-border/80 bg-hf-card p-5;
   }
 
   .journal-record-card__title {
@@ -541,7 +555,7 @@ body {
   }
 
   .product-card {
-    @apply w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] bg-white shadow-product lg:w-auto;
+    @apply w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] bg-hf-card shadow-product lg:w-auto;
   }
 
   .product-pedestal {
@@ -562,15 +576,15 @@ body {
   }
 
   .journal-form-card {
-    @apply rounded-shell border border-border/60 bg-white p-5 shadow-card lg:p-7;
+    @apply rounded-shell border border-border/60 bg-hf-card p-5 shadow-card lg:p-7;
   }
 
   .journal-select {
-    @apply w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary/40;
+    @apply w-full rounded-xl border border-border bg-hf-card px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary/40;
   }
 
   .journal-textarea {
-    @apply w-full rounded-xl border border-border bg-white px-3 py-3 text-sm text-ink outline-none transition-colors focus:border-primary/40;
+    @apply w-full rounded-xl border border-border bg-hf-card px-3 py-3 text-sm text-ink outline-none transition-colors focus:border-primary/40;
   }
 
   .journal-bento-summary {
@@ -578,15 +592,37 @@ body {
   }
 
   .journal-bento-card {
-    @apply rounded-shell border border-border/50 bg-white shadow-card;
+    @apply rounded-shell border border-border/50 bg-hf-card shadow-card;
   }
 
   .community-search {
-    @apply w-full rounded-pill border border-border/60 bg-white px-4 py-3 pl-11 text-sm text-ink shadow-sm outline-none transition-shadow placeholder:text-muted focus:border-primary/30 focus:shadow-card;
+    @apply w-full rounded-pill border border-border/60 bg-hf-card px-4 py-3 pl-11 text-sm text-ink shadow-sm outline-none transition-shadow placeholder:text-muted focus:border-primary/30 focus:shadow-card;
+  }
+
+  /* 사용자 화면 공통 카드 — 테두리 없이 은은한 그림자 */
+  .hf-card {
+    @apply rounded-[18px] bg-hf-card shadow-hf;
+  }
+
+  .hf-range {
+    @apply block h-1.5 w-full cursor-pointer appearance-none rounded-full;
+  }
+
+  .hf-range::-webkit-slider-thumb {
+    @apply h-[22px] w-[22px] appearance-none rounded-full bg-primary;
+    box-shadow: 0 1px 4px rgba(20, 30, 25, 0.3);
+  }
+
+  .hf-range::-moz-range-thumb {
+    @apply h-[22px] w-[22px] rounded-full border-0 bg-primary;
+  }
+
+  .hf-range:focus-visible {
+    @apply outline outline-2 outline-offset-8 outline-primary;
   }
 
   .community-chip {
-    @apply shrink-0 rounded-[18px] border border-[#DDE3E1] px-3.5 py-1.5 text-[12.5px] font-medium leading-none transition-colors;
+    @apply shrink-0 rounded-full border px-3.5 py-2.5 text-[12.5px] font-semibold leading-none transition-colors;
   }
 
   .community-chip-active {
@@ -594,7 +630,7 @@ body {
   }
 
   .community-chip-inactive {
-    @apply bg-white text-[#5B6864] hover:bg-[#F4F6F5];
+    @apply border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40;
   }
 
   .community-tabs-scroll {
@@ -607,7 +643,7 @@ body {
   }
 
   .post-card {
-    @apply rounded-card border border-border/50 bg-white p-3 shadow-card transition-shadow hover:shadow-card-hover;
+    @apply rounded-card border border-border/50 bg-hf-card p-3 shadow-card transition-shadow hover:shadow-card-hover;
   }
 
   .community-feed-list {
@@ -644,86 +680,43 @@ body {
     color: #627169;
   }
 
-  .video-feed-card {
-    @apply block overflow-hidden rounded-[18px] border border-[#E1D3BC] bg-[#FFF9EE] p-2 shadow-[0_18px_40px_-32px_rgba(7,37,31,.45)];
+  /* 칼럼 상세 본문: 문단 사이는 좁게(0.5rem), 줄 간격 1.8 */
+  .column-body {
+    color: #2c342e;
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
   }
 
-  .video-feed-card--featured {
-    @apply rounded-[22px] border-[#D5C6AE] bg-[#F1E5D2] p-3 shadow-[0_24px_50px_-32px_rgba(7,37,31,.62)];
+  .column-body > * {
+    margin: 0;
   }
 
-  .video-feed-card__thumb {
-    @apply flex aspect-video items-center justify-center rounded-[14px];
+  .column-body > * + * {
+    margin-top: 0.5rem;
   }
 
-  .video-feed-card--featured .video-feed-card__thumb {
-    @apply aspect-[16/9] rounded-[18px];
+  .column-body > .column-body__heading {
+    margin-top: 1.5rem;
+    color: #0b3b36;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.5;
   }
 
-  .video-feed-card__play {
-    @apply relative z-10 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-white/90 text-sm text-[#0B3B36];
+  .column-body > .column-body__heading:first-child {
+    margin-top: 0;
   }
 
-  .video-feed-card__body {
-    @apply px-1.5 pb-1.5 pt-2.5;
-  }
-
-  .video-feed-card__tag {
-    @apply mb-1.5 inline-block rounded-md bg-[#E6F0E9] px-2 py-0.5 text-[12px] font-semibold text-[#04342C];
-  }
-
-  .video-feed-card__title {
-    @apply mb-1 break-words text-[13.5px] font-bold leading-[1.5] text-[#15201D];
-  }
-
-  .video-feed-card--featured .video-feed-card__title {
-    @apply min-h-0 text-[17px] font-extrabold leading-snug;
-  }
-
-  .video-feed-card__meta {
-    @apply flex flex-wrap items-center gap-2 text-[12px];
-    color: var(--hf-text-muted);
-  }
-
-  .column-feed-card {
-    @apply block overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)];
-  }
-
-  .column-feed-card--featured {
-    @apply rounded-[20px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.05),0_18px_38px_-24px_rgba(20,30,25,.28)];
-  }
-
-  .column-feed-card__media {
-    @apply relative h-[120px] w-full overflow-hidden bg-[#0B3B36];
-  }
-
-  .column-feed-card--featured .column-feed-card__media {
-    @apply h-[132px] rounded-b-none;
-  }
-
-  .column-feed-card__body {
-    @apply px-4 pb-4 pt-3.5;
-  }
-
-  .column-feed-card--featured .column-feed-card__body {
-    @apply px-4 pb-4 pt-3.5;
-  }
-
-  .column-feed-card__tag {
-    @apply mb-1.5 inline-block rounded-md bg-[#E1F5EE] px-2 py-0.5 text-[12px] font-semibold text-[#04342C];
-  }
-
-  .column-feed-card__title {
-    @apply mb-2 truncate text-[14.5px] font-semibold leading-[1.5] tracking-normal text-[#15201D];
-  }
-
-  .column-feed-card--featured .column-feed-card__title {
-    @apply text-[15px] font-bold leading-[1.45];
-  }
-
-  .column-feed-card__meta {
-    @apply flex flex-wrap items-center gap-2 text-[12px];
-    color: var(--hf-text-muted);
+  .column-body > .column-body__quote {
+    margin-top: 0.875rem;
+    margin-bottom: 0.375rem;
+    border-left: 3px solid #d8b66b;
+    border-radius: 0 12px 12px 0;
+    background: #f8efdc;
+    padding: 0.75rem 1rem;
+    color: #4a4130;
   }
 
   .consult-hero {
@@ -735,7 +728,7 @@ body {
   }
 
   .mypage-menu-card {
-    @apply overflow-hidden rounded-[18px] border border-[#E7DFD2] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)];
+    @apply overflow-hidden rounded-[18px] border border-[#E7DFD2] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)];
   }
 
   .mypage-menu-row {
@@ -751,7 +744,7 @@ body {
   }
 
   .journal-choice-btn {
-    @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-border/60 bg-white px-4 py-6 text-center transition-all hover:border-primary/30 hover:bg-primary/5;
+    @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-border/60 bg-hf-card px-4 py-6 text-center transition-all hover:border-primary/30 hover:bg-primary/5;
   }
 
   .journal-choice-btn-active {
@@ -772,19 +765,19 @@ body {
   }
 
   .wrtn-input {
-    @apply mt-2 w-full rounded-xl border border-wrtn-border bg-white px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 w-full rounded-xl border border-wrtn-border bg-hf-card px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
     &::placeholder {
       color: var(--hf-text-placeholder);
     }
   }
 
   .wrtn-select {
-    @apply mt-2 w-full appearance-none rounded-xl border border-wrtn-border bg-white bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 w-full appearance-none rounded-xl border border-wrtn-border bg-hf-card bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238E8E93' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   }
 
   .wrtn-textarea {
-    @apply mt-2 min-h-[140px] w-full resize-y rounded-xl border border-wrtn-border bg-white px-4 py-3.5 text-sm leading-relaxed text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 min-h-[140px] w-full resize-y rounded-xl border border-wrtn-border bg-hf-card px-4 py-3.5 text-sm leading-relaxed text-ink outline-none transition-colors focus:border-primary;
     &::placeholder {
       color: var(--hf-text-placeholder);
     }

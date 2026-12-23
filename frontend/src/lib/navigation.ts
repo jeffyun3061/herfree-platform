@@ -91,8 +91,6 @@ const MOBILE_TAB_ROOT_TITLES: Record<string, string> = {
   '/mypage': '마이페이지',
   '/journal': '개인일지',
   '/qna': 'FAQ',
-  '/inquiry': '운영 문의',
-  '/inquiry/write': '문의하기',
   '/consult': '상담문의',
   '/consult/write': '문의 남기기',
 };

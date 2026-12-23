@@ -20,7 +20,7 @@ export function Card({ children, className, onClick }: CardProps) {
           : undefined
       }
       className={cn(
-        'rounded-2xl border border-border bg-card p-4 shadow-sm',
+        'rounded-2xl border border-border bg-hf-card p-4 shadow-sm',
         onClick && 'cursor-pointer transition-shadow hover:shadow-md',
         className,
       )}

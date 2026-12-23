@@ -48,7 +48,7 @@ export function ChipMultiSelect({
               'rounded-full border px-3.5 py-2 text-xs font-medium transition-colors',
               active
                 ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-ink-soft hover:border-primary/40',
+                : 'border-border bg-hf-card text-ink-soft hover:border-primary/40',
             )}
           >
             {option.label}

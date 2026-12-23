@@ -127,7 +127,12 @@ function WritePostForm() {
       try {
         const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
         const draftBoard = writableBoards.find((board) => board.id === draft?.boardId);
-        if (draftBoard && !isMaskedBoardType(draftBoard.boardType) && typeof draft.title === 'string' && typeof draft.content === 'string') {
+        // 익명 고민으로 들어왔다면 다른 게시판의 닉네임 초안으로 바뀌지 않게 한다.
+        const openedConcern = isAnonymousConcernBoard(
+          writableBoards.find((board) => board.id === defaultBoardId)?.boardType,
+        );
+        const isOtherBoardDraft = openedConcern && draftBoard?.id !== defaultBoardId;
+        if (draftBoard && !isOtherBoardDraft && !isMaskedBoardType(draftBoard.boardType) && typeof draft.title === 'string' && typeof draft.content === 'string') {
           setBoardId(draftBoard.id);
           setTitle(draft.title);
           setContent(draft.content);
@@ -411,7 +416,7 @@ function WritePostForm() {
             placeholder={titlePlaceholder}
             aria-describedby="community-title-count"
             aria-invalid={titleOverLimit || undefined}
-            className="w-full rounded-[10px] border border-[#CCC7BB] bg-white px-3 py-2.5 text-[16px] text-ink placeholder:text-[#737C73] focus-visible:outline-primary"
+            className="w-full rounded-[10px] border border-[#CCC7BB] bg-hf-card px-3 py-2.5 text-[16px] text-ink placeholder:text-[#737C73] focus-visible:outline-primary"
           />
           <p id="community-title-count" className={`mt-1 text-right text-xs ${titleOverLimit ? 'text-red-700' : 'text-muted'}`}>
             {titleOverLimit && `제목을 ${titleMaxLength}자 이내로 줄여 주세요. `}
@@ -480,7 +485,7 @@ function WritePostForm() {
                         ['PUBLIC', '전체 공개', '제목은 공개될 수 있고 본문은 로그인 후'],
                         ['MEMBERS_ONLY', '회원 공개', '목록은 회원에게만 표시'],
                       ] as const).map(([value, label, hint]) => (
-                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-xl border border-[#CCC7BB] bg-white p-3 has-[:checked]:border-primary has-[:checked]:bg-[#EDF4F0]">
+                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-xl border border-[#CCC7BB] bg-hf-card p-3 has-[:checked]:border-primary has-[:checked]:bg-[#EDF4F0]">
                           <input
                             type="radio"
                             name="post-visibility"
@@ -535,7 +540,7 @@ function WritePostForm() {
         )}
         {draftStatus && <p role="status" className="text-[13px] text-muted">{draftStatus}</p>}
 
-        <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-[#E6DFD2] bg-[#F8F5EF] pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-[#E6DFD2] bg-hf-page pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
           {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="mr-auto min-h-11 px-1.5" onClick={saveDraft} disabled={saving}>임시저장</Button>}
           {!isMaskedWrite && (
             <Button type="button" variant="secondary" size="sm" aria-pressed={showContentPreview} onClick={() => {
