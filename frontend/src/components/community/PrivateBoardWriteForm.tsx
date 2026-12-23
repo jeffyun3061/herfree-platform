@@ -36,14 +36,15 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
 
   const { boards, isLoading: boardsLoading, error: boardsError } = useBoards();
   const board = findBoardByType(boards, boardType);
-  const { post: existingPost, isLoading: postLoading } = usePostDetail(editPostId ?? 0);
+  const { post: existingPost, isLoading: postLoading, error: postError } = usePostDetail(editPostId ?? 0);
   const { createPost, updatePost, isSubmitting, error } = usePostMutation();
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [richContent, setRichContent] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [initialized, setInitialized] = useState(false);
+  const [initializedFor, setInitializedFor] = useState<number | null>(null);
+  const initialized = isEditMode && initializedFor === editPostId;
 
   useEffect(() => {
     if (staffUser) {
@@ -52,16 +53,17 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
   }, [staffUser, meta.path, router]);
 
   useEffect(() => {
-    if (!isEditMode || !existingPost || initialized) return;
-    if (existingPost.boardId !== board?.id) {
-      router.replace(meta.path);
-      return;
-    }
+    if (!isEditMode || !existingPost || !board || initialized) return;
+    if (existingPost.id !== editPostId || existingPost.boardId !== board.id) return;
     setTitle(existingPost.title);
     setContent(existingPost.content);
     setRichContent(existingPost.richContent ?? null);
-    setInitialized(true);
-  }, [isEditMode, existingPost, board?.id, initialized, meta.path, router]);
+    setInitializedFor(editPostId);
+  }, [isEditMode, existingPost, board, editPostId, initialized]);
+
+  const editTargetInvalid =
+    isEditMode && !postLoading && !boardsLoading
+    && (Boolean(postError) || !existingPost || !board || existingPost.boardId !== board.id || !existingPost.isMyPost);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,9 +90,10 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
         content,
         richContent,
         isAnonymous: false,
-        imageUrl: '',
+        // null이면 서버가 기존 첨부 이미지를 그대로 둔다
+        imageUrl: null,
       });
-      if (result) router.replace(`/community/posts/${result.id}`);
+      if (result) router.replace(`/consult/${result.id}`);
       return;
     }
 
@@ -109,6 +112,14 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
 
   if (staffUser) {
     return null;
+  }
+
+  if (editTargetInvalid) {
+    return (
+      <div className="px-4 py-6">
+        <ErrorMessage message="이 글을 불러올 수 없어요." />
+      </div>
+    );
   }
 
   if (isEditMode && (postLoading || !initialized)) {
@@ -149,10 +160,10 @@ export function PrivateBoardWriteForm({ boardType }: PrivateBoardWriteFormProps)
       <TopBar
         title={writeTitle}
         showBack
-        backHref={meta.path}
+        backHref={isEditMode && editPostId ? `/consult/${editPostId}` : meta.path}
       />
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6 px-4 py-5 sm:px-5">
-        <p className="rounded-xl border border-wrtn-border bg-white px-4 py-3 text-sm leading-relaxed text-muted">
+        <p className="rounded-xl border border-wrtn-border bg-hf-card px-4 py-3 text-sm leading-relaxed text-muted">
           {meta.description}
         </p>
 

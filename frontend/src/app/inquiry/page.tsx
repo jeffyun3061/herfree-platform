@@ -1,7 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { PrivateBoardFeed } from '@/components/community/PrivateBoardFeed';
-
+// 운영 문의는 상담문의로 합쳤다. 예전 링크는 상담문의로 보낸다.
 export default function InquiryPage() {
-  return <PrivateBoardFeed boardType="INQUIRY" />;
+  redirect('/consult');
 }

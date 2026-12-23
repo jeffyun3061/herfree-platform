@@ -62,7 +62,7 @@ export function CommunityRichEditor({ value, richContent, label, placeholder, on
       <button type="button" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()} className="min-h-11 rounded-lg bg-[#EEF4EF] px-3 text-xs font-bold disabled:opacity-40">다시 실행</button>
     </div>
     {linkOpen && <div className="mb-3 rounded-xl bg-[#EEF4EF] p-3">
-      <label className="block text-sm" htmlFor="post-link-url">링크 주소</label><input id="post-link-url" type="url" value={linkUrl} maxLength={2048} placeholder="https://…" onChange={(event) => setLinkUrl(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#E2D5C2] bg-white px-3 text-sm" />
+      <label className="block text-sm" htmlFor="post-link-url">링크 주소</label><input id="post-link-url" type="url" value={linkUrl} maxLength={2048} placeholder="https://…" onChange={(event) => setLinkUrl(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#E2D5C2] bg-hf-card px-3 text-sm" />
       <p className="mt-1 text-xs">먼저 연결할 글자를 선택해 주세요.</p>
       <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold"><button type="button" className="min-h-11" onClick={() => {
         if (!safePostLink(linkUrl.trim())) { setLinkError('http 또는 https 주소를 입력해 주세요.'); return; }

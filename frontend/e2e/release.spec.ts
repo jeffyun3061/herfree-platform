@@ -184,9 +184,50 @@ test.describe('release smoke', () => {
     }
   });
 
+  test('guest home explains the journal first and sends saving and reading to login', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1, name: '개인 건강일지' })).toBeVisible();
+    await page.getByRole('button', { name: '과로', exact: true }).click();
+    await expect(page.getByRole('button', { name: '과로', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: '로그인하고 글 읽기' })).toHaveAttribute('href', /^\/login\?from=/);
+    await page.getByRole('button', { name: '로그인하고 저장하기' }).click();
+    await expect(page).toHaveURL(/\/login\?from=%2Frecord%3Fdate%3D/);
+  });
+
+  test('guest community lists public titles and sends reading to login', async ({ page }) => {
+    await page.goto('/community', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: '본문과 답변은 회원만 볼 수 있어요' })).toBeVisible();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    const rows = page.locator('.community-feed-row');
+    await expect(rows.first()).toBeVisible();
+    const count = await rows.count();
+    await expect(page.locator('.community-feed-list a').first()).toHaveAttribute('href', /^\/login\?from=%2Fcommunity%2Fposts%2F\d+$/);
+    await expect(page.getByText('로그인 후 읽을 수 있어요')).toHaveCount(count);
+    if (count > 5) {
+      const fifth = await rows.nth(4).boundingBox();
+      const card = await page.getByRole('region', { name: '회원 안내' }).boundingBox();
+      const sixth = await rows.nth(5).boundingBox();
+      expect(card!.y).toBeGreaterThan(fifth!.y);
+      expect(sixth!.y).toBeGreaterThan(card!.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test('FAQ deep link opens the requested item', async ({ page }) => {
     await page.goto('/qna?faq=0-0#faq-0-0');
     await expect(page.locator('#faq-0-0')).toHaveAttribute('open', '');
+  });
+
+  test('FAQ filters stay usable after a deep link and browser back', async ({ page }) => {
+    await page.goto('/qna?faq=3-3');
+    await expect(page.locator('#faq-3-3')).toHaveAttribute('open', '');
+    await page.getByRole('group', { name: 'FAQ 분류' }).getByRole('button', { name: /연애고지/ }).click();
+    await expect(page.locator('#faq-3-3')).toHaveCount(0);
+    await page.getByRole('searchbox', { name: 'FAQ 검색' }).fill('제왕절개');
+    await expect(page.locator('#faq-0-6')).toBeVisible();
+    await page.goto('/terms');
+    await page.goBack();
+    await expect(page.locator('#faq-3-3')).toHaveAttribute('open', '');
   });
 
   test('public API and authorization boundary', async ({ request }) => {
@@ -326,7 +367,7 @@ test.describe('staging data flow', () => {
       await useAccountOnPage(page, account);
       const response = await page.goto('/journal', { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
-      await expect(page.locator('input[type="date"]')).toBeVisible({ timeout: 8_000 });
+      await expect(page.getByRole('button', { name: '기록 저장하기' })).toBeVisible({ timeout: 8_000 });
       await expect(page.getByText('개인일지를 준비하는 중...')).toHaveCount(0);
     } finally {
       await deleteAccount(account);
@@ -348,13 +389,16 @@ test.describe('staging data flow', () => {
       await expect(bookmarkLink).toBeVisible();
       await expect(consultLink).toBeVisible();
 
+      // 시안 05: 내 활동(받은 공감·스크랩) → 설정(회원정보 수정) → 도움(상담문의)
       const positions = await Promise.all(
-        [accountLink, receivedLink, bookmarkLink, consultLink].map(async (item) => (await item.boundingBox())?.y),
+        [receivedLink, bookmarkLink, accountLink, consultLink].map(async (item) => (await item.boundingBox())?.y),
       );
       expect(positions.every((value) => value !== undefined)).toBe(true);
       expect(positions[0]!).toBeLessThan(positions[1]!);
       expect(positions[1]!).toBeLessThan(positions[2]!);
       expect(positions[2]!).toBeLessThan(positions[3]!);
+      await expect(page.getByRole('link', { name: /문의하기/ })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /동의 철회/ })).toHaveCount(0);
 
       await accountLink.click();
       await expect(page).toHaveURL(/\/mypage\/account$/);
@@ -364,6 +408,36 @@ test.describe('staging data flow', () => {
       await expect(page.getByLabel('현재 비밀번호')).toBeVisible();
       await expect(page.locator('#new-password')).toBeVisible();
       await expect(page.getByLabel('새 비밀번호 확인')).toBeVisible();
+    } finally {
+      await deleteAccount(account);
+    }
+  });
+
+  test('consent management keeps both cards and cancelling revocation sends nothing', async ({ page }, testInfo) => {
+    const account = await signupAndLogin(`consent-${testInfo.project.name}`);
+
+    try {
+      await useAccountOnPage(page, account);
+      await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('link', { name: /개인정보 · 동의 관리/ }).click();
+      await expect(page).toHaveURL(/\/mypage\/consent$/);
+      await expect(page.getByText('개인일지 건강정보 처리', { exact: true })).toBeVisible();
+      await expect(page.getByText('건강정보 통계 활용', { exact: true })).toBeVisible();
+
+      const revoke = page.getByRole('button', { name: '동의 철회 및 기록 삭제' });
+      await expect(revoke).toBeVisible();
+      const consentWrites: string[] = [];
+      page.on('request', (request) => {
+        if (request.method() !== 'GET' && request.url().includes('consent')) consentWrites.push(`${request.method()} ${request.url()}`);
+      });
+      await revoke.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByText('개인일지 건강정보 동의 철회')).toBeVisible();
+      // 로컬 dev 서버의 Next.js 표시기가 휴대폰 폭에서 취소 버튼을 가려서, 클릭 이벤트를 버튼에 직접 보낸다.
+      await dialog.getByRole('button', { name: '취소' }).dispatchEvent('click');
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByText('동의 중', { exact: true })).toBeVisible();
+      expect(consentWrites).toEqual([]);
     } finally {
       await deleteAccount(account);
     }
@@ -414,9 +488,13 @@ test.describe('staging data flow', () => {
 
       await useAccountOnPage(page, owner);
       await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: /내가 쓴 글/ }).click();
+      await page.getByRole('link', { name: /내가 쓴 글/ }).click();
+      await expect(page).toHaveURL(/\/mypage\/posts$/);
       await expect(page.getByRole('heading', { name: '내가 쓴 글' })).toBeVisible();
       await expect(page.getByText(title)).toBeVisible();
+      await page.getByText(title).click();
+      await expect(page).toHaveURL(new RegExp(`/community/posts/${postId}`));
+      await page.goto('/mypage', { waitUntil: 'domcontentloaded' });
       await page.getByRole('link', { name: /받은 공감/ }).click();
       await expect(page).toHaveURL(/\/mypage\/received-reactions$/);
       await expect(page.getByRole('heading', { name: '받은 공감' })).toBeVisible();

@@ -208,7 +208,7 @@ export function JournalRecordWizard({
           <button
             type="button"
             onClick={stepIndex === 0 ? resetAndClose : goBack}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-hf-card"
             aria-label={stepIndex === 0 ? '닫기' : '이전'}
           >
             {stepIndex === 0 ? (
@@ -369,7 +369,7 @@ export function JournalRecordWizard({
                     'rounded-card border-2 px-4 py-3.5 text-left text-sm font-medium transition-all',
                     form.avgSleep === option.value
                       ? 'border-journal-success bg-journal-success/10 text-journal-success'
-                      : 'border-border/60 bg-white text-ink hover:border-primary/30',
+                      : 'border-border/60 bg-hf-card text-ink hover:border-primary/30',
                     option.value === 'H7_PLUS' && form.avgSleep !== option.value && 'ring-1 ring-journal-success/20',
                   )}
                 >
@@ -428,7 +428,7 @@ export function JournalRecordWizard({
                     'flex flex-1 flex-col items-center gap-1 rounded-card border-2 py-4 transition-all',
                     form.mood === option.value
                       ? 'border-primary bg-primary/10'
-                      : 'border-border/60 bg-white hover:border-primary/30',
+                      : 'border-border/60 bg-hf-card hover:border-primary/30',
                   )}
                 >
                   <span className="text-2xl">{option.emoji}</span>
@@ -448,7 +448,7 @@ export function JournalRecordWizard({
                       'flex flex-1 flex-col items-center gap-1 rounded-card border-2 py-3 transition-all',
                       stressScale === item.value
                         ? 'border-primary bg-primary/10'
-                        : 'border-border/60 bg-white hover:border-primary/30',
+                        : 'border-border/60 bg-hf-card hover:border-primary/30',
                     )}
                   >
                     <span className="text-xl">{item.emoji}</span>
@@ -481,7 +481,7 @@ export function JournalRecordWizard({
                     'rounded-card border-2 px-4 py-3.5 text-left text-sm font-medium transition-all',
                     form.medicationStatus === option.value
                       ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border/60 bg-white text-ink hover:border-primary/30',
+                      : 'border-border/60 bg-hf-card text-ink hover:border-primary/30',
                   )}
                 >
                   {option.label}
@@ -510,7 +510,7 @@ export function JournalRecordWizard({
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border/60 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border/60 bg-hf-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         {currentStepId === STEP_SYMPTOM ? (
           <Button fullWidth size="lg" className="rounded-pill bg-primary" onClick={goNext}>
             다음

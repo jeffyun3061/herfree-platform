@@ -37,7 +37,7 @@ export function recordToSheetForm(
     stressLevel: record?.stressLevel ?? 'MEDIUM',
     hadSymptoms: mode === 'relapse' ? true : (record?.hadSymptoms ?? false),
     prodromalSymptoms: record?.prodromalSymptoms ?? [],
-    severity: record?.severity ?? null,
+    severity: record?.severity ?? (mode === 'relapse' ? 3 : null),
     triggers: record?.triggers ?? [],
     memo: record?.memo ?? null,
     mood: record?.mood ?? null,

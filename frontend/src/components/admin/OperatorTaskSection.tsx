@@ -6,7 +6,7 @@ import { fetchOperatorTasks } from '@/lib/api/admin/operations';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 
-const boardLabel = (type: string) => type === 'INQUIRY' ? '이용 문의' : '비공개 상담';
+const boardLabel = (type: string) => type === 'INQUIRY' ? '운영 문의(이전)' : '상담문의';
 function waiting(at: string | null, now: string) {
   if (!at) return '대기 없음';
   const hours = Math.max(0, Math.floor((Date.parse(now) - Date.parse(at)) / 3600000));
@@ -26,13 +26,18 @@ export function OperatorTaskSection() {
         <Link href="/admin?tab=reports" className="rounded-xl bg-[#F7F1E7] p-3 text-sm">
           <span className="font-bold">24시간 지난 신고</span><span className="float-right font-bold text-[#9D3D22]">{data.overdueReports}건 ›</span>
         </Link>
-        {['INQUIRY', 'PRIVATE_CONSULT'].map((type) => {
-          const queue = data.queues.find((q) => q.boardType === type);
-          return <Link key={type} href={type === 'INQUIRY' ? '/inquiry' : '/consult'} className="rounded-xl border border-[#E7DFD2] p-3">
-            <div className="flex justify-between gap-2 text-sm"><span className="font-bold">{boardLabel(type)}</span><span>{queue?.pending ?? 0}건 미답변 ›</span></div>
-            <p className="mt-1 text-xs text-[#687269]">24시간 초과 {queue?.overdue ?? 0}건 · 가장 오래된 글 {waiting(queue?.oldest ?? null, data.generatedAt)}</p>
+        {(() => {
+          // 운영 문의는 상담문의로 합쳤다 — 두 게시판의 미답변을 한 카드로 더해 보여준다
+          const queues = data.queues.filter((q) => q.boardType === 'INQUIRY' || q.boardType === 'PRIVATE_CONSULT');
+          const pending = queues.reduce((sum, q) => sum + q.pending, 0);
+          const overdue = queues.reduce((sum, q) => sum + q.overdue, 0);
+          const oldest = queues.map((q) => q.oldest).filter((at): at is string => Boolean(at))
+            .sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+          return <Link href="/consult?status=pending" className="rounded-xl border border-[#E7DFD2] p-3">
+            <div className="flex justify-between gap-2 text-sm"><span className="font-bold">상담문의</span><span>{pending}건 미답변 ›</span></div>
+            <p className="mt-1 text-xs text-[#687269]">24시간 초과 {overdue}건 · 가장 오래된 글 {waiting(oldest, data.generatedAt)} · 예전 운영 문의 포함</p>
           </Link>;
-        })}
+        })()}
       </div>
       {data.oldestTasks.length > 0 && <div className="mt-4">
         <h3 className="text-sm font-bold">오래 기다린 문의·상담</h3>

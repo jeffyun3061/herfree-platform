@@ -40,10 +40,11 @@ async function fixtures(page:Page,role?:'USER'|'ADMIN') {
 test('guest sees a title and login guidance without the concern body',async({page})=>{
   await fixtures(page);
   await page.goto('/community/23');
-  await expect(page.getByRole('heading',{name:'익명 고민'})).toBeVisible();
-  await expect(page.getByLabel('고민 검색')).toBeDisabled();
+  await expect(page.getByRole('button',{name:'익명 고민',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.community-feed-row__title')).toHaveText('같은 고민을 나눠요');
-  await page.getByRole('link',{name:/같은 고민을 나눠요/}).click();
+  await expect(page.getByText('혼자 고민했던 이야기를 나눕니다.',{exact:false})).toHaveCount(0);
+  await expect(page.locator('.community-feed-list a').first()).toHaveAttribute('href','/login?from=%2Fcommunity%2Fposts%2F11');
+  await page.goto('/community/posts/11');
   await expect(page.getByRole('link',{name:'로그인하고 보기'})).toBeVisible();
   await expect(page.getByText('혼자 고민했던 이야기를 나눕니다.',{exact:false})).toHaveCount(0);
 });
@@ -89,10 +90,10 @@ test('narrow phones can read the thread without horizontal scrolling',async({pag
   await fixtures(page);
   await page.setViewportSize({width:320,height:568});
   await page.goto('/community/23');
-  await expect(page.getByRole('tab',{name:'익명 고민'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'같은 고민을 나눠요'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'익명 고민',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:/같은 고민을 나눠요/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await page.getByRole('link',{name:'같은 고민을 나눠요'}).click();
+  await page.goto('/community/posts/11');
   await expect(page.getByRole('link',{name:'로그인하고 보기'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
@@ -102,7 +103,7 @@ for (const width of [320, 390, 768, 1280]) {
     await fixtures(page);
     await page.setViewportSize({width,height:800});
     await page.goto('/community/23');
-    const tab=page.getByRole('tab',{name:'익명 고민'});
+    const tab=page.getByRole('button',{name:'익명 고민',exact:true});
     await expect(tab).toBeVisible();
     expect(await tab.evaluate(element=>element.scrollHeight<=element.clientHeight)).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -116,7 +117,7 @@ for (const width of [320, 390, 768, 1280]) {
     expect(titleBox).not.toBeNull();
     expect(Math.abs(tagBox!.y-titleBox!.y)).toBeLessThan(12);
     if(process.env.UI_CAPTURE) await page.screenshot({path:`test-results/community-${width}.png`,fullPage:true});
-    await expect(tab).toHaveAttribute('aria-selected','true');
+    await expect(tab).toHaveAttribute('aria-pressed','true');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   });
 }
@@ -130,7 +131,8 @@ test('mixed-board mobile feed remains readable with several posts',async({page})
   });
   await page.setViewportSize({width:390,height:844});
   await page.goto('/community');
-  await expect(page.locator('.community-feed-row__title')).toHaveCount(titles.length);
+  // 공지 3개는 위쪽 공지 줄로 올라가고 목록에는 나머지만 남는다.
+  await expect(page.locator('.community-feed-row__title')).toHaveCount(titles.length-3);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   const lastRow=await page.locator('.community-feed-row').last().boundingBox();
@@ -141,23 +143,20 @@ test('mixed-board mobile feed remains readable with several posts',async({page})
   if(process.env.UI_CAPTURE) await page.screenshot({path:'test-results/community-feed-390.png',fullPage:true});
 });
 
-test('empty anonymous concerns keep the next step close to search',async({page})=>{
+test('empty anonymous concerns keep the next step close to the guidance',async({page})=>{
   await fixtures(page);
   await page.route('**/api/posts?**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:paged([])})}));
   await page.setViewportSize({width:390,height:844});
   await page.goto('/community/23');
-  const search=page.getByRole('searchbox',{name:'고민 검색'});
   const emptyTitle=page.getByText('아직 등록된 고민이 없어요');
   await expect(emptyTitle).toBeVisible();
-  const searchBox=await search.boundingBox();
+  const write=page.getByRole('link',{name:'고민 남기기'});
+  await expect(write).toHaveCount(1);
+  const writeBox=await write.boundingBox();
   const titleBox=await emptyTitle.boundingBox();
-  const countBox=await page.getByText('총 0개의 이야기').boundingBox();
-  expect(searchBox).not.toBeNull();
+  expect(writeBox).not.toBeNull();
   expect(titleBox).not.toBeNull();
-  expect(countBox).not.toBeNull();
-  expect(titleBox!.y-searchBox!.y).toBeLessThan(100);
-  expect(Math.abs(titleBox!.x-countBox!.x)).toBeLessThan(2);
-  await expect(page.getByRole('link',{name:'고민 남기기'})).toHaveCount(1);
+  expect(titleBox!.y-writeBox!.y).toBeLessThan(200);
 });
 
 test('later board tabs scroll into view when selected on a phone',async({page})=>{
@@ -170,11 +169,11 @@ test('later board tabs scroll into view when selected on a phone',async({page})=
   ]})}));
   await page.setViewportSize({width:320,height:700});
   await page.goto('/community/23');
-  const lastTab=page.getByRole('tab',{name:'검사대기'});
+  const lastTab=page.getByRole('button',{name:'검사대기',exact:true});
   await page.getByRole('button',{name:'다음 게시판 보기'}).click();
   await lastTab.click();
-  await expect(lastTab).toHaveAttribute('aria-selected','true');
-  expect(await lastTab.evaluate(element=>{
+  await expect(lastTab).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>lastTab.evaluate(element=>{
     const bounds=element.getBoundingClientRect();
     const viewport=element.parentElement!.getBoundingClientRect();
     return bounds.left>=viewport.left && bounds.right<=viewport.right;

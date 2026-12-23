@@ -25,7 +25,7 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-wrtn-border bg-white px-2',
+        'sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-wrtn-border bg-hf-card px-2',
         className,
       )}
     >

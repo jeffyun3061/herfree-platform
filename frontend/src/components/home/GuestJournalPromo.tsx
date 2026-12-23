@@ -28,7 +28,7 @@ function LockIcon() {
 export function GuestJournalPromo({ className }: GuestJournalPromoProps) {
   return (
     <section className={cn('px-4 pt-4', className)} aria-labelledby="journal-guest-lock-title">
-      <div className="overflow-hidden rounded-[24px] border border-[#E7DFD2] bg-white shadow-[0_18px_42px_-30px_rgba(24,34,28,.45)]">
+      <div className="overflow-hidden rounded-[24px] border border-[#E7DFD2] bg-hf-card shadow-[0_18px_42px_-30px_rgba(24,34,28,.45)]">
         <div className="bg-[#07251F] px-5 pb-6 pt-7 text-white">
           <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-white/[0.72] [text-shadow:0_1px_8px_rgba(7,37,31,.35)]">
             Private journal

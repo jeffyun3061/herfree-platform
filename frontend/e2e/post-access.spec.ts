@@ -22,10 +22,11 @@ async function fixture(page: Page, signedIn: boolean, status = 200, shareable: b
 }
 
 test('even an authorized author cannot share a private inquiry', async ({ page }) => {
+  // 작성자가 예전 글 주소로 열면 상담문의 상세로 옮겨지고, 거기에도 공유 수단은 없다
   await fixture(page, true); await page.goto('/community/posts/11');
+  await expect(page).toHaveURL(/\/consult\/11$/);
   await expect(page.getByText('private-fixture-body', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '게시글 공유' })).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /공유/ })).toHaveCount(0);
 });
 
 test('guest direct URLs offer login without private data', async ({ page }) => {
@@ -75,7 +76,7 @@ for (const allowed of [true, false]) {
     if (allowed) await page.screenshot({ path: info.outputPath('shared-member-login-notice.png'), fullPage: true });
     await page.getByRole('link', { name: '로그인하고 보기' }).click();
     await expect(page).toHaveURL(/\/login\?from=%2Fcommunity%2Fposts%2F42/);
-    await expect(page.getByRole('status')).toContainText('요청한 글로 돌아갑니다');
+    await expect(page.getByRole('status')).toContainText('로그인하면 이 글로 돌아가요');
     await page.getByLabel('이메일', { exact: true }).fill('member-link@example.invalid');
     await page.getByLabel('비밀번호', { exact: true }).fill('Fixture-Only!1234');
     await page.getByRole('button', { name: '로그인', exact: true }).click();

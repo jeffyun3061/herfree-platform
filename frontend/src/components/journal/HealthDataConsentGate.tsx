@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -7,12 +8,14 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 type HealthDataConsentGateProps = {
   isUpdating: boolean;
   error?: string | null;
-  onAgree: () => Promise<void>;
+  /** statistics: 건강정보 통계 활용(선택)에 체크했는지 */
+  onAgree: (statistics: boolean) => Promise<void>;
 };
 
 export function HealthDataConsentGate({ isUpdating, error, onAgree }: HealthDataConsentGateProps) {
+  const [statistics, setStatistics] = useState(false);
   return (
-    <section className="mx-auto max-w-app rounded-[20px] border border-[#D7E4DC] bg-white p-5 shadow-card">
+    <section className="mx-auto max-w-app break-keep rounded-[20px] border border-[#D7E4DC] bg-hf-card p-5 shadow-card">
       <h2 className="text-base font-bold text-[#0B3B36]">개인일지 이용 동의가 필요해요</h2>
       <p className="mt-2 text-sm leading-6 text-[#5C645A]">
         개인일지에는 증상·투약·수면·스트레스·메모 등 건강 관련 정보가 저장될 수 있습니다.
@@ -29,16 +32,49 @@ export function HealthDataConsentGate({ isUpdating, error, onAgree }: HealthData
           개인정보처리방침의 건강정보 처리 항목을 확인하세요.
         </Link>
       </p>
+      <label className="mt-4 flex items-start gap-3 rounded-[14px] border border-[#ECE5D8] bg-hf-page px-3.5 py-3 text-[13px] text-[#1E2621]">
+        <input
+          type="checkbox"
+          checked={statistics}
+          disabled={isUpdating}
+          onChange={(e) => setStatistics(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#0B3B36]"
+        />
+        <span>
+          <span className="font-bold text-[#8A9088]">선택</span>{' '}
+          <Link href="/privacy#health-statistics" target="_blank" rel="noopener" className="underline underline-offset-2">
+            건강정보 통계 활용
+          </Link>
+          에 동의해요.
+          <span className="mt-1 block text-xs leading-5 text-[#6B7268]">
+            증상·투약·수면·스트레스 선택값을 통계·서비스 개선에 활용합니다.
+            메모와 게시글 내용은 제외하며, 동의는 철회 또는 탈퇴까지 유효합니다.
+            거부해도 개인일지를 포함한 기본 기능을 이용할 수 있고, 마이페이지의 개인정보 · 동의 관리에서 언제든 바꿀 수 있습니다.
+          </span>
+        </span>
+      </label>
       {error && <ErrorMessage message={error} className="mt-3" />}
       <Button
         type="button"
         fullWidth
         className="mt-4"
         disabled={isUpdating}
-        onClick={() => void onAgree().catch(() => undefined)}
+        onClick={() => void onAgree(statistics).catch(() => undefined)}
       >
         {isUpdating ? '동의 처리 중…' : '확인하고 개인일지 시작하기'}
       </Button>
     </section>
+  );
+}
+
+/** 일지 동의는 저장됐지만 통계 활용 동의 저장만 실패했을 때 게이트 밖에서 보이는 안내. */
+export function HealthStatisticsSaveNotice({ message, onClose }: { message: string; onClose: () => void }) {
+  return (
+    <div role="status" className="flex items-start gap-2 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-[1.55] text-amber-900 shadow-card">
+      <p className="min-w-0 flex-1">{message}</p>
+      <button type="button" onClick={onClose} className="shrink-0 px-1 text-[15px] leading-none" aria-label="안내 닫기">
+        ×
+      </button>
+    </div>
   );
 }

@@ -25,7 +25,7 @@ export function BoardListItem({ board, variant = 'row' }: BoardListItemProps) {
 
   return (
     <Link href={`/community/${board.id}`} className="block">
-      <div className="flex items-start gap-3 rounded-2xl border border-border/80 bg-card p-4 transition-shadow hover:shadow-md">
+      <div className="flex items-start gap-3 rounded-2xl border border-border/80 bg-hf-card p-4 transition-shadow hover:shadow-md">
         <BoardIconBadge boardType={board.boardType} accentClass={accent} />
         <div className="min-w-0 flex-1">
           <h2 className="font-medium text-cream-foreground">{board.name}</h2>

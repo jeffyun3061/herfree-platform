@@ -56,9 +56,9 @@ if ($featureFlags -match "FEATURE_PRODUCTS_ENABLED\s*=\s*false") {
     Fail "product curation UI" "FEATURE_PRODUCTS_ENABLED must remain false"
 }
 
-$consultPage = Get-Content -LiteralPath "frontend/src/components/consult/ConsultIntroPage.tsx" -Raw
-if ($consultPage -match "KAKAO_CONSULT_URL" -and
-    $consultPage -notmatch "1:1|100%") {
+$consultPage = Get-Content -LiteralPath "frontend/src/components/consult/ConsultHome.tsx" -Raw
+if ($consultPage -match "/consult/write" -and
+    $consultPage -notmatch "1:1|100%|open\.kakao\.com") {
     Pass "consult flow is service inquiry only"
 } else {
     Fail "consult flow" "remove legacy 1:1/absolute-privacy marketing copy"

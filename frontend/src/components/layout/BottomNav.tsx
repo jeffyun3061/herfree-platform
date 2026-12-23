@@ -66,7 +66,10 @@ export function BottomNav() {
           const active =
             item.href === '/'
               ? pathname === '/'
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              : pathname === item.href
+                || pathname.startsWith(`${item.href}/`)
+                // 상담문의는 마이페이지에서 들어가는 화면이다
+                || (item.href === '/mypage' && (pathname === '/consult' || pathname.startsWith('/consult/')));
 
           return (
             <li key={item.label} className="flex flex-1 justify-center">

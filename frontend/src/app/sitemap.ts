@@ -7,7 +7,6 @@ const publicRoutes = [
   '/community',
   '/contents',
   '/consult',
-  '/inquiry',
   '/notice',
   '/privacy',
   '/qna',
