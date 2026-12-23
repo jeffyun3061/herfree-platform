@@ -82,7 +82,7 @@ export function CommentComposer({
           maxLength={COMMENT_MAX_LENGTH}
           containerClassName="w-full min-w-0"
           className={cn(
-            'mt-0 min-h-[72px] rounded-[12px] bg-white px-3.5 py-3 text-[16px] placeholder:text-[#737C73] lg:px-4',
+            'mt-0 min-h-[72px] rounded-[12px] bg-hf-card px-3.5 py-3 text-[16px] placeholder:text-[#737C73] lg:px-4',
             replyTarget ? 'border-[#AFC8BB] focus:border-[#709582]' : 'border-[#ECE5D8]',
           )}
         />

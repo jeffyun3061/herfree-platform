@@ -25,6 +25,7 @@ export function JournalTabBar({ active, onChange }: JournalTabBarProps) {
         <button
           key={tab.id}
           type="button"
+          aria-pressed={active === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
             'rounded-[0.65rem] py-2 text-[13px] font-semibold transition-colors',

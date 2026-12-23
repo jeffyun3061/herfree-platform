@@ -22,3 +22,27 @@ export function useContentDetail(contentId: number) {
   );
   return { content: data, isLoading, error };
 }
+
+/** 공개 칼럼을 서버가 주는 최대 크기(50)로 끝까지 읽는다. 10쪽(500개)을 넘으면 complete=false. */
+const ALL_CONTENTS_PAGE_SIZE = 50;
+const ALL_CONTENTS_MAX_PAGES = 10;
+
+export type AllContents = { items: Content[]; complete: boolean };
+
+export function useAllContents() {
+  const { data, isLoading, error, refetch } = useApiQuery<AllContents>(async () => {
+    const first = await contentsApi.fetchContents({ page: 0, size: ALL_CONTENTS_PAGE_SIZE });
+    const pages = Math.min(first.totalPages, ALL_CONTENTS_MAX_PAGES);
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(0, pages - 1) }, (_, index) =>
+        contentsApi.fetchContents({ page: index + 1, size: ALL_CONTENTS_PAGE_SIZE }),
+      ),
+    );
+    const seen = new Set<number>();
+    const items = [first, ...rest]
+      .flatMap((page) => page.content)
+      .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
+    return { items, complete: first.totalPages <= ALL_CONTENTS_MAX_PAGES };
+  }, []);
+  return { all: data, isLoading, error, refetch };
+}

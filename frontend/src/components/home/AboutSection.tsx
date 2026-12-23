@@ -1,7 +1,7 @@
 export function AboutSection() {
   return (
     <section id="about" className="scroll-mt-24">
-      <div className="surface-card border-border bg-white p-6 lg:p-8">
+      <div className="surface-card border-border bg-hf-card p-6 lg:p-8">
         <h2 className="section-heading">헤르프리 소개</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted lg:text-base">
           Herfree(헤르프리)는 헤르페스 이후의 삶을 홀로 견디지 않도록 돕는 익명 건강

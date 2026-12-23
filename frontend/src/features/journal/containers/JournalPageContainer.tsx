@@ -1,56 +1,35 @@
 'use client';
 
-
-
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { LoggedOutFeaturePrompt } from '@/components/auth/LoggedOutFeaturePrompt';
+import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
+import { PencilIcon } from '@/components/home/HomeIcons';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-
-import { JournalRecordFromQuery } from '@/components/journal/JournalRecordFromQuery';
-
-import { JournalRecordSheet } from '@/components/journal/JournalRecordSheet';
-import { HealthDataConsentGate } from '@/components/journal/HealthDataConsentGate';
-import { JournalInsightsPanel } from '@/components/journal/JournalInsightsCarousel';
-import { JournalInlineRecordForm } from '@/components/journal/JournalInlineRecordForm';
-
-import { JournalTabBar, type JournalTabId } from '@/components/journal/JournalTabBar';
-
+import { HealthDataConsentGate, HealthStatisticsSaveNotice } from '@/components/journal/HealthDataConsentGate';
 import { JournalHistoryList } from '@/components/journal/JournalHistoryList';
-
-import { ErrorMessage } from '@/components/ui/ErrorMessage';
-
+import { JournalRecordForm } from '@/components/journal/JournalRecordForm';
+import { JournalRecordFromQuery } from '@/components/journal/JournalRecordFromQuery';
+import { JournalSummaryPanel, type PrecursorState } from '@/components/journal/JournalSummaryPanel';
+import { JournalTabBar, type JournalTabId } from '@/components/journal/JournalTabBar';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
-
+import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-
-import { type JournalRecord } from '@/domain/journal/types';
-import { todayJournalDate } from '@/domain/journal/calendar';
-
+import { formatJournalWeekday, todayJournalDate } from '@/domain/journal/calendar';
+import { buildJournalExample } from '@/domain/journal/journalExample';
+import { buildRelapseProgress, formatMonthDayKo } from '@/domain/journal/homeSummary';
+import { formatRecordStreak } from '@/domain/journal/journalSummary';
+import type { JournalRecord, JournalRecordInput } from '@/domain/journal/types';
 import { useAuth } from '@/hooks/useAuth';
-
-import { useJournalCheckin } from '@/hooks/useJournalCheckin';
-
 import {
-
-  useJournalDashboard,
-
-  useJournalDelete,
-
-  useJournalInsights,
-
-  useJournalMutation,
-
-  useJournalMonthlyRecords,
-
-  useJournalRecordLookup,
-
-  useJournalRecords,
-
-  useJournalReviewSummary,
   useHealthDataConsent,
-
+  useJournalDashboard,
+  useJournalDelete,
+  useJournalMonthlyRecords,
+  useJournalMutation,
+  useJournalRecordByDate,
+  useJournalSummary,
+  useRelapsePrecursors,
 } from '@/hooks/useJournal';
 
 function JournalTabFromQuery({ onChange }: { onChange: (tab: JournalTabId) => void }) {
@@ -58,379 +37,334 @@ function JournalTabFromQuery({ onChange }: { onChange: (tab: JournalTabId) => vo
   const tab = searchParams.get('tab');
 
   useEffect(() => {
-    if (tab === 'today' || tab === 'records' || tab === 'insights') {
-      onChange(tab);
-    }
+    if (tab === 'today' || tab === 'records' || tab === 'insights') onChange(tab);
   }, [tab, onChange]);
 
   return null;
 }
 
-function JournalPageContent() {
-
-  const { isLoggedIn, isReady } = useAuth();
+/** 비회원: 가상의 예시 요약과 시작 버튼 */
+function GuestJournalExample() {
   const router = useRouter();
-
-  const [activeTab, setActiveTab] = useState<JournalTabId>('today');
-
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
-
-  const [historyPage, setHistoryPage] = useState(0);
-
-  const [historyFilter, setHistoryFilter] = useState<'relapse' | 'all'>('all');
-
-  const [calendarMonth, setCalendarMonth] = useState(() => {
-    return `${todayJournalDate().slice(0, 7)}-01`;
+  const [example] = useState(() => {
+    const today = todayJournalDate();
+    return { today, ...buildJournalExample(today) };
   });
+  const loginFor = (tab: JournalTabId) => `/login?from=${encodeURIComponent(`/journal?tab=${tab}`)}`;
 
+  return (
+    <div className="pb-[calc(var(--hf-scroll-pad-nav)+5.5rem)]">
+      <ScreenHeader
+        title="개인일지"
+        subtitle={
+          <span className="flex items-center justify-between gap-3">
+            <span>로그인하면 내 기록으로 바뀌어요</span>
+            <span className="shrink-0 rounded-full bg-[#F6E7C8] px-2.5 py-1 text-[11px] font-bold text-[#8A6420]">예시 화면</span>
+          </span>
+        }
+      />
+      <div className="hf-page-x space-y-3">
+        <JournalTabBar active="insights" onChange={(tab) => tab !== 'insights' && router.push(loginFor(tab))} />
+        <p className="px-1 text-[12px] text-[#8A8F86]">가상 기록으로 만든 예시예요. 실제 회원의 기록이 아니에요.</p>
+        <JournalSummaryPanel
+          example
+          today={example.today}
+          progress={example.progress}
+          lastRelapseDate={example.lastRelapseDate}
+          recordStreak={example.recordStreak}
+          episodes={example.episodes}
+          precursors={{ status: 'ready', data: example.precursors }}
+          lifestyle={example.lifestyle}
+        />
+      </div>
+      <div
+        className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)]"
+        style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
+      >
+        <div className="flex items-center gap-3 rounded-[18px] bg-[#0B3B36] py-3.5 pl-5 pr-3.5 text-white shadow-[0_18px_36px_-18px_rgba(7,37,31,.8)]">
+          <p className="min-w-0 flex-1">
+            <span className="block text-[14.5px] font-bold">내 일지 무료로 시작하기</span>
+            <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>
+          </p>
+          <AuthEntryLink
+            href={`/signup?from=${encodeURIComponent('/journal')}`}
+            className="shrink-0 rounded-[12px] bg-[#FFFDF8] px-4 py-2.5 text-[13.5px] font-bold text-[#0B3B36]"
+          >
+            시작하기
+          </AuthEntryLink>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
+  const today = todayJournalDate();
+  const lookup = useJournalRecordByDate(today);
+  const { save, isSubmitting, error } = useJournalMutation();
+
+  if (lookup.error) {
+    return (
+      <div className="hf-card px-5 py-8 text-center">
+        <ErrorMessage message={lookup.error} />
+        <button type="button" onClick={() => void lookup.refetch()} className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]">
+          다시 불러오기
+        </button>
+      </div>
+    );
+  }
+  if (lookup.isLoading || !lookup.data) {
+    return (
+      <div className="flex min-h-[30vh] items-center justify-center">
+        <LoadingSpinner label="오늘 기록을 확인하는 중…" />
+      </div>
+    );
+  }
+
+  const handleSave = async (input: JournalRecordInput) => {
+    await save({
+      ...input,
+      recordDate: today,
+      hadSymptoms: input.hadSymptoms ?? false,
+      supplementTaken: input.supplementTaken ?? false,
+      exerciseDone: input.exerciseDone ?? false,
+    });
+    await onSaved();
+  };
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      {error ? <ErrorMessage message={error} /> : null}
+      <JournalRecordForm
+        targetDate={today}
+        initialRecord={lookup.data.record}
+        entryMode={lookup.data.record ? 'edit' : 'daily'}
+        isSubmitting={isSubmitting}
+        onSave={handleSave}
+        renderHeader={({ isEditMode }) => (
+          <p className="flex items-baseline justify-between px-1">
+            <span className="text-[15px] font-bold text-[#1E2621]" suppressHydrationWarning>
+              {formatMonthDayKo(today)} {formatJournalWeekday(today)}요일
+            </span>
+            <span className="text-[12px] text-[#8A8F86]">{isEditMode ? '오늘 기록 수정' : '하루 1분이면 충분해요'}</span>
+          </p>
+        )}
+      />
+    </div>
+  );
+}
+
+function SummaryTab({ enabled }: { enabled: boolean }) {
+  const dashboard = useJournalDashboard(enabled);
+  const summary = useJournalSummary(enabled);
+  const precursorQuery = useRelapsePrecursors(enabled ? summary.data : null);
+
+  if (dashboard.error || summary.error) {
+    return (
+      <div className="hf-card px-5 py-8 text-center">
+        <ErrorMessage message={dashboard.error ?? summary.error ?? ''} />
+        <button
+          type="button"
+          onClick={() => void Promise.all([dashboard.refetch(), summary.refetch()])}
+          className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]"
+        >
+          다시 불러오기
+        </button>
+      </div>
+    );
+  }
+  if (!dashboard.data || !summary.data) {
+    return (
+      <div className="space-y-3" role="status" aria-label="요약 불러오는 중">
+        <div className="h-[200px] animate-pulse rounded-[22px] bg-[#E8DFD2]" />
+        <div className="hf-card h-[240px] animate-pulse" />
+      </div>
+    );
+  }
+
+  const data = summary.data;
+  const episodes = data.episodes;
+  const precursors: PrecursorState =
+    episodes == null
+      ? { status: 'unavailable' }
+      : episodes.length < 3
+        ? { status: 'ready', data: { analyzed: 0, items: [] } }
+        : precursorQuery.error
+          ? { status: 'error' }
+          : precursorQuery.data
+            ? { status: 'ready', data: precursorQuery.data }
+            : { status: 'loading' };
+
+  return (
+    <JournalSummaryPanel
+      today={data.today}
+      progress={buildRelapseProgress({
+        relapseFreeDays: dashboard.data.relapseFreeDays ?? 0,
+        lastRelapseDate: dashboard.data.lastRelapseDate,
+        hasSymptomsToday: dashboard.data.todayRecord?.hadSymptoms === true,
+        relapse: data.relapse,
+      })}
+      lastRelapseDate={dashboard.data.lastRelapseDate}
+      recordStreak={data.habit.recordStreak > 0 ? formatRecordStreak(data.habit.recordStreak) : null}
+      episodes={episodes}
+      precursors={precursors}
+      lifestyle={data.lifestyle}
+    />
+  );
+}
+
+function MemberJournal() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<JournalTabId>('today');
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [historyFilter, setHistoryFilter] = useState<'relapse' | 'all'>('all');
+  const [calendarMonth, setCalendarMonth] = useState(() => `${todayJournalDate().slice(0, 7)}-01`);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [summaryKey, setSummaryKey] = useState(0);
 
-
-
-  const historyHadSymptoms = historyFilter === 'relapse' ? true : undefined;
-  const {
-    data: healthDataConsent,
-    isLoading: healthDataConsentLoading,
-    error: healthDataConsentError,
-    update: updateHealthDataConsent,
-    isUpdating: isHealthDataConsentUpdating,
-    updateError: healthDataConsentUpdateError,
-  } = useHealthDataConsent(isLoggedIn && isReady);
-  const journalEnabled = isLoggedIn && isReady && healthDataConsent?.agreed === true;
+  const consent = useHealthDataConsent(true);
+  const journalEnabled = consent.data?.agreed === true;
   const recordsEnabled = journalEnabled && activeTab === 'records';
-  const insightsEnabled = journalEnabled && activeTab === 'insights';
-
-
-
-  const {
-
-    data: dashboard,
-
-    isLoading: dashboardLoading,
-
-    error: dashboardError,
-
-    refetch: refetchDashboard,
-
-  } = useJournalDashboard(journalEnabled);
-
-  const {
-
-    data: reviewSummary,
-
-    isLoading: reviewSummaryLoading,
-
-  } = useJournalReviewSummary(insightsEnabled);
-
-  const { data: insights } = useJournalInsights(insightsEnabled);
-
-  const { data: historyPageData, isLoading: historyLoading, refetch: refetchHistory } =
-
-    useJournalRecords(historyPage, 10, recordsEnabled, historyHadSymptoms);
 
   const calendarYear = Number(calendarMonth.slice(0, 4));
   const calendarMonthNumber = Number(calendarMonth.slice(5, 7));
-  const { data: monthlyRecordsRaw, refetch: refetchMonthlyRecords } = useJournalMonthlyRecords(
-    calendarYear,
-    calendarMonthNumber,
-    recordsEnabled,
-    historyHadSymptoms,
-  );
-  const monthlyRecords = monthlyRecordsRaw ?? [];
-  const { lookup: lookupRecordByDate, error: recordLookupError } = useJournalRecordLookup();
-
+  const monthly = useJournalMonthlyRecords(calendarYear, calendarMonthNumber, recordsEnabled);
+  const dashboard = useJournalDashboard(recordsEnabled);
+  const hasTodayRecord = dashboard.data?.todayRecord != null;
   const { remove, isDeleting, error: deleteError } = useJournalDelete();
-  const {
-    save: saveInlineRecord,
-    isSubmitting: isInlineSubmitting,
-    error: inlineSaveError,
-  } = useJournalMutation();
 
-
-
-  const refreshRecordLists = async () => {
-    await Promise.all([refetchDashboard(), refetchHistory(), refetchMonthlyRecords()]);
-  };
-
-
-
-  const {
-
-    error,
-
-    wizardProps,
-
-    openWizard,
-
-  } = useJournalCheckin({
-
-      isLoggedIn,
-
-    todayRecord: dashboard?.todayRecord,
-
-    timelineDays: dashboard?.timelineDays ?? [],
-
-    loginFrom: '/journal',
-
-    onAfterSave: async () => {
-
-      await refetchDashboard();
-
-      setActiveTab('records');
-
-      setSaveMessage('기록이 저장됐어요.');
-
-      setTimeout(() => setSaveMessage(null), 3000);
-
-    },
-
-  });
-
-
-
-  const displayHistory = historyPageData?.content ?? [];
-
-  useEffect(() => {
-
-    setHistoryPage(0);
-
-  }, [historyFilter]);
-
-  const handleDelete = async () => {
-
-    if (deleteTargetId == null) return;
-
-    await remove(deleteTargetId);
-
-    setDeleteTargetId(null);
-
-    await refreshRecordLists();
-
-  };
-
-
-
-  const handleTimelineDaySelect = async (date: string) => {
-
-    if (!isLoggedIn) return;
-
-    try {
-
-      const record = await lookupRecordByDate(date);
-
-      openWizard(date, record, record ? 'edit' : 'daily');
-
-    } catch {
-      // A failed request is not evidence that the date has no record.
-
-    }
-
-  };
-
-
-
-  const handleEditRecord = (record: JournalRecord) => {
-
-    openWizard(record.recordDate, record, 'edit');
-
-  };
-
-  const handleInlineSave = async (input: import('@/domain/journal/types').JournalRecordInput) => {
-    await saveInlineRecord(input);
-    await refetchDashboard();
-    setActiveTab('records');
-    setSaveMessage('기록이 저장됐어요.');
+  const showSaved = (message: string) => {
+    setSaveMessage(message);
     setTimeout(() => setSaveMessage(null), 3000);
   };
 
+  const handleSaved = async () => {
+    setSummaryKey((key) => key + 1);
+    setActiveTab('records');
+    await Promise.all([monthly.refetch(), dashboard.refetch()]);
+    showSaved('기록이 저장됐어요.');
+  };
 
+  const handleDelete = async () => {
+    if (deleteTargetId == null) return;
+    await remove(deleteTargetId);
+    setDeleteTargetId(null);
+    setSummaryKey((key) => key + 1);
+    await Promise.all([monthly.refetch(), dashboard.refetch()]);
+    showSaved('기록을 삭제했어요.');
+  };
+
+  const handleEdit = (record: JournalRecord) => router.push(`/record?date=${record.recordDate}`);
 
   return (
-
-    <div className="bg-[#F3EDE3] pb-6 lg:pb-10">
-
-      <div className="mx-auto max-w-app space-y-3">
-
-        {!isReady ? (
-
+    <>
+      <ScreenHeader title="개인일지" subtitle="나만 볼 수 있는 기록이에요" />
+      <div className={activeTab === 'records' ? 'hf-page-x space-y-3 pb-[4.5rem]' : 'hf-page-x space-y-3'}>
+        {consent.statisticsError ? (
+          <HealthStatisticsSaveNotice message={consent.statisticsError} onClose={consent.clearStatisticsError} />
+        ) : null}
+        {consent.isLoading ? (
           <div className="flex min-h-[40vh] items-center justify-center">
-
-            <LoadingSpinner label="불러오는 중…" />
-
+            <LoadingSpinner label="개인일지 권한을 확인하는 중…" />
           </div>
-
-        ) : isLoggedIn ? (
-
+        ) : !journalEnabled ? (
+          <HealthDataConsentGate
+            isUpdating={consent.isUpdating}
+            error={consent.updateError ?? consent.error}
+            onAgree={(statistics) => consent.update(true, { statistics }).then(() => undefined)}
+          />
+        ) : (
           <>
-            <ScreenHeader
-              title="개인일지"
-              subtitle="매일의 컨디션을 기록하고 흐름을 살펴봐요"
-              reserveEyebrow
-            />
-
-            <div className="hf-page-x space-y-3">
-            {healthDataConsentLoading ? (
-              <div className="flex min-h-[40vh] items-center justify-center">
-                <LoadingSpinner label="개인일지 권한을 확인하는 중…" />
-              </div>
-            ) : !healthDataConsent?.agreed ? (
-              <HealthDataConsentGate
-                isUpdating={isHealthDataConsentUpdating}
-                error={healthDataConsentUpdateError ?? healthDataConsentError}
-                onAgree={() => updateHealthDataConsent(true).then(() => undefined)}
-              />
-            ) : (
-              <>
             <Suspense fallback={null}>
-
               <JournalTabFromQuery onChange={setActiveTab} />
-
               <JournalRecordFromQuery
-
-                isReady={isReady}
-
-                isLoggedIn={isLoggedIn}
-
-                dashboardLoading={dashboardLoading}
-
+                isReady
+                isLoggedIn
+                dashboardLoading={false}
                 onOpenDaily={() => router.push('/record')}
-
                 onOpenRelapse={() => router.push('/record?type=relapse')}
-
               />
-
             </Suspense>
-
-
 
             <JournalTabBar active={activeTab} onChange={setActiveTab} />
 
-
-
-            {saveMessage && (
-
-              <p className="mx-auto max-w-app rounded-xl bg-journal-success/15 px-4 py-2.5 text-[12px] font-medium text-journal-success">
-
+            {saveMessage ? (
+              <p role="status" className="rounded-xl bg-journal-success/15 px-4 py-2.5 text-[12px] font-medium text-journal-success">
                 {saveMessage}
-
               </p>
+            ) : null}
+            {deleteError ? <ErrorMessage message={deleteError} /> : null}
 
-            )}
-
-
-
-            {activeTab === 'today' && (
-
-              <JournalInlineRecordForm
-                initialRecord={dashboard?.todayRecord ?? null}
-                isSubmitting={isInlineSubmitting || dashboardLoading}
-                onSave={handleInlineSave}
-              />
-
-            )}
-
-
+            {activeTab === 'today' && <TodayRecordTab onSaved={handleSaved} />}
 
             {activeTab === 'records' && (
-
               <JournalHistoryList
-
-                records={displayHistory}
-                calendarRecords={monthlyRecords}
+                monthRecords={monthly.data ?? []}
                 calendarMonth={calendarMonth}
-                onCalendarMonthChange={setCalendarMonth}
-
-                isLoading={historyLoading}
-
+                isLoading={monthly.isLoading}
+                hasError={Boolean(monthly.error)}
                 filter={historyFilter}
-
-                page={historyPage}
-
-                totalPages={historyPageData?.totalPages ?? 1}
-                totalElements={historyPageData?.totalElements ?? displayHistory.length}
-
                 onFilterChange={setHistoryFilter}
-
-                onPageChange={setHistoryPage}
-
-                onCreate={() => router.push('/record')}
-
+                onCalendarMonthChange={setCalendarMonth}
+                onRetry={() => void monthly.refetch()}
                 onCreateForDate={(date) => router.push(`/record?date=${date}`)}
-
-                onEdit={handleEditRecord}
-
+                onEdit={handleEdit}
                 onDelete={setDeleteTargetId}
-
-              />
-
-            )}
-
-
-
-            {activeTab === 'insights' && (
-              <JournalInsightsPanel
-                dashboard={dashboard}
-                dashboardLoading={dashboardLoading}
-                reviewSummary={reviewSummary}
-                reviewSummaryLoading={reviewSummaryLoading}
-                insights={insights}
-                onDaySelect={(date) => void handleTimelineDaySelect(date)}
               />
             )}
 
-
-
-            <JournalRecordSheet {...wizardProps} />
-              </>
-            )}
-            </div>
-
+            {activeTab === 'insights' && <SummaryTab key={summaryKey} enabled={journalEnabled} />}
           </>
-
-        ) : (
-          <LoggedOutFeaturePrompt
-            title="개인일지"
-            subtitle="날짜별로 기록을 모아봐요"
-            body="가입하면 매일의 컨디션을 기록하고 흐름을 볼 수 있어요"
-            signupFrom="/journal"
-            reserveEyebrow
-          />
         )}
-
-
-
-        {(dashboardError || error || deleteError || inlineSaveError || recordLookupError || healthDataConsentError) && (
-          <ErrorMessage message={dashboardError ?? error ?? deleteError ?? inlineSaveError ?? recordLookupError ?? healthDataConsentError ?? ''} />
-        )}
-
       </div>
 
-
+      {journalEnabled && activeTab === 'records' ? (
+        <button
+          type="button"
+          onClick={() => router.push('/record')}
+          className="fixed z-30 flex h-[50px] items-center gap-1.5 rounded-full bg-[#0B3B36] px-5 text-[14.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(11,59,54,.65)] transition-transform hover:scale-[1.03] active:scale-95"
+          style={{
+            bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)',
+            right: 'max(1.25rem, calc((100vw - 430px) / 2 + 1.25rem))',
+          }}
+        >
+          <PencilIcon className="h-4 w-4 text-[#F0C778]" />
+          {hasTodayRecord ? '오늘 기록 수정' : '오늘 기록하기'}
+        </button>
+      ) : null}
 
       <ConfirmModal
-
         open={deleteTargetId !== null}
-
         title="기록 영구 삭제"
-
         message="이 날짜의 건강 기록을 서버에서 완전히 삭제할까요? 메모·증상 내용은 복구할 수 없으며, 본인 계정에서만 삭제됩니다."
-
         confirmLabel="삭제"
-
         variant="danger"
-
         isLoading={isDeleting}
-
         onConfirm={() => void handleDelete()}
-
         onClose={() => setDeleteTargetId(null)}
-
       />
-
-    </div>
-
+    </>
   );
+}
 
+function JournalPageContent() {
+  const { isLoggedIn, isReady } = useAuth();
+
+  return (
+    <div className="bg-hf-page pb-6 lg:pb-10">
+      <div className="mx-auto max-w-app">
+        {!isReady ? (
+          <div className="flex min-h-[40vh] items-center justify-center">
+            <LoadingSpinner label="불러오는 중…" />
+          </div>
+        ) : isLoggedIn ? (
+          <MemberJournal />
+        ) : (
+          <GuestJournalExample />
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function JournalPageContainer() {

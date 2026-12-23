@@ -79,7 +79,7 @@ export function Modal({ open, title, onClose, children, className }: ModalProps)
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'relative z-10 w-full max-w-app rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl',
+          'relative z-10 w-full max-w-app rounded-t-3xl bg-hf-card p-5 shadow-xl sm:rounded-3xl',
           className,
         )}
       >

@@ -41,7 +41,7 @@ function buildRequestHeaders(method: string): Record<string, string> {
 
 export type ApiError = Error & { status: number; code?: string | null };
 
-function createApiError(status: number, message: string, code?: string | null): ApiError {
+export function createApiError(status: number, message: string, code?: string | null): ApiError {
   const error = new Error(message) as ApiError;
   error.name = 'ApiError';
   error.status = status;
@@ -53,12 +53,17 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof Error && error.name === 'ApiError';
 }
 
-function authPathErrorMessage(status: number, serverMessage?: string): string {
+/** 공개 인증 경로의 403 중 사용자에게 서버 문구를 그대로 보여 줄 오류 코드. 나머지 403은 개발용 문구가 섞일 수 있어 일반 안내로 바꾼다. */
+const USER_FACING_AUTH_403_CODES = new Set(['SUSPENDED_ACCOUNT']);
+
+export const AUTH_RETRY_LATER_MESSAGE = '잠시 후 다시 시도해 주세요.';
+
+function authPathErrorMessage(status: number, serverMessage?: string, code?: string | null): string {
+  if (status === 403) {
+    return code && USER_FACING_AUTH_403_CODES.has(code) && serverMessage ? serverMessage : AUTH_RETRY_LATER_MESSAGE;
+  }
   if (serverMessage) return serverMessage;
   if (status === 401) return '이메일 또는 비밀번호를 확인해 주세요.';
-  if (status === 403) {
-    return '서버 연결이 거부됐습니다. PC와 폰이 같은 Wi-Fi인지, 백엔드가 실행 중인지 확인해 주세요.';
-  }
   if (status === 409) return '이미 가입된 이메일이거나 사용 중인 닉네임입니다.';
   if (status === 400) return '입력값을 확인해 주세요.';
   if (status === 429) return '로그인 시도 횟수를 초과했습니다. 30분 후 다시 시도해 주세요.';
@@ -135,6 +140,14 @@ function handleUnauthorized(): void {
   if (publicPath) {
     return;
   }
+  // 비회원에게 개인일지는 예시 화면이다. 로그인한 적 없는 방문자에게는 알림을 띄우지 않고, 세션 만료만 알린다.
+  if (path.startsWith('/journal') && !hadSession) {
+    return;
+  }
+  // 비회원 마이페이지 첫 화면도 가입·로그인 안내 화면이라 같은 알림을 겹쳐 띄우지 않는다.
+  if (path === '/mypage' && !hadSession) {
+    return;
+  }
 
   publishAppNotice(hadSession ? 'session_expired' : 'login_required');
   // staging Amplify Basic Auth 환경에서 /login 자동 이동 시 Chrome HTTP 401이 반복된다.
@@ -150,7 +163,9 @@ function isPublicAuthPath(path: string): boolean {
     path.startsWith('/api/auth/signup') ||
     path.startsWith('/api/auth/login') ||
     path.startsWith('/api/auth/oauth') ||
-    path.startsWith('/api/auth/password-reset')
+    path.startsWith('/api/auth/password-reset') ||
+    path.startsWith('/api/auth/email/check') ||
+    path.startsWith('/api/auth/nickname/check')
   );
 }
 
@@ -177,7 +192,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     if (isAbortError(error)) {
       throw createApiError(0, '요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.');
     }
-    throw createApiError(0, '서버에 연결할 수 없습니다. Wi-Fi·서버 실행 상태를 확인해 주세요.');
+    throw createApiError(0, '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.');
   } finally {
     globalThis.clearTimeout(timeoutId);
   }
@@ -204,7 +219,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (!response.ok || !envelope || envelope.success === false) {
     const serverMessage = envelope?.message;
     const message = isPublicAuthPath(path)
-      ? authPathErrorMessage(response.status, serverMessage)
+      ? authPathErrorMessage(response.status, serverMessage, envelope?.code)
       : (serverMessage ??
         (response.status === 401
           ? '인증이 필요합니다.'
@@ -236,7 +251,7 @@ export async function requestMultipart<T>(path: string, formData: FormData): Pro
     if (isAbortError(error)) {
       throw createApiError(0, '파일 전송 시간이 초과되었습니다. 네트워크를 확인하고 다시 시도해 주세요.');
     }
-    throw createApiError(0, '서버에 연결할 수 없습니다. Wi-Fi·서버 실행 상태를 확인해 주세요.');
+    throw createApiError(0, '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.');
   } finally {
     globalThis.clearTimeout(timeoutId);
   }

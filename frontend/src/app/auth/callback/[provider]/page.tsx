@@ -14,6 +14,7 @@ import {
   peekOAuthState,
 } from '@/domain/auth/oauth';
 import { getErrorMessage } from '@/lib/api/client';
+import { authHrefWithFrom } from '@/domain/auth/loginReason';
 
 function oauthCallbackGuardKey(provider: string, code: string) {
   return `herfree_oauth_handled_${provider}_${code}`;
@@ -88,10 +89,14 @@ function OAuthCallbackForm() {
       } catch (err) {
         sessionStorage.removeItem(guardKey);
         const message = getErrorMessage(err);
-        const redirectUri = getOAuthRedirectUri(providerParam);
-        setError(
-          `${message}\n\n콘솔 Redirect URI가 아래와 정확히 일치하는지 확인해 주세요:\n${redirectUri}`,
-        );
+        if (process.env.NODE_ENV !== 'production') {
+          const redirectUri = getOAuthRedirectUri(providerParam);
+          setError(
+            `${message}\n\n콘솔 Redirect URI가 아래와 정확히 일치하는지 확인해 주세요:\n${redirectUri}`,
+          );
+        } else {
+          setError(message);
+        }
       }
     };
 
@@ -104,7 +109,7 @@ function OAuthCallbackForm() {
         <ErrorMessage message={error} className="whitespace-pre-wrap text-left" />
         <button
           type="button"
-          onClick={() => router.replace('/login')}
+          onClick={() => router.replace(authHrefWithFrom('/login', consumeOAuthReturnUrl()))}
           className="mt-6 text-sm font-semibold text-primary"
         >
           로그인 화면으로 돌아가기

@@ -71,7 +71,7 @@ export function JournalAnonymousSummaryCard({
     <div className={cn(compact ? 'space-y-2' : 'space-y-3', className)}>
       <div
         ref={cardRef}
-        className="overflow-hidden rounded-card border border-border/60 bg-white shadow-card"
+        className="overflow-hidden rounded-card border border-border/60 bg-hf-card shadow-card"
       >
         {!compact && (
           <div className="flex items-center justify-between border-b border-border/50 px-5 py-4">

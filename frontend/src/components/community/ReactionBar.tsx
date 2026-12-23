@@ -36,7 +36,7 @@ function DetailReactionButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-white px-3 py-[11px] text-[12.5px] text-[#6E766F] transition-colors',
+        'inline-flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-hf-card px-3 py-[11px] text-[12.5px] text-[#6E766F] transition-colors',
         active && isEmpathy && 'border-[#0B3B36]/25 bg-[#E7F1EC] text-[#0B3B36]',
         disabled && 'cursor-not-allowed opacity-60',
       )}
@@ -83,7 +83,7 @@ export function ReactionBar({
             onClick={() => void toggle('EMPATHY')}
           />
           <div
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-white px-3 py-[11px] text-[12.5px] text-[#6E766F]"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-hf-card px-3 py-[11px] text-[12.5px] text-[#6E766F]"
             aria-label={`댓글 ${commentCount}개`}
           >
             <svg

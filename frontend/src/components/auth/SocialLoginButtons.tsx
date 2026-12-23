@@ -89,10 +89,15 @@ export function SocialLoginButtons({
   const handleClick = (provider: OAuthProvider, label: string) => {
     setConfigError(null);
     if (!isOAuthClientConfigured(provider)) {
-      const redirectUri = getOAuthRedirectUriHint(provider);
-      setConfigError(
-        `${label.split('로')[0]} 로그인 키가 설정되지 않았어요. frontend/.env.local 과 backend/local-secrets.yml 을 확인해 주세요. 콘솔 Redirect URI: ${redirectUri}`,
-      );
+      const name = label.split('로')[0];
+      if (process.env.NODE_ENV !== 'production') {
+        const redirectUri = getOAuthRedirectUriHint(provider);
+        setConfigError(
+          `${name} 로그인 키가 설정되지 않았어요. frontend/.env.local 과 backend/local-secrets.yml 을 확인해 주세요. 콘솔 Redirect URI: ${redirectUri}`,
+        );
+      } else {
+        setConfigError(`지금은 ${name} 로그인을 쓸 수 없어요. 이메일로 이용해 주세요.`);
+      }
       return;
     }
     startOAuthLogin(provider, returnUrl);
@@ -122,7 +127,7 @@ export function SocialLoginButtons({
       })}
 
       {configError ? (
-        <p className="rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-900">
+        <p role="status" className="rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-900">
           {configError}
         </p>
       ) : null}
@@ -135,15 +140,17 @@ export function SocialLoginSection({
   mode = 'login',
   className,
   order = 'email-first',
+  dividerLabel = '또는 이메일로',
 }: SocialLoginButtonsProps & {
   order?: 'email-first' | 'social-first';
+  dividerLabel?: string;
 }) {
   if (order === 'social-first') {
     return (
       <div className={className}>
         <SocialLoginButtons returnUrl={returnUrl} mode={mode} />
         <div className="auth-divider mt-5">
-          <span>또는 이메일로</span>
+          <span>{dividerLabel}</span>
         </div>
       </div>
     );

@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { AuthProvider, SIGNUP_LOGIN_FAILED, useAuth } from '@/hooks/useAuth';
 import * as usersApi from '@/lib/api/users';
+import * as authApi from '@/lib/api/auth';
 
 vi.mock('@/lib/api/users', () => ({
   fetchMe: vi.fn(),
@@ -83,5 +84,56 @@ describe('AuthProvider session restoration', () => {
       expect(screen.getByText('ready:guest:-')).toBeInTheDocument();
     });
     expect(window.sessionStorage.getItem('sessionUser')).toBeNull();
+  });
+});
+
+describe('AuthProvider signup', () => {
+  const input = {
+    email: 'new@example.com',
+    password: 'Herfree-Test!1',
+    nickname: '새별명',
+    agreeTerms: true,
+    agreePrivacy: true,
+    agreeAge: true,
+    agreeMarketing: false,
+    agreeSensitive: false,
+    agreeHealthStatistics: false,
+  };
+
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    vi.clearAllMocks();
+    vi.mocked(usersApi.fetchMe).mockRejectedValue(Object.assign(new Error('Unauthorized'), { name: 'ApiError', status: 401 }));
+  });
+
+  async function renderAuth() {
+    const hook = renderHook(() => useAuth(), { wrapper: AuthProvider });
+    await waitFor(() => expect(hook.result.current.isReady).toBe(true));
+    return hook;
+  }
+
+  it('marks a login failure after a successful signup so the user is not asked to sign up again', async () => {
+    vi.mocked(authApi.signup).mockResolvedValue(undefined);
+    vi.mocked(authApi.login).mockRejectedValue(
+      Object.assign(new Error('too many'), { name: 'ApiError', status: 429, code: 'LOGIN_LOCKED' }),
+    );
+    const { result } = await renderAuth();
+    let caught: unknown;
+    await act(async () => {
+      caught = await result.current.signup(input).catch((error: unknown) => error);
+    });
+    expect(caught).toMatchObject({ name: 'ApiError', status: 429, code: SIGNUP_LOGIN_FAILED, message: 'too many' });
+  });
+
+  it('keeps signup request failures as they are', async () => {
+    const conflict = Object.assign(new Error('이미 가입된 이메일입니다.'), { name: 'ApiError', status: 409 });
+    vi.mocked(authApi.signup).mockRejectedValue(conflict);
+    const { result } = await renderAuth();
+    let caught: unknown;
+    await act(async () => {
+      caught = await result.current.signup(input).catch((error: unknown) => error);
+    });
+    expect(caught).toBe(conflict);
+    expect(authApi.login).not.toHaveBeenCalled();
   });
 });

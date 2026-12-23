@@ -83,7 +83,7 @@ export function JournalConsultationReportCard({
     <div className={cn(compact ? 'space-y-2' : 'space-y-3', className)}>
       <div
         ref={cardRef}
-        className="overflow-hidden rounded-card border border-border/60 bg-white shadow-card"
+        className="overflow-hidden rounded-card border border-border/60 bg-hf-card shadow-card"
       >
         <div className={cn('bg-primary text-primary-foreground', compact ? 'px-4 py-3' : 'px-5 py-5')}>
           {!compact && (
@@ -235,7 +235,7 @@ function ReportStat({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border/50 bg-white',
+        'rounded-xl border border-border/50 bg-hf-card',
         compact ? 'px-2.5 py-2' : 'px-3 py-3',
       )}
     >

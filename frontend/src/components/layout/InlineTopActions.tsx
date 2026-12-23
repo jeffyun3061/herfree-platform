@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { ShellMenuIcon, ShellSearchIcon, ShellUserIcon } from '@/components/layout/ShellTopIcons';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/cn';
 
 const iconButtonBase = 'flex h-8 w-8 items-center justify-center';
 
@@ -19,10 +20,14 @@ export function InlineTopActions({
   const { isLoggedIn, isReady } = useAuth();
   const inkClass = variant === 'onDark' ? 'text-white' : 'text-[#3C443E]';
   const iconButtonClass = `${iconButtonBase} ${inkClass}`;
+  const loginClass = cn(
+    'flex h-9 items-center rounded-full border px-4 text-[13px] font-semibold',
+    variant === 'onDark' ? 'border-white/40 text-white' : 'border-[#E5DDCF] bg-hf-card text-[#1E2621]',
+  );
 
   return (
     <>
-      <div className={`flex h-8 shrink-0 items-center gap-[18px] ${inkClass} ${className}`}>
+      <div className={`flex h-9 shrink-0 items-center gap-3 ${inkClass} ${className}`}>
         {!isReady ? (
           <>
             <Link href="/community/search" aria-label="통합 검색" title="통합 검색" className={iconButtonClass}>
@@ -32,7 +37,7 @@ export function InlineTopActions({
               href="/login"
               aria-label="로그인"
               title="로그인"
-              className={`text-[13px] font-semibold ${inkClass}`}
+              className={loginClass}
             >
               로그인
             </Link>
@@ -60,7 +65,7 @@ export function InlineTopActions({
                 href="/login"
                 aria-label="로그인"
                 title="로그인"
-                className={`text-[13px] font-semibold ${inkClass}`}
+                className={loginClass}
               >
                 로그인
               </Link>

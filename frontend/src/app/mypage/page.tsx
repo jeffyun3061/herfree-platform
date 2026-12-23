@@ -1,114 +1,64 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { useMyPosts } from '@/hooks/useMyPosts';
 import { useMyActivity } from '@/hooks/useMyActivity';
-import { useJournalDashboard } from '@/hooks/useJournal';
-import { PostCard } from '@/components/community/PostCard';
-import { Pagination } from '@/components/common/Pagination';
+import { useHealthDataConsent, useJournalDashboard, useJournalRecords } from '@/hooks/useJournal';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { LoggedOutMyPagePromptCard } from '@/components/mypage/LoggedOutMyPagePrompt';
+import { ConsultIcon, HeartIcon, PencilIcon } from '@/components/home/HomeIcons';
+import { GuestMyPage } from '@/components/mypage/GuestMyPage';
+import { MyPageHero } from '@/components/mypage/MyPageHero';
+import { MegaphoneIcon, NotebookIcon, BookmarkIcon, ShieldIcon, UserGearIcon } from '@/components/mypage/MyPageIcons';
+import { MyPageMenuGroup, MyPageMenuRow } from '@/components/mypage/MyPageMenu';
 import { isAdmin, isStaff } from '@/domain/user/types';
 import { formatMemberDays } from '@/domain/common/format';
-import { PUBLIC_IMAGES } from '@/domain/assets/static';
 import { getErrorMessage } from '@/lib/api/client';
-import { InlineTopActions } from '@/components/layout/InlineTopActions';
-import { HealthStatisticsConsentCard } from '@/components/mypage/HealthStatisticsConsentCard';
-import { HealthDataConsentCard } from '@/components/mypage/HealthDataConsentCard';
 
-function MenuRow({
-  href,
-  icon,
-  label,
-  sub,
-  trailing,
-  external,
-  danger,
-  onClick,
-}: {
-  href?: string;
-  icon: string;
-  label: string;
-  sub?: string;
-  trailing?: React.ReactNode;
-  external?: boolean;
-  danger?: boolean;
-  onClick?: () => void;
-}) {
-  const className = `mypage-menu-row ${danger ? 'text-[#C0512F]' : ''}`;
-  const inner = (
-    <>
-      <span className="flex min-w-0 items-center gap-[13px]">
-        <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#F6F1E8] text-[16px] text-[#0B3B36]" aria-hidden>
+/** 운영자·개발자 전용 메뉴. 회원 메뉴와 섞이지 않게 아래에 따로 둔다(기존 그대로). */
+function StaffMenuRow({ href, icon, label, sub }: { href: string; icon: string; label: string; sub: string }) {
+  return (
+    <Link href={href} className="mypage-menu-row transition-colors hover:bg-[#FBF7EE]">
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[16px]" aria-hidden>
           {icon}
         </span>
         <span className="min-w-0">
-          <span className={`block truncate text-[13.5px] font-semibold ${danger ? 'text-[#C0512F]' : 'text-[#15201D]'}`}>
-            {label}
-          </span>
-          {sub && <span className="mt-0.5 block truncate text-[11px] font-medium text-[#A6ABA0]">{sub}</span>}
+          <span className="block truncate text-[14px] font-semibold text-[#15201D]">{label}</span>
+          <span className="mt-0.5 block truncate text-[11.5px] text-[#6B7268]">{sub}</span>
         </span>
       </span>
-      <span className="flex items-center gap-1.5 text-xs text-[#A6ABA3]">
-        {trailing}
-        {!danger && <span className="text-[#CBD0C7]">›</span>}
+      <span className="text-[#B4B8AE]" aria-hidden>
+        ›
       </span>
-    </>
-  );
-
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={`${className} w-full text-left`}>
-        {inner}
-      </button>
-    );
-  }
-
-  if (external && href) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-        {inner}
-      </a>
-    );
-  }
-
-  return (
-    <Link href={href ?? '#'} className={className}>
-      {inner}
     </Link>
   );
+}
+
+function statText(state: 'loading' | 'off' | 'error' | number): string {
+  if (state === 'loading') return '…';
+  if (state === 'off' || state === 'error') return '-';
+  return String(state);
 }
 
 export default function MyPage() {
   const router = useRouter();
   const { isReady, isLoggedIn, user, logout, withdraw } = useAuth();
-  const { activity, isLoading: activityLoading } = useMyActivity(isLoggedIn);
-  const { data: journalDashboard } = useJournalDashboard(isLoggedIn);
-  const [showWrittenPosts, setShowWrittenPosts] = useState(false);
-  const {
-    postPage,
-    page,
-    setPage,
-    isLoading: postsLoading,
-    error: postsError,
-  } = useMyPosts(
-    isLoggedIn && showWrittenPosts,
-    'written',
-    10,
-  );
+  const { activity, isLoading: activityLoading, error: activityError } = useMyActivity(isLoggedIn);
+  const consent = useHealthDataConsent(isLoggedIn);
+  const journalOn = isLoggedIn && consent.data?.agreed === true;
+  const dashboard = useJournalDashboard(journalOn);
+  const records = useJournalRecords(0, 1, journalOn);
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
 
   if (!isReady) return <LoadingSpinner label="마이페이지 불러오는 중…" />;
 
-  if (!isLoggedIn) return <LoggedOutMyPagePromptCard />;
+  if (!isLoggedIn) return <GuestMyPage />;
 
   const handleWithdraw = async () => {
     setIsWithdrawing(true);
@@ -124,197 +74,141 @@ export default function MyPage() {
     }
   };
 
-  const toggleWrittenPosts = () => {
-    setPage(0);
-    setShowWrittenPosts((current) => !current);
-  };
+  // 일지 숫자는 건강정보 동의가 확인된 뒤에만 보인다. 동의 전·조회 실패는 0이 아니라 '-'.
+  const consentState = consent.isLoading ? 'loading' : consent.error ? 'error' : journalOn ? 'on' : 'off';
+  const journalStat = (loading: boolean, error: string | null, value: number | undefined) =>
+    consentState !== 'on'
+      ? statText(consentState)
+      : loading
+        ? statText('loading')
+        : error || value == null
+          ? statText('error')
+          : statText(value);
+  const relapseFree = journalStat(dashboard.isLoading, dashboard.error, dashboard.data?.relapseFreeDays);
+  const recordedDays = journalStat(records.isLoading, records.error, records.data?.totalElements);
+  const posts = activityLoading
+    ? statText('loading')
+    : activityError || !activity
+      ? statText('error')
+      : statText(activity.totalPosts);
+  const journalFailed = consentState === 'error' || (consentState === 'on' && Boolean(dashboard.error || records.error));
+  const activityCount = (value: number | undefined) => (activityLoading || activityError ? null : (value ?? null));
 
-  const peaceDays = journalDashboard?.relapseFreeDays ?? 0;
-  const recordedDays = journalDashboard?.timelineDays?.filter((day) => day.recorded).length ?? 0;
-  const memberDaysLabel = formatMemberDays(activity?.memberSince);
+  const stats = [
+    { label: '무재발', unit: '일', value: relapseFree },
+    { label: '기록한 날', unit: '일', value: recordedDays },
+    { label: '남긴 글', unit: '개', value: posts },
+  ];
 
   return (
     <>
-      <div className="hf-scroll-pad-nav lg:pb-10">
-        <section className="relative h-[172px] overflow-hidden">
-          <img
-            src={PUBLIC_IMAGES.homeHero}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.45)_0%,rgba(7,37,31,.25)_50%,rgba(243,237,227,.95)_100%)]" />
-          <div className="absolute inset-x-0 top-0 z-10 hf-screen-header-block">
-            <div className="flex justify-end">
-              <InlineTopActions variant="onDark" />
-            </div>
-          </div>
-          <div className="absolute bottom-[14px] left-0 right-0 flex items-center gap-[13px] hf-page-x">
-            <span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-white/[0.92] text-[26px] shadow-[0_8px_18px_-8px_rgba(0,0,0,.3)]">
-              🌙
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[18px] font-extrabold tracking-[-0.01em] text-white drop-shadow-[0_1px_8px_rgba(7,37,31,.4)]">
-                {user?.nickname ?? '헤르프리'}
-              </p>
-              <p className="mt-0.5 text-[11.5px] text-white/85">
-                {activityLoading ? '활동 정보 확인 중' : memberDaysLabel}
-              </p>
-            </div>
-          </div>
-        </section>
+      <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-[760px] lg:pb-10">
+        <MyPageHero
+          avatar="🌙"
+          title={user?.nickname ?? '헤르프리'}
+          subtitle={activityLoading ? '활동 정보 확인 중' : formatMemberDays(activity?.memberSince)}
+        />
 
-        <section className="hf-page-mx mt-[14px] rounded-[18px] bg-white px-2.5 py-[18px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
-          <div className="grid grid-cols-3">
-            {[
-              { value: peaceDays, label: '무증상 일수' },
-              { value: recordedDays, label: '기록한 날' },
-              {
-                value: activityLoading ? '…' : (activity?.totalPosts ?? 0),
-                label: '남긴 글',
-              },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className={`text-center ${index > 0 ? 'border-l border-[#F0EADF]' : ''}`}
-              >
-                <p className="hf-display text-[23px] font-extrabold text-[#0B3B36]">{stat.value}</p>
-                <p className="mt-[3px] text-[11px] text-[#9A9F94]">{stat.label}</p>
+        <div className="hf-page-x">
+          <section className="hf-card mt-4 px-2.5 py-[18px]" aria-label="내 숫자">
+            <dl className="grid grid-cols-3">
+              {stats.map((stat, index) => (
+                <div
+                  key={stat.label}
+                  className={`flex flex-col-reverse items-center text-center ${index > 0 ? 'border-l border-[#F0EADF]' : ''}`}
+                >
+                  <dt className="mt-1 text-[11.5px] text-[#6B7268]">{stat.label}</dt>
+                  <dd className="hf-display text-[24px] font-bold leading-none text-[#0B3B36]">
+                    {stat.value}
+                    {/^\d+$/.test(stat.value) ? <span className="ml-0.5 text-[15px]">{stat.unit}</span> : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {consentState === 'off' || journalFailed || posts === '-' ? (
+              <div className="mt-3 space-y-1 border-t border-[#F2ECE1] pt-2.5 text-center text-[12px] text-[#6B7268]">
+                {consentState === 'off' ? (
+                  <p>
+                    <Link href="/mypage/consent" className="underline underline-offset-2">
+                      개인일지에 동의하면 기록 숫자가 보여요
+                    </Link>
+                  </p>
+                ) : null}
+                {journalFailed ? <p>일지 숫자를 불러오지 못했어요</p> : null}
+                {posts === '-' ? <p>남긴 글 수를 불러오지 못했어요</p> : null}
               </div>
-            ))}
-          </div>
-        </section>
+            ) : null}
+          </section>
 
-        <div className="hf-page-mx mt-4">
-          <div className="mypage-menu-card">
-            <MenuRow
-              icon="📝"
-              label="내가 쓴 글"
-              sub="커뮤니티 · FAQ"
-              onClick={toggleWrittenPosts}
-            />
-            <MenuRow icon="📓" label="내 기록 모아보기" sub="개인일지" href="/journal" />
-            <MenuRow icon="📨" label="문의하기" sub="서비스 이용·운영 문의" href="/inquiry" />
-            <MenuRow icon="📢" label="공지사항" href="/notice" />
-            <MenuRow icon="📄" label="이용약관" href="/terms" />
-            <MenuRow icon="🛡️" label="개인정보처리방침" href="/privacy" />
-          </div>
-        </div>
+          <MyPageMenuGroup label="내 활동">
+            <MyPageMenuRow href="/mypage/posts" icon={<PencilIcon className="h-5 w-5" />} label="내가 쓴 글" count={activityCount(activity?.totalPosts)} />
+            <MyPageMenuRow href="/mypage/received-reactions" icon={<HeartIcon className="h-5 w-5" />} label="받은 공감" count={activityCount(activity?.receivedReactions)} />
+            <MyPageMenuRow href="/mypage/bookmarks" icon={<BookmarkIcon />} label="스크랩한 글" count={activityCount(activity?.bookmarkCount)} />
+            <MyPageMenuRow href="/journal" icon={<NotebookIcon />} label="내 일지 모아보기" sub="달력 · 요약" />
+          </MyPageMenuGroup>
 
-        <div className="hf-page-mx mt-4">
-          <p className="mb-2 px-0.5 text-[11px] font-semibold text-[#9A9F94]">계정</p>
-          <div className="mypage-menu-card">
-            <MenuRow
-              icon="⚙️"
-              label="회원정보 수정"
-              sub="닉네임 · 비밀번호"
-              href="/mypage/account"
-            />
-            <MenuRow
-              icon="💬"
-              label="받은 공감"
-              sub="내 글에 달린 반응"
-              trailing={activityLoading ? '…' : (activity?.receivedReactions ?? 0)}
-              href="/mypage/received-reactions"
-            />
-            <MenuRow
-              icon="🔖"
-              label="스크랩한 글"
-              sub="나중에 다시 볼 글"
-              trailing={activityLoading ? '…' : (activity?.bookmarkCount ?? 0)}
-              href="/mypage/bookmarks"
-            />
-            <MenuRow
-              icon="💬"
-              label="상담문의"
-              sub="서비스 이용·운영 문의"
-              href="/consult"
-            />
-          </div>
-        </div>
+          <MyPageMenuGroup label="설정">
+            <MyPageMenuRow href="/mypage/account" icon={<UserGearIcon />} label="회원정보 수정" sub="닉네임 · 비밀번호" />
+            <MyPageMenuRow href="/mypage/consent" icon={<ShieldIcon />} label="개인정보 · 동의 관리" sub="건강정보 처리 · 통계 활용" />
+          </MyPageMenuGroup>
 
-        <div className="hf-page-mx mt-4">
-          <p className="mb-2 px-0.5 text-[11px] font-semibold text-[#9A9F94]">개인일지 동의</p>
-          <HealthDataConsentCard />
-        </div>
+          <MyPageMenuGroup label="도움">
+            <MyPageMenuRow href="/notice" icon={<MegaphoneIcon />} label="공지사항" />
+            <MyPageMenuRow href="/consult" icon={<ConsultIcon className="h-5 w-5" />} label="상담문의" sub="서비스 이용 · 운영 문의" />
+          </MyPageMenuGroup>
 
-        <div className="hf-page-mx mt-4">
-          <p className="mb-2 px-0.5 text-[11px] font-semibold text-[#9A9F94]">개인정보 선택 동의</p>
-          <HealthStatisticsConsentCard />
-        </div>
-
-        {isStaff(user?.role) && (
-          <div className="hf-page-mx mt-4">
-            <p className="mb-2 px-0.5 text-[11px] font-semibold text-[#9A9F94]">운영</p>
-            <div className="mypage-menu-card">
-              <MenuRow icon="📊" label="운영 대시보드" sub="오늘 운영 지표" href="/admin?tab=dashboard" />
-              <MenuRow icon="🚨" label="신고·숨김 관리" sub="신고 접수 확인" href="/admin?tab=reports" />
-              <MenuRow icon="🛡️" label="회원 제재 관리" sub="닉네임·이용 제한" href="/admin?tab=users" />
+          {isStaff(user?.role) && (
+            <MyPageMenuGroup label="운영">
+              <StaffMenuRow icon="📊" label="운영 대시보드" sub="오늘 운영 지표" href="/admin?tab=dashboard" />
+              <StaffMenuRow icon="🚨" label="신고·숨김 관리" sub="신고 접수 확인" href="/admin?tab=reports" />
+              <StaffMenuRow icon="🛡️" label="회원 제재 관리" sub="닉네임·이용 제한" href="/admin?tab=users" />
               {isAdmin(user?.role) && (
                 <>
-                  <MenuRow icon="📢" label="공지사항 관리" sub="공지 등록" href="/admin?tab=notices" />
-                  <MenuRow icon="📝" label="칼럼 관리" sub="칼럼 등록·수정" href="/admin?tab=contents" />
-                  <MenuRow icon="🎬" label="영상 관리" sub="영상 링크 관리" href="/admin?tab=videos" />
+                  <StaffMenuRow icon="📢" label="공지사항 관리" sub="공지 등록" href="/admin?tab=notices" />
+                  <StaffMenuRow icon="📝" label="칼럼 관리" sub="칼럼 등록·수정" href="/admin?tab=contents" />
+                  <StaffMenuRow icon="🎬" label="영상 관리" sub="영상 링크 관리" href="/admin?tab=videos" />
                 </>
               )}
+            </MyPageMenuGroup>
+          )}
+
+          <nav className="mt-6 flex flex-wrap justify-center" aria-label="약관과 계정">
+            <Link href="/terms" className="flex min-h-9 items-center px-2.5 text-[12px] text-[#6B7268] hover:text-[#2B332E]">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="flex min-h-9 items-center px-2.5 text-[12px] text-[#6B7268] hover:text-[#2B332E]">
+              개인정보처리방침
+            </Link>
+            <button
+              type="button"
+              className="flex min-h-9 items-center px-2.5 text-[12px] text-[#6B7268] hover:text-[#2B332E]"
+              onClick={() => {
+                void (async () => {
+                  await logout();
+                  router.replace('/');
+                })();
+              }}
+            >
+              로그아웃
+            </button>
+          </nav>
+
+          {withdrawError && (
+            <div className="mt-2">
+              <ErrorMessage message={withdrawError} />
             </div>
-          </div>
-        )}
+          )}
 
-        <p className="hf-page-mx mt-4 text-center">
-          <button
-            type="button"
-            className="text-[12.5px] text-[#A6ABA0] underline underline-offset-[3px]"
-            onClick={() => {
-              void (async () => {
-                await logout();
-                router.replace('/');
-              })();
-            }}
-          >
-            로그아웃
-          </button>
-        </p>
-
-        {withdrawError && (
-          <div className="hf-page-mx mt-3">
-            <ErrorMessage message={withdrawError} />
-          </div>
-        )}
-
-        <p className="mt-2 text-center">
-          <button
-            type="button"
-            className="text-[11px] text-[#C7CECB]"
-            onClick={() => setWithdrawOpen(true)}
-          >
-            회원탈퇴
-          </button>
-        </p>
-
-        {showWrittenPosts && (
-          <section className="hf-page-mx mt-6">
-            <h3 className="mb-3 text-base font-semibold text-[#15201D]">내가 쓴 글</h3>
-            {postsLoading ? (
-              <LoadingSpinner label="글 불러오는 중…" />
-            ) : postsError ? (
-              <ErrorMessage message={postsError} />
-            ) : postPage.content.length === 0 ? (
-              <EmptyState
-                title="작성한 글이 없습니다"
-                description="커뮤니티에서 첫 이야기를 남겨 보세요"
-              />
-            ) : (
-              <>
-                <div className="community-feed-list">
-                  {postPage.content.map((post) => (
-                    <PostCard key={post.id} post={post} />
-                  ))}
-                </div>
-                <Pagination page={page} totalPages={postPage.totalPages} onPageChange={setPage} />
-              </>
-            )}
-          </section>
-        )}
+          <p className="text-center">
+            <button
+              type="button"
+              className="min-h-8 px-2.5 text-[11px] text-[#6B7268] hover:text-[#2B332E]"
+              onClick={() => setWithdrawOpen(true)}
+            >
+              회원탈퇴
+            </button>
+          </p>
+        </div>
       </div>
 
       <ConfirmModal
