@@ -23,6 +23,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
   const selectedTabRef = useRef<HTMLButtonElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const hasOverflow = canScrollLeft || canScrollRight;
   const tabs = useMemo(() => [
     ...(showAllTab ? [{ boardId: null, label: COMMUNITY_ALL_TAB_LABEL }] : []),
     ...boards.map((board) => ({ boardId: board.id, label: normalizeBoardLabel(board) })),
@@ -64,7 +65,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
       behavior: 'instant',
     });
     updateScrollButtons();
-  }, [selectedBoardId, tabs, updateScrollButtons]);
+  }, [selectedBoardId, tabs, updateScrollButtons, hasOverflow]);
 
   const scrollTabs = (direction: -1 | 1) => {
     const scroller = scrollerRef.current;
@@ -85,7 +86,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
     >
       <span aria-hidden="true" className="text-xl leading-none">{direction < 0 ? '‹' : '›'}</span>
     </button>
-  ) : null;
+  ) : hasOverflow ? <span aria-hidden="true" className="w-9 shrink-0" /> : null;
 
   return (
     <div className="flex min-w-0 items-center gap-1">
@@ -94,7 +95,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
         id={scrollerId}
         ref={scrollerRef}
         onScroll={updateScrollButtons}
-        className="community-tabs-scroll flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1"
+        className="community-tabs-scroll flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-2 py-1"
         role="group"
         aria-label="게시판 카테고리"
       >
