@@ -7,6 +7,9 @@
 
 :root {
   --font-display: 'AppleMyungjo', 'Batang', 'Noto Serif KR', Georgia, serif;
+  /* 사용자 화면 바탕 #FAF7F0 · 카드 #FFFDF8 */
+  --hf-page: 250 247 240;
+  --hf-card: 255 253 248;
   /* Surface */
   --color-background-primary: #ffffff;
   --color-background-secondary: #e9ebea;
@@ -319,7 +322,7 @@ body {
   }
 
   .app-phone-shell {
-    @apply relative mx-auto min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-[#F3EDE3] shadow-none;
+    @apply relative mx-auto min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-hf-page shadow-none;
   }
 
   /* Community reading and writing use the browser viewport on large screens. */
@@ -328,11 +331,17 @@ body {
   }
 
   .reading-canvas .app-phone-shell {
-    background-color: #f8f5ef;
+    @apply bg-hf-page;
   }
 
   .app-phone-shell.community-reader-shell {
     @apply lg:my-0 lg:min-h-[100dvh] lg:max-w-none lg:overflow-visible lg:rounded-none lg:shadow-none;
+  }
+
+  /* 관리자 화면은 개편 전 색(#F3EDE3 · #FFFFFF)을 유지한다 */
+  .admin-palette {
+    --hf-page: 243 237 227;
+    --hf-card: 255 255 255;
   }
 
   /* Operator panels are centered without a simulated device frame. */
@@ -404,11 +413,11 @@ body {
   }
 
   .cta-pill-secondary {
-    @apply cta-pill border border-wrtn-border bg-white text-ink hover:border-primary/30 hover:text-primary;
+    @apply cta-pill border border-wrtn-border bg-hf-card text-ink hover:border-primary/30 hover:text-primary;
   }
 
   .cta-pill-ghost {
-    @apply cta-pill bg-white/90 text-ink backdrop-blur-sm hover:bg-white;
+    @apply cta-pill bg-white/90 text-ink backdrop-blur-sm hover:bg-hf-card;
   }
 
   .section-heading {
@@ -428,7 +437,7 @@ body {
   }
 
   .surface-card {
-    @apply rounded-shell border border-border/50 bg-card shadow-card;
+    @apply rounded-shell border border-border/50 bg-hf-card shadow-card;
   }
 
   /* Hero — 베이지 카드, 텍스트 좌 / 이미지 우 */
@@ -457,7 +466,7 @@ body {
   }
 
   .quick-access-panel {
-    @apply rounded-shell border border-border/50 bg-white p-6 shadow-card lg:p-7;
+    @apply rounded-shell border border-border/50 bg-hf-card p-6 shadow-card lg:p-7;
   }
 
   .quick-access-panel__grid {
@@ -496,11 +505,11 @@ body {
   }
 
   .journal-status-strip {
-    @apply flex items-center gap-2 rounded-[1rem] border border-[var(--color-border-tertiary)] bg-white px-3 py-2.5 shadow-sm;
+    @apply flex items-center gap-2 rounded-[1rem] border border-[var(--color-border-tertiary)] bg-hf-card px-3 py-2.5 shadow-sm;
   }
 
   .journal-review-panel {
-    @apply rounded-[1.25rem] border border-[var(--color-border-tertiary)] bg-white p-4 shadow-card;
+    @apply rounded-[1.25rem] border border-[var(--color-border-tertiary)] bg-hf-card p-4 shadow-card;
   }
 
   .journal-record-screen {
@@ -508,7 +517,7 @@ body {
   }
 
   .journal-record-card {
-    @apply rounded-2xl border border-border/80 bg-white p-5;
+    @apply rounded-2xl border border-border/80 bg-hf-card p-5;
   }
 
   .journal-record-card__title {
@@ -560,7 +569,7 @@ body {
   }
 
   .product-card {
-    @apply w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] bg-white shadow-product lg:w-auto;
+    @apply w-[10.5rem] shrink-0 overflow-hidden rounded-[1.75rem] bg-hf-card shadow-product lg:w-auto;
   }
 
   .product-pedestal {
@@ -581,15 +590,15 @@ body {
   }
 
   .journal-form-card {
-    @apply rounded-shell border border-border/60 bg-white p-5 shadow-card lg:p-7;
+    @apply rounded-shell border border-border/60 bg-hf-card p-5 shadow-card lg:p-7;
   }
 
   .journal-select {
-    @apply w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary/40;
+    @apply w-full rounded-xl border border-border bg-hf-card px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary/40;
   }
 
   .journal-textarea {
-    @apply w-full rounded-xl border border-border bg-white px-3 py-3 text-sm text-ink outline-none transition-colors focus:border-primary/40;
+    @apply w-full rounded-xl border border-border bg-hf-card px-3 py-3 text-sm text-ink outline-none transition-colors focus:border-primary/40;
   }
 
   .journal-bento-summary {
@@ -597,15 +606,20 @@ body {
   }
 
   .journal-bento-card {
-    @apply rounded-shell border border-border/50 bg-white shadow-card;
+    @apply rounded-shell border border-border/50 bg-hf-card shadow-card;
   }
 
   .community-search {
-    @apply w-full rounded-pill border border-border/60 bg-white px-4 py-3 pl-11 text-sm text-ink shadow-sm outline-none transition-shadow placeholder:text-muted focus:border-primary/30 focus:shadow-card;
+    @apply w-full rounded-pill border border-border/60 bg-hf-card px-4 py-3 pl-11 text-sm text-ink shadow-sm outline-none transition-shadow placeholder:text-muted focus:border-primary/30 focus:shadow-card;
+  }
+
+  /* 사용자 화면 공통 카드 — 테두리 없이 은은한 그림자 */
+  .hf-card {
+    @apply rounded-[18px] bg-hf-card shadow-hf;
   }
 
   .community-chip {
-    @apply shrink-0 rounded-[18px] border border-[#DDE3E1] px-3.5 py-1.5 text-[12.5px] font-medium leading-none transition-colors;
+    @apply shrink-0 rounded-full border px-3.5 py-2.5 text-[12.5px] font-semibold leading-none transition-colors;
   }
 
   .community-chip-active {
@@ -613,7 +627,7 @@ body {
   }
 
   .community-chip-inactive {
-    @apply bg-white text-[#5B6864] hover:bg-[#F4F6F5];
+    @apply border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40;
   }
 
   .community-tabs-scroll {
@@ -626,7 +640,7 @@ body {
   }
 
   .post-card {
-    @apply rounded-card border border-border/50 bg-white p-3 shadow-card transition-shadow hover:shadow-card-hover;
+    @apply rounded-card border border-border/50 bg-hf-card p-3 shadow-card transition-shadow hover:shadow-card-hover;
   }
 
   .community-feed-list {
@@ -705,11 +719,11 @@ body {
   }
 
   .column-feed-card {
-    @apply block overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)];
+    @apply block overflow-hidden rounded-[18px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.24)];
   }
 
   .column-feed-card--featured {
-    @apply rounded-[20px] bg-white shadow-[0_1px_2px_rgba(20,30,25,.05),0_18px_38px_-24px_rgba(20,30,25,.28)];
+    @apply rounded-[20px] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.05),0_18px_38px_-24px_rgba(20,30,25,.28)];
   }
 
   .column-feed-card__media {
@@ -754,7 +768,7 @@ body {
   }
 
   .mypage-menu-card {
-    @apply overflow-hidden rounded-[18px] border border-[#E7DFD2] bg-white shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)];
+    @apply overflow-hidden rounded-[18px] border border-[#E7DFD2] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)];
   }
 
   .mypage-menu-row {
@@ -770,7 +784,7 @@ body {
   }
 
   .journal-choice-btn {
-    @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-border/60 bg-white px-4 py-6 text-center transition-all hover:border-primary/30 hover:bg-primary/5;
+    @apply flex flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-border/60 bg-hf-card px-4 py-6 text-center transition-all hover:border-primary/30 hover:bg-primary/5;
   }
 
   .journal-choice-btn-active {
@@ -791,19 +805,19 @@ body {
   }
 
   .wrtn-input {
-    @apply mt-2 w-full rounded-xl border border-wrtn-border bg-white px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 w-full rounded-xl border border-wrtn-border bg-hf-card px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
     &::placeholder {
       color: var(--hf-text-placeholder);
     }
   }
 
   .wrtn-select {
-    @apply mt-2 w-full appearance-none rounded-xl border border-wrtn-border bg-white bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 w-full appearance-none rounded-xl border border-wrtn-border bg-hf-card bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat px-4 py-3.5 text-sm text-ink outline-none transition-colors focus:border-primary;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238E8E93' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   }
 
   .wrtn-textarea {
-    @apply mt-2 min-h-[140px] w-full resize-y rounded-xl border border-wrtn-border bg-white px-4 py-3.5 text-sm leading-relaxed text-ink outline-none transition-colors focus:border-primary;
+    @apply mt-2 min-h-[140px] w-full resize-y rounded-xl border border-wrtn-border bg-hf-card px-4 py-3.5 text-sm leading-relaxed text-ink outline-none transition-colors focus:border-primary;
     &::placeholder {
       color: var(--hf-text-placeholder);
     }

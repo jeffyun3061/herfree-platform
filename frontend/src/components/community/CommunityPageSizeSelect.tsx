@@ -29,7 +29,7 @@ export function CommunityPageSizeSelect({ value, onChange }: CommunityPageSizeSe
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DDE3E1] bg-white px-[18px] py-2.5 text-[13px] text-[#15201D]"
+        className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DDE3E1] bg-hf-card px-[18px] py-2.5 text-[13px] text-[#15201D]"
         aria-expanded={open}
         aria-haspopup="listbox"
       >
@@ -41,7 +41,7 @@ export function CommunityPageSizeSelect({ value, onChange }: CommunityPageSizeSe
       {open && (
         <div
           role="listbox"
-          className="absolute bottom-12 z-20 min-w-[140px] overflow-hidden rounded-[10px] border border-[#DDE3E1] bg-white shadow-[0_6px_16px_rgba(0,0,0,0.1)]"
+          className="absolute bottom-12 z-20 min-w-[140px] overflow-hidden rounded-[10px] border border-[#DDE3E1] bg-hf-card shadow-[0_6px_16px_rgba(0,0,0,0.1)]"
         >
           {PAGE_SIZE_OPTIONS.map((option) => (
             <button

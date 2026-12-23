@@ -31,7 +31,7 @@ export function BottomSheet({ open, onClose, title, children, className }: Botto
       />
       <div
         className={cn(
-          'relative z-10 w-full max-w-app rounded-t-[1.25rem] bg-white px-5 pb-8 pt-3 shadow-[0_-8px_32px_rgba(0,0,0,0.12)]',
+          'relative z-10 w-full max-w-app rounded-t-[1.25rem] bg-hf-card px-5 pb-8 pt-3 shadow-[0_-8px_32px_rgba(0,0,0,0.12)]',
           className,
         )}
       >

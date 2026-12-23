@@ -185,7 +185,7 @@ function GuestCommunityPreview({
           aria-hidden
         >
           {isLoading ? (
-            <div className="rounded-[16px] bg-white px-4 py-10 shadow-[0_12px_28px_-24px_rgba(20,30,25,.3)]">
+            <div className="rounded-[16px] bg-hf-card px-4 py-10 shadow-[0_12px_28px_-24px_rgba(20,30,25,.3)]">
               <LoadingSpinner label="이야기를 불러오는 중..." />
             </div>
           ) : (
@@ -193,7 +193,7 @@ function GuestCommunityPreview({
           )}
         </div>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[linear-gradient(180deg,rgba(243,237,227,.15)_0%,rgba(243,237,227,.8)_36%,#F3EDE3_70%)] px-7 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[linear-gradient(180deg,rgba(250,247,240,.15)_0%,rgba(250,247,240,.8)_36%,#FAF7F0_70%)] px-7 text-center">
           <span className="mb-3.5 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#0B3B36] text-[#F0C778] shadow-[0_10px_22px_-10px_rgba(11,59,54,.6)]">
             <LockIcon className="h-5 w-5" />
           </span>
@@ -213,7 +213,7 @@ function GuestCommunityPreview({
 function PreviewPostCard({ post }: { post: PreviewPost }) {
   return (
     <Link href={post.href} className="block">
-    <article className="rounded-[16px] bg-white px-4 py-[15px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]">
+    <article className="rounded-[16px] bg-hf-card px-4 py-[15px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]">
       <div className="mb-2.5 flex items-center gap-[9px]">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF2EC] text-[14px]">
           {post.emoji}
@@ -318,7 +318,7 @@ export function GuestHomePage() {
   );
   const todayStories = homeStats?.postsToday ?? (recentLoading ? 0 : recentPosts.content.length);
   return (
-    <div className="min-h-screen bg-[#F3EDE3] pb-7">
+    <div className="min-h-screen bg-hf-page pb-7">
       <GuestHomeHero />
       <MemberStatusStrip
         activeMemberCount={homeStats?.activeMemberCount ?? 0}

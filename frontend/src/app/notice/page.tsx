@@ -56,7 +56,7 @@ export default function NoticePage() {
             <Link
               key={post.id}
               href={`/community/posts/${post.id}`}
-              className="group block border-t border-[#EFE6D5] px-4 py-4 first:border-t-0 hover:bg-white"
+              className="group block border-t border-[#EFE6D5] px-4 py-4 first:border-t-0 hover:bg-hf-card"
             >
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B3B36] text-[14px] font-black text-[#F0C778]">

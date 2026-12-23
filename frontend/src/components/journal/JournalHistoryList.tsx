@@ -117,7 +117,7 @@ function JournalRecordDetailScreen({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#F3EDE3]"
+      className="fixed inset-0 z-50 overflow-y-auto bg-hf-page"
       role="dialog"
       aria-modal="true"
       aria-label="기록 상세"
@@ -148,7 +148,7 @@ function JournalRecordDetailScreen({
           )}
         </div>
 
-        <div className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
+        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
           <h3 className="mb-1.5 text-[14px] font-bold text-[#1E2621]">기본 컨디션</h3>
           <div className="flex items-center justify-between py-[11px]">
             <span className="text-[13px] text-[#5C645A]">😴 수면</span>
@@ -175,7 +175,7 @@ function JournalRecordDetailScreen({
           </div>
         </div>
 
-        <div className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
+        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
           <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">전조증상</h3>
           {prodromes.length > 0 ? (
             <div className="flex flex-wrap gap-[7px]">
@@ -193,7 +193,7 @@ function JournalRecordDetailScreen({
           )}
         </div>
 
-        <div className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
+        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
           <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">증상</h3>
           {record.hadSymptoms && (record.severity ?? 0) > 0 ? (
             <div className="flex items-center gap-2.5">
@@ -212,7 +212,7 @@ function JournalRecordDetailScreen({
           )}
         </div>
 
-        <div className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
+        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
           <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">메모</h3>
           <div
             className={cn(
@@ -283,7 +283,7 @@ export function JournalHistoryList({
       {isLoading ? (
         <div className="animate-pulse space-y-2">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-16 rounded-2xl bg-white" />
+            <div key={i} className="h-16 rounded-2xl bg-hf-card" />
           ))}
         </div>
       ) : (

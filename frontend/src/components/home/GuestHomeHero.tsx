@@ -18,7 +18,7 @@ export function GuestHomeHero() {
         className="object-cover object-[50%_38%]"
       />
       <div
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.5)_0%,rgba(7,37,31,.14)_30%,rgba(7,37,31,.32)_66%,rgba(7,37,31,.5)_86%,rgba(243,237,227,.55)_97%,#F3EDE3_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.5)_0%,rgba(7,37,31,.14)_30%,rgba(7,37,31,.32)_66%,rgba(7,37,31,.5)_86%,rgba(250,247,240,.55)_97%,#FAF7F0_100%)]"
         aria-hidden
       />
 

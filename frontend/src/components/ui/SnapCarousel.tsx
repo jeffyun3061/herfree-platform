@@ -62,7 +62,7 @@ export function SnapCarousel({
                   'shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
                   index === activeIndex
                     ? 'bg-[#0B3B36] text-white'
-                    : 'border border-[#DDE3E1] bg-white text-[#5B6864]',
+                    : 'border border-[#DDE3E1] bg-hf-card text-[#5B6864]',
                 )}
               >
                 {panel.label}

@@ -22,7 +22,7 @@ const consultInfo = [
 
 export function ConsultIntroPage() {
   return (
-    <main className="min-h-full bg-white pb-8">
+    <main className="min-h-full bg-hf-card pb-8">
       <header
         className="flex items-center gap-2.5 border-b border-[#EFE9DD] px-[18px] pb-3.5"
         style={{ paddingTop: 'var(--hf-page-pt)' }}

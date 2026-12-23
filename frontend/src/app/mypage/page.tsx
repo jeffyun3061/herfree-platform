@@ -142,7 +142,7 @@ export default function MyPage() {
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.45)_0%,rgba(7,37,31,.25)_50%,rgba(243,237,227,.95)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.45)_0%,rgba(7,37,31,.25)_50%,rgba(250,247,240,.95)_100%)]" />
           <div className="absolute inset-x-0 top-0 z-10 hf-screen-header-block">
             <div className="flex justify-end">
               <InlineTopActions variant="onDark" />
@@ -163,7 +163,7 @@ export default function MyPage() {
           </div>
         </section>
 
-        <section className="hf-page-mx mt-[14px] rounded-[18px] bg-white px-2.5 py-[18px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
+        <section className="hf-page-mx mt-[14px] rounded-[18px] bg-hf-card px-2.5 py-[18px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)]">
           <div className="grid grid-cols-3">
             {[
               { value: peaceDays, label: '무증상 일수' },

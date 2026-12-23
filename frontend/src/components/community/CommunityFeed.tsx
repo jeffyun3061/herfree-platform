@@ -43,7 +43,7 @@ function CommunityLockedPreview() {
 
   return (
     <div className="hf-page-x pb-10">
-      <section className="mt-[18px] overflow-hidden rounded-[18px] bg-white px-[18px] pt-[18px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.22)]">
+      <section className="mt-[18px] overflow-hidden rounded-[18px] bg-hf-card px-[18px] pt-[18px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_16px_34px_-24px_rgba(20,30,25,.22)]">
         <p className="mb-2 text-[12px] font-semibold text-[#15695E]">질문 · FAQ ›</p>
         <h3 className="mb-3 text-[16.5px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621]">
           오늘 받은 결과, 다들 어떻게 받아들이셨어요?
@@ -294,7 +294,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                 placeholder={!isLoggedIn ? '로그인 후 검색할 수 있어요' : isPublicConcernFeed ? '비슷한 고민을 찾아보세요' : '제목 또는 본문 검색'}
                 disabled={!isLoggedIn}
                 maxLength={100}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#D2CBBD] bg-white px-3 text-[16px] focus-visible:outline-primary"
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#D2CBBD] bg-hf-card px-3 text-[16px] focus-visible:outline-primary"
               />
               <Button type="submit" variant="secondary" size="sm" className="min-h-11" disabled={!isLoggedIn}>검색</Button>
             </div>

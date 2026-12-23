@@ -108,7 +108,7 @@ function MetricBar({ percent, tone = 'green' }: { percent: number; tone?: 'green
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[12px] border border-[#E7DFD2] bg-white px-3 py-3 shadow-[0_1px_0_rgba(7,37,31,.04)]">
+    <div className="rounded-[12px] border border-[#E7DFD2] bg-hf-card px-3 py-3 shadow-[0_1px_0_rgba(7,37,31,.04)]">
       <p className="text-[10.5px] font-medium text-[#7A847C]">{label}</p>
       <p className="mt-1 text-[14px] font-extrabold leading-tight text-[#1E2621]">{value}</p>
     </div>
@@ -146,7 +146,7 @@ export function JournalInsightsSummaryCard({
 
   return (
     <section
-      className="overflow-hidden rounded-[24px] bg-[#F3EDE3] shadow-[0_18px_42px_-28px_rgba(7,37,31,.42)]"
+      className="overflow-hidden rounded-[24px] bg-hf-page shadow-[0_18px_42px_-28px_rgba(7,37,31,.42)]"
       aria-label="개인일지 요약"
     >
       <div className="bg-[#07251F] px-5 pb-5 pt-4 text-white">

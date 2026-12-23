@@ -52,14 +52,14 @@ export function GuestActivityPulse({ posts, isLoading }: GuestActivityPulseProps
       <div className="relative min-h-[318px] overflow-hidden rounded-[22px]">
         <div className="flex select-none flex-col gap-[10px] opacity-50 blur-[5px]" aria-hidden>
           {isLoading ? (
-            <div className="rounded-[16px] bg-white px-4 py-8 shadow-[0_12px_28px_-24px_rgba(20,30,25,.3)]">
+            <div className="rounded-[16px] bg-hf-card px-4 py-8 shadow-[0_12px_28px_-24px_rgba(20,30,25,.3)]">
               <LoadingSpinner label="이야기를 불러오는 중..." />
             </div>
           ) : previewPosts.length > 0 ? (
             previewPosts.map((post) => (
               <article
                 key={post.id}
-                className="rounded-[16px] bg-white px-4 py-[13px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]"
+                className="rounded-[16px] bg-hf-card px-4 py-[13px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]"
               >
                 <div className="mb-1.5 flex items-center gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF2EC] text-[13px] font-semibold text-[#0B3B36]">
@@ -81,7 +81,7 @@ export function GuestActivityPulse({ posts, isLoading }: GuestActivityPulseProps
             fallbackPosts.map((title) => (
               <article
                 key={title}
-                className="rounded-[16px] bg-white px-4 py-[13px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]"
+                className="rounded-[16px] bg-hf-card px-4 py-[13px] shadow-[0_1px_2px_rgba(20,30,25,.04),0_12px_28px_-24px_rgba(20,30,25,.3)]"
               >
                 <div className="mb-1.5 flex items-center gap-2.5">
                   <span className="h-7 w-7 rounded-full bg-[#EDF2EC]" />
@@ -93,7 +93,7 @@ export function GuestActivityPulse({ posts, isLoading }: GuestActivityPulseProps
           )}
         </div>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[linear-gradient(180deg,rgba(243,237,227,.15)_0%,rgba(243,237,227,.82)_36%,#F3EDE3_72%)] px-7 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[linear-gradient(180deg,rgba(250,247,240,.15)_0%,rgba(250,247,240,.82)_36%,#FAF7F0_72%)] px-7 text-center">
           <div className="mb-3.5 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#0B3B36] shadow-[0_10px_22px_-10px_rgba(11,59,54,.6)]">
             <svg
               width="20"

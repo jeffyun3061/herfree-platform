@@ -247,7 +247,7 @@ function JournalPageContent() {
 
   return (
 
-    <div className="bg-[#F3EDE3] pb-6 lg:pb-10">
+    <div className="bg-hf-page pb-6 lg:pb-10">
 
       <div className="mx-auto max-w-app space-y-3">
 
@@ -265,7 +265,6 @@ function JournalPageContent() {
             <ScreenHeader
               title="개인일지"
               subtitle="매일의 컨디션을 기록하고 흐름을 살펴봐요"
-              reserveEyebrow
             />
 
             <div className="hf-page-x space-y-3">
@@ -393,7 +392,6 @@ function JournalPageContent() {
             subtitle="날짜별로 기록을 모아봐요"
             body="가입하면 매일의 컨디션을 기록하고 흐름을 볼 수 있어요"
             signupFrom="/journal"
-            reserveEyebrow
           />
         )}
 
