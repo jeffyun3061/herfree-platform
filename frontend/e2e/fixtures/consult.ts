@@ -21,11 +21,7 @@ const POSTS: FixturePost[] = [
   { id: 102, boardId: CONSULT_BOARD, title: '[회원정보] 닉네임을 바꾸고 싶어요', content: '가입할 때 대충 지은 닉네임인데 바꿀 수 있나요? 마이페이지에서 못 찾겠어요.', createdAt: '2026-12-03T03:00:00Z', staffReplied: true },
   { id: 90, boardId: INQUIRY_BOARD, title: '예전 운영 문의 글', content: '예전 운영 문의 게시판에 남긴 글이에요.', createdAt: '2026-11-20T03:00:00Z', staffReplied: true, imageUrl: '/images/main.png' },
   { id: 300, boardId: CONSULT_BOARD, title: '[기타] 다른 회원 문의', content: '다른 회원 글', createdAt: '2026-12-09T03:00:00Z', staffReplied: false, mine: false },
-  { id: 96, boardId: CONSULT_BOARD, title: '서식 있는 예전 상담문의', content: '굵게 쓴 부분\n보통 글', createdAt: '2026-11-05T03:00:00Z', staffReplied: true,
-    richContent: JSON.stringify({ type: 'doc', content: [
-      { type: 'paragraph', content: [{ type: 'text', marks: [{ type: 'bold' }], text: '굵게 쓴 부분' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '보통 글' }] },
-    ] }) },
+  { id: 96, boardId: CONSULT_BOARD, title: '긴 예전 상담문의', content: '긴 상담 내용'.repeat(160) + '마지막 문장', createdAt: '2026-11-05T03:00:00Z', staffReplied: true },
   { id: 95, boardId: INQUIRY_BOARD, title: `분류 없이 남긴 아주 긴 예전 제목 ${'가'.repeat(60)}`, content: '서식 없는 예전 글', createdAt: '2026-11-10T03:00:00Z', staffReplied: false },
 ];
 

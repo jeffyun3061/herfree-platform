@@ -191,19 +191,19 @@ test.describe('상담문의', () => {
     await expect(page).toHaveURL(/\/consult$/);
   });
 
-  test('서식 있는 예전 글은 기존 편집기로 고치고, 다시 열어도 굵은 글씨가 남는다', async ({ page }) => {
+  test('긴 예전 글은 기존 편집기로 고치고, 다시 열어도 긴 본문이 유지된다', async ({ page }) => {
     const sent = await mockConsult(page, 'USER');
     await page.goto('/consult/96');
-    await expect(page.locator('strong', { hasText: '굵게 쓴 부분' })).toHaveCount(1);
+    await expect(page.getByText(/마지막 문장$/)).toHaveCount(1);
     await page.getByRole('link', { name: '수정' }).click();
     await expect(page).toHaveURL(/\/consult\/write\?postId=96$/);
-    await page.getByLabel(/^제목/).fill('서식 있는 예전 상담문의 (고침)');
+    await page.getByLabel(/^제목/).fill('긴 예전 상담문의 (고침)');
     await page.getByRole('button', { name: '수정하기' }).click();
     await expect(page).toHaveURL(/\/consult\/96$/);
     expect(sent[0].body).toMatchObject({ imageUrl: null });
-    expect(JSON.stringify(sent[0].body?.richContent ?? '')).toContain('bold');
-    await expect(page.getByRole('heading', { name: '서식 있는 예전 상담문의 (고침)' })).toBeVisible();
-    await expect(page.locator('strong', { hasText: '굵게 쓴 부분' })).toHaveCount(1);
+    expect(sent[0].body?.content).toBe('긴 상담 내용'.repeat(160) + '마지막 문장');
+    await expect(page.getByRole('heading', { name: '긴 예전 상담문의 (고침)' })).toBeVisible();
+    await expect(page.getByText(/마지막 문장$/)).toHaveCount(1);
   });
 
   test('한 게시판 목록이 실패하면 빈 목록 대신 오류를 보이고, 다시 불러오면 합쳐서 보인다', async ({ page }) => {
