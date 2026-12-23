@@ -80,25 +80,16 @@ export function getBoardBannerClass(boardType: string): string {
   return BOARD_BANNER_CLASSES[boardType] ?? 'bg-cream text-cream-foreground ring-1 ring-border/80';
 }
 
-/** 목업 community.html 카테고리 칩 색상 */
+/** 게시판 표시 색 — 익명 고민은 연한 초록, 연애고지는 연한 분홍, 나머지는 베이지 */
 const BOARD_TAG_CLASSES: Record<string, string> = {
-  NOTICE: 'bg-[#E7ECEA] text-[#3C443E]',
-  PHOBIA: 'bg-[#FFE9E0] text-[#8A3D1E]',
-  SYMPTOM: 'bg-[#FFE9E0] text-[#8A3D1E]',
-  EXPERIENCE: 'bg-[#E1F5EE] text-[#04342C]',
-  RELATIONSHIP: 'bg-[#EDE7F6] text-[#4B3B72]',
-  SUPPORT: 'bg-[#FDEAE3] text-[#7A2E12]',
-  EXPERT: 'bg-[#EAF1EE] text-[#2F4A3D]',
-  PRODUCT_REVIEW: 'bg-[#EAF1EE] text-[#2F4A3D]',
-  FREE: 'bg-[#FDEAE3] text-[#7A2E12]',
-  QUESTION: 'bg-[#FCEEE2] text-[#7A3E12]',
-  SECRET_STORY: 'bg-[#E1F5EE] text-[#04342C]',
-  INQUIRY: 'bg-[#E7ECEA] text-[#3C443E]',
-  PRIVATE_CONSULT: 'bg-[#EDE7F6] text-[#4B3B72]',
+  ANONYMOUS_QUESTION: 'bg-[#E4EFE8] text-[#245A47]',
+  RELATIONSHIP: 'bg-[#F8E5E3] text-[#8A3A3A]',
 };
 
+const DEFAULT_BOARD_TAG_CLASS = 'bg-[#F1E9DA] text-[#5A5243]';
+
 export function getBoardTagClass(boardType: string): string {
-  return BOARD_TAG_CLASSES[boardType] ?? 'bg-[#EAF1EE] text-[#2F4A3D]';
+  return BOARD_TAG_CLASSES[boardType] ?? DEFAULT_BOARD_TAG_CLASS;
 }
 
 export function findBoardByType(boards: Board[], boardType: BoardType): Board | undefined {

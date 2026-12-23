@@ -194,6 +194,25 @@ test.describe('release smoke', () => {
     await expect(page).toHaveURL(/\/login\?from=%2Frecord%3Fdate%3D/);
   });
 
+  test('guest community lists public titles and sends reading to login', async ({ page }) => {
+    await page.goto('/community', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: '본문과 답변은 회원만 볼 수 있어요' })).toBeVisible();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    const rows = page.locator('.community-feed-row');
+    await expect(rows.first()).toBeVisible();
+    const count = await rows.count();
+    await expect(page.locator('.community-feed-list a').first()).toHaveAttribute('href', /^\/login\?from=%2Fcommunity%2Fposts%2F\d+$/);
+    await expect(page.getByText('로그인 후 읽을 수 있어요')).toHaveCount(count);
+    if (count > 5) {
+      const fifth = await rows.nth(4).boundingBox();
+      const card = await page.getByRole('region', { name: '회원 안내' }).boundingBox();
+      const sixth = await rows.nth(5).boundingBox();
+      expect(card!.y).toBeGreaterThan(fifth!.y);
+      expect(sixth!.y).toBeGreaterThan(card!.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test('FAQ deep link opens the requested item', async ({ page }) => {
     await page.goto('/qna?faq=0-0#faq-0-0');
     await expect(page.locator('#faq-0-0')).toHaveAttribute('open', '');

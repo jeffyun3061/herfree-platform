@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { HomeSectionHeading } from '@/components/home/HomeSectionHeading';
 import { ChevronRightIcon, LockIcon, PencilIcon } from '@/components/home/HomeIcons';
 import { getCommunityBoardTabLabel } from '@/domain/board/privateBoard';
+import { getBoardTagClass } from '@/domain/board/types';
+import { cn } from '@/lib/cn';
 import { formatShortDate } from '@/domain/common/format';
 import type { Post } from '@/domain/post/types';
 
@@ -51,7 +53,7 @@ export function HomeCommunitySection({ audience, posts, isLoading, hasError = fa
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 text-[12px]">
-                      <span className="rounded-full bg-[#F1E9DA] px-2 py-[3px] font-semibold leading-none text-[#5A5243]">
+                      <span className={cn('rounded-full px-2 py-[3px] font-semibold leading-none', getBoardTagClass(post.boardType))}>
                         {getCommunityBoardTabLabel(post.boardType) ?? post.boardName}
                       </span>
                       <time dateTime={post.createdAt} className="text-[#757C73]">

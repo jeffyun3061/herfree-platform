@@ -41,8 +41,15 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
     updateScrollButtons();
     const observer = new ResizeObserver(updateScrollButtons);
     observer.observe(scroller);
-    Array.from(scroller.children).forEach(tab => observer.observe(tab));
-    return () => observer.disconnect();
+    // 글꼴이 늦게 적용되면 탭 폭이 바뀌므로 한 번 더 잰다.
+    let active = true;
+    void document.fonts?.ready.then(() => {
+      if (active) updateScrollButtons();
+    });
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, [tabs, updateScrollButtons]);
 
   useEffect(() => {
@@ -69,28 +76,27 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
     });
   };
 
-  const renderArrow = (direction: -1 | 1, available: boolean) => (
+  const renderArrow = (direction: -1 | 1, available: boolean) => available ? (
     <button
       type="button"
       aria-controls={scrollerId}
       aria-label={direction < 0 ? '이전 게시판 보기' : '다음 게시판 보기'}
-      disabled={!available}
       onClick={() => scrollTabs(direction)}
-      className="flex h-10 w-9 items-center justify-center self-center rounded-full border border-[#DEDCD5] bg-hf-card text-[#0B3B36] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B3B36] disabled:invisible"
+      className="flex h-10 w-9 shrink-0 items-center justify-center self-center rounded-full border border-[#DEDCD5] bg-hf-card text-[#0B3B36] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B3B36]"
     >
       <span aria-hidden="true" className="text-xl leading-none">{direction < 0 ? '‹' : '›'}</span>
     </button>
-  );
+  ) : null;
 
   return (
-    <div className="-mx-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] gap-1">
+    <div className="flex min-w-0 items-center gap-1">
       {renderArrow(-1, canScrollLeft)}
       <div
         id={scrollerId}
         ref={scrollerRef}
         onScroll={updateScrollButtons}
-        className="community-tabs-scroll flex min-w-0 gap-1.5 overflow-x-auto px-0.5 py-1"
-        role="tablist"
+        className="community-tabs-scroll flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1"
+        role="group"
         aria-label="게시판 카테고리"
       >
         {tabs.map((tab) => {
@@ -100,8 +106,7 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
               key={tab.boardId ?? 'all'}
               ref={active ? selectedTabRef : undefined}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               disabled={disabled}
               onClick={() => onSelect(tab.boardId)}
               className={cn(
