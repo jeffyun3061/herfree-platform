@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Board } from '@/domain/board/types';
 import { COMMUNITY_ALL_TAB_LABEL, getCommunityBoardTabLabel } from '@/domain/board/privateBoard';
 import { cn } from '@/lib/cn';
@@ -52,27 +52,26 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
     };
   }, [tabs, updateScrollButtons]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const selected = selectedTabRef.current;
     const scroller = scrollerRef.current;
     if (!selected || !scroller) return;
 
-    const selectedBounds = selected.getBoundingClientRect();
-    const scrollerBounds = scroller.getBoundingClientRect();
-    if (selectedBounds.left < scrollerBounds.left) {
-      scroller.scrollLeft -= scrollerBounds.left - selectedBounds.left + 8;
-    } else if (selectedBounds.right > scrollerBounds.right) {
-      scroller.scrollLeft += selectedBounds.right - scrollerBounds.right + 8;
-    }
-  }, [selectedBoardId, tabs]);
+    // Position the active tab before paint, including on route changes.
+    const offset = selected.getBoundingClientRect().left - scroller.getBoundingClientRect().left;
+    scroller.scrollTo({
+      left: scroller.scrollLeft + offset - (scroller.clientWidth - selected.offsetWidth) / 2,
+      behavior: 'instant',
+    });
+    updateScrollButtons();
+  }, [selectedBoardId, tabs, updateScrollButtons]);
 
   const scrollTabs = (direction: -1 | 1) => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     scroller.scrollBy({
       left: direction * Math.max(scroller.clientWidth * 0.7, 160),
-      behavior: reduceMotion ? 'auto' : 'smooth',
+      behavior: 'instant',
     });
   };
 
