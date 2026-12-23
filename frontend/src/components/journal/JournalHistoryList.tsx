@@ -13,41 +13,29 @@ import {
   todayJournalDate,
 } from '@/domain/journal/calendar';
 import {
-  formatConditionSummary,
   formatSleepLabel,
   formatStressLabel,
   countRoutineCompleted,
   ROUTINE_TASK_TOTAL,
 } from '@/domain/journal/routine';
-import { Pagination } from '@/components/common/Pagination';
 import { cn } from '@/lib/cn';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/body-scroll-lock';
 
 type JournalHistoryListProps = {
-  records: JournalRecord[];
-  calendarRecords?: JournalRecord[];
-  calendarMonth?: string;
+  /** 달력에 보이는 달의 기록 전체. 필터와 관계없이 달력 점에 쓴다. */
+  monthRecords: JournalRecord[];
+  calendarMonth: string;
   isLoading: boolean;
+  hasError?: boolean;
   filter: 'relapse' | 'all';
-  page: number;
-  totalPages: number;
-  totalElements?: number;
   onFilterChange: (filter: 'relapse' | 'all') => void;
-  onCalendarMonthChange?: (month: string) => void;
-  onPageChange: (page: number) => void;
-  onCreate?: () => void;
-  onCreateForDate?: (date: string) => void;
+  onCalendarMonthChange: (month: string) => void;
+  onRetry?: () => void;
+  onCreateForDate: (date: string) => void;
   onEdit: (record: JournalRecord) => void;
   onDelete: (recordId: number) => void;
 };
 
-/** 디자이너 원본 카드 좌측 강조선 색: 증상 > 전조 > 루틴 완료 > 나머지. */
-function recordAccent(record: JournalRecord): string {
-  if (record.hadSymptoms) return '#CF5B36';
-  if ((record.prodromalSymptoms ?? []).length > 0) return '#E0936B';
-  if (countRoutineCompleted(record) >= ROUTINE_TASK_TOTAL) return '#6FC2A6';
-  return '#E0A93D';
-}
 
 /** 개선판 심각도 라벨: 안정 / 경미 / 보통 / 심함. */
 function severityLabel(severity: number | null | undefined): string {
@@ -68,12 +56,6 @@ function prodromeLabel(value: string): string {
   return PRODROMAL_OPTIONS.find((option) => option.value === value)?.label ?? value;
 }
 
-function recordLine(record: JournalRecord): string {
-  if (record.hadSymptoms) {
-    return `심각도 ${record.severity ?? '-'} · ${formatTriggerLabels(record.triggers)}`;
-  }
-  return `수면 ${formatSleepLabel(record)} · ${formatConditionSummary(record)}`;
-}
 
 function RoutineBadge({ record }: { record: JournalRecord }) {
   const routineDone = countRoutineCompleted(record);
@@ -95,10 +77,12 @@ function JournalRecordDetailScreen({
   record,
   onClose,
   onEdit,
+  onDelete,
 }: {
   record: JournalRecord;
   onClose: () => void;
   onEdit: (record: JournalRecord) => void;
+  onDelete: (recordId: number) => void;
 }) {
   const prodromes = record.prodromalSymptoms ?? [];
 
@@ -234,298 +218,257 @@ function JournalRecordDetailScreen({
         >
           수정하기
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onDelete(record.id);
+          }}
+          className="w-full rounded-[14px] border border-[#E7C9BC] px-4 py-[13px] text-center text-[13.5px] font-semibold text-[#C0512F]"
+        >
+          이 기록 삭제
+        </button>
       </div>
     </div>
   );
 }
 
+function hasProdrome(record: JournalRecord): boolean {
+  return (record.prodromalSymptoms ?? []).some((value) => value !== 'NONE');
+}
+
+/** 달력 점: 재발 > 전조증상 > 기록 */
+function dayDotColor(record: JournalRecord | undefined): string | null {
+  if (!record) return null;
+  if (record.hadSymptoms) return '#CF5B36';
+  if (hasProdrome(record)) return '#E0936B';
+  return '#6FC2A6';
+}
+
+function sleepShort(record: JournalRecord): string | null {
+  if (record.sleepHours != null) return `${record.sleepHours}h`;
+  const label = formatSleepLabel(record);
+  return label === '—' ? null : label.replace('시간', 'h');
+}
+
+function cardLine(record: JournalRecord): string {
+  if (record.hadSymptoms) {
+    const triggers = (record.triggers ?? []).filter((value) => value !== 'UNKNOWN');
+    return [`심각도 ${record.severity ?? '-'}`, triggers.length > 0 ? formatTriggerLabels(triggers) : null].filter(Boolean).join(' · ');
+  }
+  const sleep = sleepShort(record);
+  return [
+    hasProdrome(record) ? (record.prodromalSymptoms ?? []).filter((value) => value !== 'NONE').map(prodromeLabel).join('·') : null,
+    sleep ? `수면 ${sleep}` : null,
+    record.supplementTaken ? '영양제 복용' : '영양제 빠뜨림',
+    record.stressLevel ? `스트레스 ${formatStressLabel(record.stressLevel)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function monthDayTitle(date: string): string {
+  const [, month, day] = date.split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
+
 export function JournalHistoryList({
-  records,
-  calendarRecords = records,
+  monthRecords,
   calendarMonth,
   isLoading,
+  hasError = false,
   filter,
-  page,
-  totalPages,
-  totalElements,
   onFilterChange,
   onCalendarMonthChange,
-  onPageChange,
-  onCreate,
+  onRetry,
   onCreateForDate,
   onEdit,
   onDelete,
 }: JournalHistoryListProps) {
   const [selectedRecordId, setSelectedRecordId] = useState<number | null>(null);
   const todayIso = todayJournalDate();
-  const sortedRecords = useMemo(
+  const recordsByDate = useMemo(() => new Map(monthRecords.map((record) => [record.recordDate, record])), [monthRecords]);
+  const listRecords = useMemo(
     () =>
-      [...records].sort((a, b) => b.recordDate.localeCompare(a.recordDate)),
-    [records],
+      monthRecords
+        .filter((record) => filter === 'all' || record.hadSymptoms)
+        .sort((a, b) => b.recordDate.localeCompare(a.recordDate)),
+    [monthRecords, filter],
   );
-  const selectedRecord =
-    [...sortedRecords, ...calendarRecords].find((record) => record.id === selectedRecordId) ??
-    null;
-  const monthAnchor = calendarMonth ?? sortedRecords[0]?.recordDate ?? todayIso;
-  const monthTitle = formatJournalMonthTitle(monthAnchor);
-  const recordsByDate = new Map(
-    [...calendarRecords, ...records].map((record) => [record.recordDate, record]),
-  );
-  const monthDays = buildJournalMonthDays(monthAnchor);
-  const calendarCells = buildJournalMonthCalendar(monthAnchor);
-  const monthRecordCount = monthDays.filter((date) => recordsByDate.has(date)).length;
-  const recordTotal = totalElements ?? records.length;
-  const goPrevMonth = () => onCalendarMonthChange?.(addJournalMonths(monthAnchor, -1));
-  const goNextMonth = () => onCalendarMonthChange?.(addJournalMonths(monthAnchor, 1));
+  const selectedRecord = monthRecords.find((record) => record.id === selectedRecordId) ?? null;
+  const calendarCells = buildJournalMonthCalendar(calendarMonth);
+  const monthDays = buildJournalMonthDays(calendarMonth);
+  const recordedCount = monthDays.filter((date) => recordsByDate.has(date)).length;
+  const [, monthNumber] = calendarMonth.split('-').map(Number);
 
   return (
-    <section className="mx-auto w-full max-w-app">
-      {isLoading ? (
-        <div className="animate-pulse space-y-2">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-16 rounded-2xl bg-hf-card" />
+    <section className="mx-auto w-full max-w-app space-y-3">
+      <div className="hf-card px-4 pb-4 pt-4">
+        <div className="mb-3 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => onCalendarMonthChange(addJournalMonths(calendarMonth, -1))}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-[#5C645A] hover:bg-[#F4EEE3]"
+            aria-label="이전 달"
+          >
+            ‹
+          </button>
+          <h2 className="text-[16px] font-bold text-[#1E2621]" aria-live="polite">
+            {formatJournalMonthTitle(calendarMonth)}
+          </h2>
+          <button
+            type="button"
+            onClick={() => onCalendarMonthChange(addJournalMonths(calendarMonth, 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-[#5C645A] hover:bg-[#F4EEE3]"
+            aria-label="다음 달"
+          >
+            ›
+          </button>
+        </div>
+        <div className="grid grid-cols-7 gap-y-1">
+          {['일', '월', '화', '수', '목', '금', '토'].map((weekday) => (
+            <span key={weekday} className="pb-1 text-center text-[11px] text-[#A6ABA0]">
+              {weekday}
+            </span>
+          ))}
+          {calendarCells.map((cell, index) => {
+            if (!cell.date) return <span key={`empty-${index}`} aria-hidden="true" />;
+            const date = cell.date;
+            const record = recordsByDate.get(date);
+            const isToday = date === todayIso;
+            const isFuture = date > todayIso;
+            const dot = dayDotColor(record);
+            return (
+              <button
+                key={date}
+                type="button"
+                disabled={isLoading || hasError || (!record && isFuture)}
+                onClick={() => (record ? setSelectedRecordId(record.id) : onCreateForDate(date))}
+                className={cn(
+                  'mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1 rounded-[12px] transition-colors disabled:cursor-default',
+                  isToday ? 'bg-[#0B3B36]' : 'hover:bg-[#F4EEE3] disabled:hover:bg-transparent',
+                )}
+                aria-label={`${monthDayTitle(date)} ${record ? (record.hadSymptoms ? '재발 기록 보기' : hasProdrome(record) ? '전조증상 기록 보기' : '기록 보기') : '기록하기'}`}
+              >
+                <span
+                  className={cn(
+                    'text-[13px] leading-none',
+                    isToday ? 'font-bold text-white' : isFuture ? 'text-[#C4C1B6]' : 'font-medium text-[#3C443E]',
+                  )}
+                >
+                  {formatJournalDayNumber(date)}
+                </span>
+                <span
+                  className="h-[5px] w-[5px] rounded-full"
+                  style={{ background: dot ?? 'transparent', boxShadow: isToday && dot ? '0 0 0 1.5px #0B3B36' : undefined }}
+                  aria-hidden
+                />
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 flex items-center justify-center gap-3.5 text-[11.5px] text-[#5C645A]">
+          {[
+            ['#6FC2A6', '기록한 날'],
+            ['#E0936B', '전조증상'],
+            ['#CF5B36', '재발'],
+          ].map(([color, label]) => (
+            <span key={label} className="flex items-center gap-[5px]">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden />
+              {label}
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between px-0.5 pt-1">
+        <div className="flex gap-1.5" role="group" aria-label="기록 필터">
+          {(
+            [
+              ['all', '전체'],
+              ['relapse', '재발만'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => onFilterChange(key)}
+              className={cn(
+                'min-h-9 rounded-full border px-4 text-[12.5px] font-semibold transition-colors',
+                filter === key ? 'border-[#0B3B36] bg-[#0B3B36] text-white' : 'border-[#E5DDCF] text-[#5C645A]',
+              )}
+            >
+              {label}
+            </button>
           ))}
         </div>
-      ) : (
-        <div className="space-y-4">
-          {/* 달력 카드 (디자이너 원본 크림 카드) */}
-          <div className="rounded-[20px] border-[0.5px] border-[#EADFCB] bg-[#FBF6EA] px-[18px] pb-5 pt-[18px] shadow-[0_14px_32px_-26px_rgba(7,37,31,.4)]">
-            <div className="mb-4 flex items-end justify-between">
-              <div>
-                <p className="mb-[3px] text-[11px] font-bold tracking-[0.1em] text-[#B79A5E]">
-                  RECORD CALENDAR
-                </p>
-                <h3 className="hf-display text-[20px] font-extrabold text-[#1E2621]">
-                  {monthTitle}
-                </h3>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={goPrevMonth}
-                  className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#F3ECDD] text-[15px] text-[#8A7A5A]"
-                  aria-label="이전 달"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  onClick={goNextMonth}
-                  className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#F3ECDD] text-[15px] text-[#8A7A5A]"
-                  aria-label="다음 달"
-                >
-                  ›
-                </button>
-              </div>
-            </div>
+        <span className="text-[12px] text-[#8A8F86]">
+          {monthNumber}월 기록 {recordedCount}일
+        </span>
+      </div>
 
-            <div
-              className="grid gap-1.5"
-              style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}
-            >
-              {['일', '월', '화', '수', '목', '금', '토'].map((weekday, index) => (
-                <span
-                  key={weekday}
-                  className={cn(
-                    'pb-1 text-center text-[11px] text-[#A6ABA0]',
-                    index === 0 && 'font-semibold',
-                  )}
-                >
-                  {weekday}
-                </span>
-              ))}
-              {calendarCells.map((cell, index) => {
-                if (!cell.date) {
-                  return <span key={`empty-${index}`} aria-hidden="true" />;
-                }
-
-                const date = cell.date;
-                const record = recordsByDate.get(date);
-                const isToday = date === todayIso;
-                const canCreate = !record && Boolean(onCreateForDate);
-                return (
-                  <button
-                    key={date}
-                    type="button"
-                    onClick={() =>
-                      record ? setSelectedRecordId(record.id) : onCreateForDate?.(date)
-                    }
-                    disabled={!record && !canCreate}
-                    className={cn(
-                      'flex aspect-square min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] transition-colors',
-                      isToday
-                        ? 'bg-[#0B3B36]'
-                        : 'border-[0.5px] border-[#EFE6D5] bg-[#FBF6EA] hover:bg-[#F6EFE0]',
-                      !record && !canCreate && 'cursor-default',
-                    )}
-                    aria-label={`${date} ${record ? '기록 보기' : '기록 작성'}`}
-                  >
-                    <span
-                      className={cn(
-                        'text-[13px] leading-none',
-                        isToday ? 'font-bold text-white' : 'font-semibold text-[#3C443E]',
-                      )}
-                    >
-                      {formatJournalDayNumber(date)}
-                    </span>
-                    <span
-                      className="h-[5px] w-[5px] rounded-full"
-                      style={{
-                        background: record ? (isToday ? '#F0C778' : '#6FC2A6') : 'transparent',
-                      }}
-                      aria-hidden
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex items-center gap-3.5 border-t-[0.5px] border-[#EFE6D5] pt-3.5">
-              <span className="flex items-center gap-[5px] text-[11px] text-[#5C645A]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6FC2A6]" aria-hidden />
-                기록한 날
-              </span>
-              <span className="flex items-center gap-[5px] text-[11px] text-[#5C645A]">
-                <span className="h-3 w-3 rounded-[4px] bg-[#0B3B36]" aria-hidden />
-                오늘
-              </span>
-              <span className="ml-auto text-[11px] text-[#9A9F94]">이번 달 {monthRecordCount}일 기록</span>
-            </div>
-          </div>
-
-          {/* 필터 + 총 개수 */}
-          <div className="flex items-center justify-between px-0.5">
-            <div className="flex gap-[3px] rounded-full bg-[#EBE2D1] p-[3px]">
-              {(
-                [
-                  ['all', '전체'],
-                  ['relapse', '재발만'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onFilterChange(key)}
-                  className={cn(
-                    'rounded-full px-[15px] py-1.5 text-[12px] font-semibold transition-colors',
-                    filter === key ? 'bg-[#0B3B36] text-white' : 'text-[#8A9089]',
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <span className="text-[11.5px] text-[#9A9F94]">
-              총 {recordTotal}개 · 최신순
-            </span>
-          </div>
-
-          {records.length === 0 ? (
-            <div className="rounded-[20px] border-[0.5px] border-[#EADFCB] bg-[#FBF6EA] px-5 py-8 text-center shadow-[0_12px_28px_-26px_rgba(7,37,31,.4)]">
-              <h3 className="text-[15px] font-extrabold text-[#1E2621]">
-                {filter === 'relapse' ? '재발 기록이 없어요' : '아직 기록이 없어요'}
-              </h3>
-              <p className="mx-auto mt-2 max-w-[260px] text-[12.5px] leading-[1.65] text-[#65706B]">
-                {filter === 'relapse'
-                  ? '재발이 있었던 날을 달력에서 선택하거나 기록하기로 남겨 보세요.'
-                  : '달력에서 원하는 날짜를 누르거나 기록하기 버튼으로 첫 기록을 남겨 보세요.'}
-              </p>
-              {onCreate && (
-                <button
-                  type="button"
-                  onClick={onCreate}
-                  className="mt-5 rounded-[13px] bg-[#0B3B36] px-5 py-3 text-[13px] font-extrabold text-white shadow-[0_12px_24px_-18px_rgba(11,59,54,.9)]"
-                >
-                  기록하기
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <ul className="space-y-3">
-                {sortedRecords.map((record) => (
-                  <li key={record.id}>
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => setSelectedRecordId(record.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          setSelectedRecordId(record.id);
-                        }
-                      }}
-                      className="cursor-pointer rounded-[16px] border-[0.5px] border-[#EADFCB] bg-[#FBF6EA] px-[17px] py-4 shadow-[0_12px_28px_-26px_rgba(7,37,31,.4)] transition-colors hover:bg-[#F8F1E2]"
-                      style={{ borderLeft: `3px solid ${recordAccent(record)}` }}
-                      aria-label={`${formatJournalDateTitle(record.recordDate)} 기록 상세 보기`}
-                    >
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="whitespace-nowrap text-[14.5px] font-bold text-[#1E2621]">
-                            {formatJournalDateTitle(record.recordDate)}
-                          </span>
-                          <RoutineBadge record={record} />
-                          {record.hadSymptoms && (
-                            <span className="shrink-0 rounded-[7px] bg-[#F6E0D2] px-2 py-[3px] text-[10.5px] font-bold text-[#8A3D1E]">
-                              재발
-                            </span>
-                          )}
-                        </div>
-                        <span className="shrink-0 text-[11px] text-[#B4B2A6]">
-                          {formatJournalWeekday(record.recordDate)}
-                        </span>
-                      </div>
-                      <p className="mb-1.5 truncate text-[12.5px] text-[#5C645A]">
-                        {recordLine(record)}
-                      </p>
-                      <p
-                        className={cn(
-                          'mb-[13px] truncate text-[12.5px] text-[#8A9089]',
-                          !record.memo && 'text-[#B4B2A6]',
-                        )}
-                      >
-                        {record.memo ? `“${record.memo}”` : '메모 없음'}
-                      </p>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onEdit(record);
-                          }}
-                          className="rounded-[9px] border-[0.5px] border-[#E5D9C2] bg-[#F3ECDD] px-[15px] py-[7px] text-[12px] font-semibold text-[#0B3B36]"
-                        >
-                          수정
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onDelete(record.id);
-                          }}
-                          className="ml-auto rounded-[9px] border-[0.5px] border-[#E7C9BC] bg-transparent px-[15px] py-[7px] text-[12px] font-semibold text-[#C0512F]"
-                        >
-                          삭제
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              {totalPages > 1 && (
-                <div className="mt-4">
-                  <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
-                </div>
-              )}
-            </>
-          )}
+      {isLoading ? (
+        <div className="space-y-2" role="status" aria-label="기록 불러오는 중">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="hf-card h-[72px] animate-pulse" />
+          ))}
         </div>
+      ) : hasError ? (
+        <div className="hf-card px-5 py-8 text-center">
+          <p className="text-[13.5px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
+          {onRetry ? (
+            <button type="button" onClick={onRetry} className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]">
+              다시 불러오기
+            </button>
+          ) : null}
+        </div>
+      ) : listRecords.length === 0 ? (
+        <div className="hf-card px-5 py-8 text-center">
+          <p className="text-[14px] font-bold text-[#1E2621]">
+            {filter === 'relapse' ? '이 달엔 재발 기록이 없어요' : '이 달엔 아직 기록이 없어요'}
+          </p>
+          <p className="mt-1.5 text-[12.5px] text-[#757C73]">달력에서 날짜를 누르면 그날 기록을 남길 수 있어요.</p>
+        </div>
+      ) : (
+        <ul className="space-y-2">
+          {listRecords.map((record) => (
+            <li key={record.id}>
+              <button
+                type="button"
+                onClick={() => setSelectedRecordId(record.id)}
+                className="hf-card block w-full px-4 py-3.5 text-left transition-colors hover:bg-[#FBF7EE]"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="text-[14.5px] font-bold text-[#1E2621]">{monthDayTitle(record.recordDate)}</span>
+                    <span className="text-[11.5px] text-[#9A9F94]">
+                      {formatJournalWeekday(record.recordDate)}
+                      {record.recordDate === todayIso ? ' · 오늘' : ''}
+                    </span>
+                  </span>
+                  {record.hadSymptoms ? (
+                    <span className="shrink-0 rounded-[7px] bg-[#F9E2DA] px-2 py-[3px] text-[10.5px] font-bold text-[#A23E22]">재발</span>
+                  ) : hasProdrome(record) ? (
+                    <span className="shrink-0 rounded-[7px] bg-[#FBEBD9] px-2 py-[3px] text-[10.5px] font-bold text-[#9A5B1E]">전조증상</span>
+                  ) : null}
+                </span>
+                <span className="mt-1.5 block truncate text-[12.5px] text-[#5C645A]">{cardLine(record)}</span>
+                {record.memo?.trim() ? (
+                  <span className="mt-1 block truncate text-[12.5px] italic text-[#8A9089]">“{record.memo.trim()}”</span>
+                ) : null}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+
       {selectedRecord && (
         <JournalRecordDetailScreen
           record={selectedRecord}
           onClose={() => setSelectedRecordId(null)}
           onEdit={onEdit}
+          onDelete={onDelete}
         />
       )}
     </section>

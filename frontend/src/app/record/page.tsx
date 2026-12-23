@@ -131,6 +131,10 @@ function RecordPageContent() {
         tryDraft={tryDraft}
         isSubmitting={isSubmitting}
         closeOnSave={false}
+        onDateChange={(date) => {
+          const type = entryMode === 'relapse' ? '&type=relapse' : '';
+          router.replace(`/record?date=${date}${type}`, { scroll: false });
+        }}
         onClose={() => router.push('/journal')}
         onSave={handleSave}
       />

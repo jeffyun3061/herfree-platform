@@ -135,6 +135,10 @@ function handleUnauthorized(): void {
   if (publicPath) {
     return;
   }
+  // 비회원에게 개인일지는 예시 화면이다. 로그인한 적 없는 방문자에게는 알림을 띄우지 않고, 세션 만료만 알린다.
+  if (path.startsWith('/journal') && !hadSession) {
+    return;
+  }
 
   publishAppNotice(hadSession ? 'session_expired' : 'login_required');
   // staging Amplify Basic Auth 환경에서 /login 자동 이동 시 Chrome HTTP 401이 반복된다.

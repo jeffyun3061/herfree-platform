@@ -16,6 +16,7 @@ function renderSheet(closeOnSave = true) {
       closeOnSave={closeOnSave}
       onSave={onSave}
       onClose={onClose}
+      onDateChange={vi.fn()}
     />,
   );
   return { onSave, onClose };
@@ -50,7 +51,7 @@ describe('JournalRecordSheet', () => {
     render(
       <JournalRecordSheet
         open targetDate="2026-07-28" entryMode="relapse" initialRecord={initialRecord}
-        isSubmitting={false} onSave={onSave} onClose={vi.fn()}
+        isSubmitting={false} onSave={onSave} onClose={vi.fn()} onDateChange={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: '과로' }));
