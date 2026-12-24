@@ -87,3 +87,11 @@ export function CommentIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+export function ReplyArrowIcon({ className }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M6 5v7a3 3 0 0 0 3 3h9M14 11l4 4-4 4" />
+    </svg>
+  );
+}
