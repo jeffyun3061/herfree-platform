@@ -15,9 +15,9 @@ export function GuestHomePage() {
   const memberCount = homeStats?.activeMemberCount ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-app bg-hf-page">
-      <ScreenHeader />
-      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2">
+    <div className="mx-auto w-full max-w-app bg-hf-page lg:max-w-none lg:bg-transparent">
+      <ScreenHeader className="lg:hidden" />
+      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-6 lg:p-0">
         <div>
           <GuestJournalExampleCard />
           <p className="mt-3 min-h-5 text-[14px] text-[#5C645A]">
@@ -28,15 +28,21 @@ export function GuestHomePage() {
             ) : null}
           </p>
         </div>
-        <GuestJournalTryForm />
-        <HomeCommunitySection
-          audience="guest"
-          posts={posts ?? []}
-          isLoading={isLoading}
-          hasError={Boolean(error)}
-        />
-        <div>
-          <HomeColumnPreview />
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <GuestJournalTryForm />
+        </div>
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-1 lg:row-start-2">
+          <HomeCommunitySection
+            audience="guest"
+            posts={posts ?? []}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">
+            <HomeColumnPreview />
+          </div>
           <HomeFooterLinks />
         </div>
       </div>

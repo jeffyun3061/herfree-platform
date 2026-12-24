@@ -152,7 +152,7 @@ export function JournalRecordForm({
         onDateChange: (date) => setForm((prev) => ({ ...prev, recordDate: date })),
       })}
 
-      <div>
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
         <RecordSection first title="기본 컨디션" note="매일">
           <SleepSlider
             hours={sleepHours}
@@ -196,102 +196,104 @@ export function JournalRecordForm({
           </div>
         </RecordSection>
 
-        <RecordSection
-          title="전조증상이 있었어요"
-          action={<ToggleSwitch label="전조증상이 있었어요" on={hasProdromal} onClick={toggleProdromal} />}
-        >
-          {hasProdromal ? (
-            <div className="mt-3" role="group" aria-label="전조증상 느낌">
-              <FieldLabel>어떤 느낌이었나요</FieldLabel>
-              <div className="flex flex-wrap gap-2">
-                {JOURNAL_DETAIL_PRODROMAL_OPTIONS.map((option) => (
-                  <ChipButton
-                    key={option.value}
-                    selected={(form.prodromalSymptoms ?? []).includes(option.value)}
-                    onClick={() => toggleProdromalChip(option.value)}
+        <div className="lg:[&>section:first-child]:border-t-0">
+          <RecordSection
+            title="전조증상이 있었어요"
+            action={<ToggleSwitch label="전조증상이 있었어요" on={hasProdromal} onClick={toggleProdromal} />}
+          >
+            {hasProdromal ? (
+              <div className="mt-3" role="group" aria-label="전조증상 느낌">
+                <FieldLabel>어떤 느낌이었나요</FieldLabel>
+                <div className="flex flex-wrap gap-2">
+                  {JOURNAL_DETAIL_PRODROMAL_OPTIONS.map((option) => (
+                    <ChipButton
+                      key={option.value}
+                      selected={(form.prodromalSymptoms ?? []).includes(option.value)}
+                      onClick={() => toggleProdromalChip(option.value)}
+                    >
+                      {option.label}
+                    </ChipButton>
+                  ))}
+                  {customProdromeValues.map((value) => (
+                    <ChipButton key={value} selected onClick={() => removeCustomProdrome(value)}>
+                      {value} ×
+                    </ChipButton>
+                  ))}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    value={customProdromeText}
+                    onChange={(event) => setCustomProdromeText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                        event.preventDefault();
+                        addCustomProdrome();
+                      }
+                    }}
+                    placeholder="직접 입력"
+                    aria-label="전조증상 직접 입력"
+                    className={cn(RECORD_INPUT_CLASS, 'min-h-11 min-w-0 flex-1')}
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomProdrome}
+                    className="min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
                   >
-                    {option.label}
-                  </ChipButton>
-                ))}
-                {customProdromeValues.map((value) => (
-                  <ChipButton key={value} selected onClick={() => removeCustomProdrome(value)}>
-                    {value} ×
-                  </ChipButton>
-                ))}
+                    추가
+                  </button>
+                </div>
               </div>
-              <div className="mt-3 flex gap-2">
-                <input
-                  value={customProdromeText}
-                  onChange={(event) => setCustomProdromeText(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                      event.preventDefault();
-                      addCustomProdrome();
-                    }
-                  }}
-                  placeholder="직접 입력"
-                  aria-label="전조증상 직접 입력"
-                  className={cn(RECORD_INPUT_CLASS, 'min-h-11 min-w-0 flex-1')}
+            ) : null}
+          </RecordSection>
+
+          <RecordSection
+            title="증상이 있었어요"
+            action={<ToggleSwitch label="증상이 있었어요" on={hasSymptoms} onClick={toggleSymptoms} />}
+          >
+            {hasSymptoms ? (
+              <div className="mt-3">
+                <FieldLabel>심각도</FieldLabel>
+                <SeverityScale
+                  value={form.severity}
+                  onSelect={(severity) => setForm((prev) => ({ ...prev, severity }))}
                 />
-                <button
-                  type="button"
-                  onClick={addCustomProdrome}
-                  className="min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
-                >
-                  추가
-                </button>
+                <FieldLabel className="mt-5">짐작 가는 계기</FieldLabel>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="짐작 가는 계기">
+                  {JOURNAL_DETAIL_TRIGGER_OPTIONS.map((option) => (
+                    <ChipButton
+                      key={option.value}
+                      selected={(form.triggers ?? []).includes(option.value)}
+                      onClick={() => toggleTrigger(option.value)}
+                    >
+                      {option.label}
+                    </ChipButton>
+                  ))}
+                </div>
               </div>
-            </div>
-          ) : null}
-        </RecordSection>
+            ) : null}
+          </RecordSection>
 
-        <RecordSection
-          title="증상이 있었어요"
-          action={<ToggleSwitch label="증상이 있었어요" on={hasSymptoms} onClick={toggleSymptoms} />}
-        >
-          {hasSymptoms ? (
-            <div className="mt-3">
-              <FieldLabel>심각도</FieldLabel>
-              <SeverityScale
-                value={form.severity}
-                onSelect={(severity) => setForm((prev) => ({ ...prev, severity }))}
-              />
-              <FieldLabel className="mt-5">짐작 가는 계기</FieldLabel>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="짐작 가는 계기">
-                {JOURNAL_DETAIL_TRIGGER_OPTIONS.map((option) => (
-                  <ChipButton
-                    key={option.value}
-                    selected={(form.triggers ?? []).includes(option.value)}
-                    onClick={() => toggleTrigger(option.value)}
-                  >
-                    {option.label}
-                  </ChipButton>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </RecordSection>
+          <RecordSection title="메모" note="선택">
+            <textarea
+              rows={3}
+              maxLength={200}
+              value={form.memo ?? ''}
+              onChange={(event) => setForm((prev) => ({ ...prev, memo: event.target.value }))}
+              placeholder="특이사항이 있다면 적어주세요"
+              aria-label="메모"
+              className={cn(RECORD_INPUT_CLASS, 'mt-3 block min-h-[96px] w-full resize-none py-3 leading-[1.6]')}
+            />
+          </RecordSection>
 
-        <RecordSection title="메모" note="선택">
-          <textarea
-            rows={3}
-            maxLength={200}
-            value={form.memo ?? ''}
-            onChange={(event) => setForm((prev) => ({ ...prev, memo: event.target.value }))}
-            placeholder="특이사항이 있다면 적어주세요"
-            aria-label="메모"
-            className={cn(RECORD_INPUT_CLASS, 'mt-3 block min-h-[96px] w-full resize-none py-3 leading-[1.6]')}
-          />
-        </RecordSection>
-
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={() => void handleSave()}
-          className="flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-        >
-          {isSubmitting ? '저장 중...' : isEditMode ? '수정 저장하기' : '기록 저장하기'}
-        </button>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => void handleSave()}
+            className="flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+          >
+            {isSubmitting ? '저장 중...' : isEditMode ? '수정 저장하기' : '기록 저장하기'}
+          </button>
+        </div>
       </div>
     </>
   );

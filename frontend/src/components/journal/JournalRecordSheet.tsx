@@ -25,7 +25,7 @@ type JournalRecordSheetProps = {
   onSave: (input: JournalRecordInput) => Promise<void>;
 };
 
-/** 기록 전체 화면(/record와 일지 달력에서 연다). 양식은 JournalRecordForm과 같다. */
+/** 기록 화면(/record). 폰에서는 화면 전체를 덮고 PC에서는 본문 안에 놓인다. 양식은 JournalRecordForm과 같다. */
 export function JournalRecordSheet({
   open,
   targetDate,
@@ -40,15 +40,29 @@ export function JournalRecordSheet({
 }: JournalRecordSheetProps) {
   useEffect(() => {
     if (!open) return;
-    lockBodyScroll();
-    return () => unlockBodyScroll();
+    // PC(1024px 이상)에서는 덮는 화면이 아니라 본문 안에 놓이므로 페이지가 그대로 스크롤되어야 한다.
+    const wide = window.matchMedia?.('(min-width: 1024px)');
+    let locked = false;
+    const sync = () => {
+      const cover = !wide?.matches;
+      if (cover === locked) return;
+      locked = cover;
+      if (locked) lockBodyScroll();
+      else unlockBodyScroll();
+    };
+    sync();
+    wide?.addEventListener('change', sync);
+    return () => {
+      wide?.removeEventListener('change', sync);
+      if (locked) unlockBodyScroll();
+    };
   }, [open]);
 
   if (!open) return null;
 
   return (
     <div className="journal-record-screen bg-hf-page">
-      <div className="hf-page-top hf-page-x mx-auto flex min-h-screen w-full max-w-app flex-col pb-10">
+      <div className="hf-page-top hf-page-x mx-auto flex min-h-screen w-full max-w-app flex-col pb-10 lg:min-h-0 lg:max-w-none">
         <JournalRecordForm
           targetDate={targetDate}
           initialRecord={initialRecord}

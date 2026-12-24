@@ -77,3 +77,98 @@ test('login keeps its own screen without the top menu', async ({ page }) => {
   await page.goto('/login');
   await expect(page.getByRole('navigation', { name: '주요 메뉴' })).toHaveCount(0);
 });
+
+async function memberFixtures(page: Page) {
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const record = {
+      id: 5, recordDate: day, hadSymptoms: true, severity: 3, prodromalSymptoms: ['ITCHING'], triggers: [], sleepHours: 7, avgSleep: 'H7_PLUS',
+      stressLevel: 'LOW', supplementTaken: true, exerciseDone: false, medicationStatus: 'NORMAL', memo: '', mood: null, createdAt: `${day}T00:00:00Z`, updatedAt: `${day}T00:00:00Z`,
+    };
+    let data: unknown = null;
+    if (url.pathname === '/api/users/me') data = { id: 1, nickname: '회원', email: 'fixture@example.invalid', role: 'USER', status: 'ACTIVE' };
+    else if (url.pathname.includes('consent')) data = { agreed: true, agreedAt: '2026-01-01T00:00:00Z' };
+    else if (url.pathname === '/api/boards') data = [];
+    else if (url.pathname === '/api/posts') data = paged(Array.from({ length: 6 }, (_, i) => post(i + 1, 'FREE')));
+    else if (url.pathname === '/api/journal/dashboard') data = { relapseFreeDays: 3, lastRelapseDate: null, todayRecord: record, recentRelapses: [], timelineDays: [] };
+    else if (url.pathname.endsWith('/records/month')) data = [record];
+    else if (url.pathname.endsWith('/records/by-date')) data = record;
+    else if (url.pathname.startsWith('/api/contents') || url.pathname === '/api/journal/records') data = paged([]);
+    return route.fulfill({ json: { success: true, message: 'ok', data } });
+  });
+}
+
+const box = async (locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!;
+const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+test('home puts the journal beside the community on wide screens only', async ({ page }) => {
+  await memberFixtures(page);
+  const journal = page.getByRole('button', { name: /오늘 기록 완료/ });
+  const community = page.getByRole('region', { name: '커뮤니티' });
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/');
+  await expect(community.getByText('이야기 6', { exact: true })).toBeVisible();
+  await expect(journal).toBeVisible();
+  expect((await box(community)).x).toBeGreaterThan((await box(journal)).x + (await box(journal)).width);
+  expect(await noSideScroll(page)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect((await box(community)).y).toBeGreaterThan((await box(journal)).y);
+  expect(await noSideScroll(page)).toBe(true);
+});
+
+test('guest home shows the example and the form side by side on wide screens', async ({ page }) => {
+  await guestFixtures(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const title = page.getByRole('heading', { name: '개인 건강일지' });
+  const form = page.getByRole('region', { name: '개인일지 체험' });
+  await expect(form).toBeVisible();
+  expect((await box(form)).x).toBeGreaterThan((await box(title)).x + (await box(title)).width);
+  expect((await box(page.getByRole('region', { name: '칼럼' }))).y).toBeGreaterThan((await box(form)).y + (await box(form)).height);
+});
+
+test('record page sits under the top menu and scrolls with the page on wide screens', async ({ page }) => {
+  await memberFixtures(page);
+  await page.setViewportSize({ width: 1280, height: 520 });
+  await page.goto('/record');
+  const save = page.getByRole('button', { name: '수정 저장하기' });
+  await expect(save).toBeVisible();
+  const menu = page.getByRole('navigation', { name: '주요 메뉴' });
+  await expect(menu.getByRole('link', { name: '개인일지' })).toHaveAttribute('aria-current', 'page');
+  expect((await box(page.getByRole('button', { name: '기록 화면 닫기' }))).y).toBeGreaterThanOrEqual(64);
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, 2000);
+  await expect(save).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  // 창을 좁히면 폰처럼 화면을 덮고 뒤 화면이 잠기며, 다시 넓히면 풀린다.
+  await page.setViewportSize({ width: 800, height: 700 });
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+  // 좁은 화면에서 기록 화면을 떠나면 잠금도 함께 풀린다.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+  await page.getByRole('button', { name: '기록 화면 닫기' }).click();
+  await expect(page).toHaveURL(/\/journal$/);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+});
+
+test('diary keeps the calendar beside the list and opens a record as a window on wide screens', async ({ page }) => {
+  await memberFixtures(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/journal?tab=records');
+  const list = page.getByRole('group', { name: '기록 필터' });
+  const next = page.getByRole('button', { name: '다음 달' });
+  await expect(list).toBeVisible();
+  expect((await box(list)).x).toBeGreaterThan((await box(next)).x + (await box(next)).width);
+  await page.getByRole('button', { name: /재발 기록 보기/ }).click();
+  const detail = page.getByRole('dialog', { name: '기록 상세' });
+  await expect(detail).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.mouse.click(40, 400);
+  await expect(detail).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.mouse.click(40, 400);
+  await expect(detail).toHaveCount(0);
+});

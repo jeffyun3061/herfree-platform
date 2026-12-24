@@ -26,7 +26,7 @@ export function HomeColumnPreview({ maxItems = 4 }: { maxItems?: number }) {
           {error ? '칼럼을 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '아직 올라온 칼럼이 없어요.'}
         </p>
       ) : (
-        <ul className="[&>li]:border-b [&>li]:border-[#E2DACB]">
+        <ul className="lg:grid lg:grid-cols-2 lg:gap-x-12 [&>li]:border-b [&>li]:border-[#E2DACB] lg:[&>li:nth-child(n+3)]:border-b-0">
           {items.map((item) => (
             <li key={item.id}>
               <Link

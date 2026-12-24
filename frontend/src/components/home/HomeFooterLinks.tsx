@@ -8,7 +8,7 @@ const SHORTCUTS = [
 
 export function HomeFooterLinks() {
   return (
-    <div className="mt-10">
+    <div className="mt-10 lg:mx-auto lg:max-w-[520px]">
       <nav aria-label="바로가기" className="grid grid-cols-3 divide-x divide-[#CCC3B2] overflow-hidden rounded-hf-m border border-[#CCC3B2]">
         {SHORTCUTS.map(({ href, label }) => (
           <Link

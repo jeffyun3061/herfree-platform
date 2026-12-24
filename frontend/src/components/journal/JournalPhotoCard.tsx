@@ -43,20 +43,20 @@ export function JournalPhotoCard({
   return (
     <section
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-hf-l bg-[#07251F] text-white',
+        'w-full min-w-0 overflow-hidden rounded-hf-l bg-[#07251F] text-white lg:flex lg:flex-col',
         className,
       )}
     >
-      <div className="relative">
+      <div className="relative lg:flex lg:flex-1 lg:flex-col">
         <img
           src={PUBLIC_IMAGES.journalDashboardCard}
           srcSet={`${PUBLIC_IMAGES.journalDashboardCardSmall} 750w, ${PUBLIC_IMAGES.journalDashboardCard} 1125w`}
-          sizes="(min-width: 430px) 390px, 100vw"
+          sizes="(min-width: 1024px) 504px, (min-width: 430px) 390px, 100vw"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
         />
         <div className="absolute inset-x-0 -bottom-px top-0" style={{ background: TONE[tone].overlay }} aria-hidden />
-        <div className="relative flex min-h-[196px] flex-col justify-between gap-6 px-5 pb-3.5 pt-[18px]">
+        <div className="relative flex min-h-[196px] flex-col lg:flex-1 justify-between gap-6 px-5 pb-3.5 pt-[18px]">
           {top}
           <div>
             <p className="flex items-center gap-2 text-[12px] font-medium">
