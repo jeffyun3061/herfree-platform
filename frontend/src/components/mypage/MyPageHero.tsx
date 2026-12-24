@@ -26,7 +26,7 @@ export function MyPageHero({ avatar, title, subtitle, titleId }: MyPageHeroProps
         aria-hidden
       />
       <div className="absolute inset-x-0 top-0 z-10 hf-screen-header-block">
-        <div className="flex justify-end">
+        <div className="hf-inner-top flex justify-end">
           <InlineTopActions variant="onDark" />
         </div>
       </div>
