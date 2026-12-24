@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PRODROMAL_OPTIONS, formatTriggerLabels, type JournalRecord } from '@/domain/journal/types';
 import {
   addJournalMonths,
   buildJournalMonthCalendar,
   buildJournalMonthDays,
-  formatJournalDateTitle,
   formatJournalDayNumber,
   formatJournalMonthTitle,
   formatJournalWeekday,
@@ -18,6 +17,10 @@ import {
   countRoutineCompleted,
   ROUTINE_TASK_TOTAL,
 } from '@/domain/journal/routine';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { JournalIcon } from '@/components/journal/JournalIcon';
+import { RecordSection } from '@/components/journal/RecordFields';
+import type { JournalIconName } from '@/domain/assets/static';
 import { cn } from '@/lib/cn';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/body-scroll-lock';
 
@@ -31,6 +34,8 @@ type JournalHistoryListProps = {
   onFilterChange: (filter: 'relapse' | 'all') => void;
   onCalendarMonthChange: (month: string) => void;
   onRetry?: () => void;
+  /** 달력 아래 오늘 기록 버튼 */
+  todayAction?: React.ReactNode;
   onCreateForDate: (date: string) => void;
   onEdit: (record: JournalRecord) => void;
   onDelete: (recordId: number) => void;
@@ -45,34 +50,32 @@ function severityLabel(severity: number | null | undefined): string {
   return '심함';
 }
 
-function severityColor(severity: number | null | undefined): string {
-  if (!severity || severity <= 2) return '#6FC2A6';
-  if (severity === 3) return '#E0A93D';
-  return '#CF5B36';
-}
-
 /** 전조증상 코드(ITCHING 등) → 한글 라벨. 직접 입력 값은 그대로 표시. */
 function prodromeLabel(value: string): string {
   return PRODROMAL_OPTIONS.find((option) => option.value === value)?.label ?? value;
 }
 
 
-function RoutineBadge({ record }: { record: JournalRecord }) {
-  const routineDone = countRoutineCompleted(record);
-  const full = routineDone >= ROUTINE_TASK_TOTAL;
+/** 날짜 옆에 붙는 상태 글자. 색만으로 구분하지 않도록 글자를 함께 쓴다. */
+function StatusText({ record }: { record: JournalRecord }) {
+  if (record.hadSymptoms) return <span className="shrink-0 text-[12px] font-bold text-[#A23E22]">재발</span>;
+  if (hasProdrome(record)) return <span className="shrink-0 text-[12px] font-bold text-[#8A5216]">전조증상</span>;
+  return null;
+}
+
+function ConditionRow({ icon, label, value }: { icon: JournalIconName; label: string; value: string }) {
   return (
-    <span
-      className={cn(
-        'shrink-0 rounded-[7px] px-2 py-[3px] text-[10.5px] font-bold',
-        full ? 'bg-[#DCEFE4] text-[#1D7A5E]' : 'bg-[#F1E7D2] text-[#9A6B1E]',
-      )}
-    >
-      루틴 {routineDone}/{ROUTINE_TASK_TOTAL}
-    </span>
+    <div className="flex min-h-11 items-center justify-between gap-3 border-b border-[#EFE8DA] last:border-b-0">
+      <dt className="flex items-center gap-2 text-[14px] text-[#5C645A]">
+        <JournalIcon name={icon} size={20} />
+        {label}
+      </dt>
+      <dd className="text-[14px] font-bold text-[#1E2621]">{value}</dd>
+    </div>
   );
 }
 
-/** 디자이너 개선판 "기록 상세" 전체화면. */
+/** 기록 상세 전체 화면. 기록 작성 화면과 같은 머리와 구역 모양을 쓴다. */
 function JournalRecordDetailScreen({
   record,
   onClose,
@@ -84,16 +87,31 @@ function JournalRecordDetailScreen({
   onEdit: (record: JournalRecord) => void;
   onDelete: (recordId: number) => void;
 }) {
-  const prodromes = record.prodromalSymptoms ?? [];
+  const prodromes = (record.prodromalSymptoms ?? []).filter((value) => value !== 'NONE');
+  const hasSeverity = record.hadSymptoms && (record.severity ?? 0) > 0;
+
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     lockBodyScroll();
-    return () => unlockBodyScroll();
+    dialogRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    return () => {
+      unlockBodyScroll();
+      previouslyFocused?.focus({ preventScroll: true });
+    };
   }, []);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key !== 'Tab') return;
+      // 뒤에 깔린 달력으로 초점이 새지 않게 상세 화면 안에서만 돈다.
+      const buttons = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button') ?? []);
+      const edge = event.shiftKey ? buttons[0] : buttons[buttons.length - 1];
+      if (document.activeElement !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? buttons[buttons.length - 1] : buttons[0])?.focus();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -101,112 +119,63 @@ function JournalRecordDetailScreen({
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 overflow-y-auto bg-hf-page"
       role="dialog"
       aria-modal="true"
       aria-label="기록 상세"
     >
-      <div className="mx-auto flex w-full max-w-app flex-col gap-3.5 px-4 pb-10 pt-[56px]">
-        <div className="flex items-center gap-2 px-1">
+      <div className="hf-page-top hf-page-x mx-auto w-full max-w-app pb-10">
+        <header className="flex min-h-11 items-center border-b border-[#CCC3B2] pb-2">
           <button
             type="button"
             onClick={onClose}
-            className="text-[22px] leading-none text-[#5C645A]"
+            className="-ml-2 flex min-h-11 items-center gap-1 pr-2 text-[#1E2621]"
             aria-label="기록 상세 닫기"
           >
-            ‹
+            <ChevronRightIcon className="h-6 w-6 rotate-180" />
+            <span className="text-[18px] font-bold">기록 상세</span>
           </button>
-          <span className="text-[16px] font-bold text-[#1E2621]">기록 상세</span>
-        </div>
+        </header>
 
-        <div className="flex flex-wrap items-center gap-2 px-1">
-          <span className="text-[17px] font-bold text-[#1E2621]">
-            {formatJournalDateTitle(record.recordDate)}
-          </span>
-          <span className="text-[12px] text-[#B4B2A6]">{formatJournalWeekday(record.recordDate)}</span>
-          <RoutineBadge record={record} />
-          {record.hadSymptoms && (
-            <span className="rounded-[7px] bg-[#F6E0D2] px-2 py-[3px] text-[10.5px] font-bold text-[#8A3D1E]">
-              재발
+        <div className="pt-5">
+          <h2 className="hf-display text-[24px] font-bold leading-[1.4] text-[#1E2621]">
+            {monthDayTitle(record.recordDate)} {formatJournalWeekday(record.recordDate)}요일
+          </h2>
+          <p className="mt-1 flex items-center gap-2 text-[12px] text-[#666D64]">
+            <span>{record.recordDate.slice(0, 4)}년</span>
+            <span>
+              루틴 {countRoutineCompleted(record)}/{ROUTINE_TASK_TOTAL}
             </span>
-          )}
+            <StatusText record={record} />
+          </p>
         </div>
 
-        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
-          <h3 className="mb-1.5 text-[14px] font-bold text-[#1E2621]">기본 컨디션</h3>
-          <div className="flex items-center justify-between py-[11px]">
-            <span className="text-[13px] text-[#5C645A]">😴 수면</span>
-            <span className="text-[13.5px] font-semibold text-[#1E2621]">
-              {formatSleepLabel(record)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between border-t-[0.5px] border-[#F2ECE1] py-[11px]">
-            <span className="text-[13px] text-[#5C645A]">💊 영양제</span>
-            <span
-              className={cn(
-                'text-[13.5px] font-semibold',
-                record.supplementTaken ? 'text-[#1D7A5E]' : 'text-[#C0512F]',
-              )}
-            >
-              {record.supplementTaken ? '복용' : '빠뜨림'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between border-t-[0.5px] border-[#F2ECE1] py-[11px]">
-            <span className="text-[13px] text-[#5C645A]">🧠 스트레스</span>
-            <span className="text-[13.5px] font-semibold text-[#1E2621]">
-              {formatStressLabel(record.stressLevel)}
-            </span>
-          </div>
-        </div>
+        <RecordSection first title="기본 컨디션">
+          <dl className="mt-1">
+            <ConditionRow icon="moon" label="수면" value={formatSleepLabel(record)} />
+            <ConditionRow icon="pill" label="영양제" value={record.supplementTaken ? '복용' : '빠뜨림'} />
+            <ConditionRow icon="brain" label="스트레스" value={formatStressLabel(record.stressLevel)} />
+          </dl>
+        </RecordSection>
 
-        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
-          <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">전조증상</h3>
-          {prodromes.length > 0 ? (
-            <div className="flex flex-wrap gap-[7px]">
-              {prodromes.map((value) => (
-                <span
-                  key={value}
-                  className="rounded-[9px] border border-[#1D9E75] bg-[#E3F1EA] px-[13px] py-[7px] text-[12px] font-medium text-[#04342C]"
-                >
-                  {prodromeLabel(value)}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-[13px] text-[#9A9F94]">없었어요</p>
-          )}
-        </div>
+        <RecordSection title="전조증상">
+          <p className={cn('mt-2 text-[14px] leading-[1.6]', prodromes.length > 0 ? 'text-[#1E2621]' : 'text-[#666D64]')}>
+            {prodromes.length > 0 ? prodromes.map(prodromeLabel).join(' · ') : '없었어요'}
+          </p>
+        </RecordSection>
 
-        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
-          <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">증상</h3>
-          {record.hadSymptoms && (record.severity ?? 0) > 0 ? (
-            <div className="flex items-center gap-2.5">
-              <span
-                className="rounded-[8px] px-[11px] py-1 text-[11.5px] font-bold text-white"
-                style={{ background: severityColor(record.severity) }}
-              >
-                심각도 {record.severity}
-              </span>
-              <span className="text-[13.5px] font-semibold text-[#1E2621]">
-                {severityLabel(record.severity)}
-              </span>
-            </div>
-          ) : (
-            <p className="text-[13px] text-[#9A9F94]">없었어요</p>
-          )}
-        </div>
+        <RecordSection title="증상">
+          <p className={cn('mt-2 text-[14px] leading-[1.6]', hasSeverity ? 'font-bold text-[#A23E22]' : 'text-[#666D64]')}>
+            {hasSeverity ? `심각도 ${record.severity} · ${severityLabel(record.severity)}` : '없었어요'}
+          </p>
+        </RecordSection>
 
-        <div className="rounded-[20px] bg-hf-card p-5 shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_32px_-24px_rgba(20,30,25,.2)]">
-          <h3 className="mb-3 text-[14px] font-bold text-[#1E2621]">메모</h3>
-          <div
-            className={cn(
-              'min-h-[60px] whitespace-pre-line rounded-[12px] border-[0.5px] border-[#ECE5D8] bg-[#F8F4EC] px-[13px] py-[13px] text-[13px] leading-[1.6]',
-              record.memo ? 'text-[#3C443E]' : 'text-[#B4B2A6]',
-            )}
-          >
+        <RecordSection title="메모">
+          <p className={cn('mt-2 whitespace-pre-line break-words text-[16px] leading-[1.7]', record.memo ? 'text-[#1E2621]' : 'text-[#666D64]')}>
             {record.memo || '메모 없음'}
-          </div>
-        </div>
+          </p>
+        </RecordSection>
 
         <button
           type="button"
@@ -214,7 +183,7 @@ function JournalRecordDetailScreen({
             onClose();
             onEdit(record);
           }}
-          className="w-full rounded-[14px] bg-[#0B3B36] px-4 py-[15px] text-center text-[14.5px] font-bold text-white"
+          className="mt-2 h-[52px] w-full rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           수정하기
         </button>
@@ -224,7 +193,7 @@ function JournalRecordDetailScreen({
             onClose();
             onDelete(record.id);
           }}
-          className="w-full rounded-[14px] border border-[#E7C9BC] px-4 py-[13px] text-center text-[13.5px] font-semibold text-[#C0512F]"
+          className="mt-2 min-h-11 w-full rounded-hf-m text-[14px] font-medium text-[#A23E22] underline-offset-4 hover:underline"
         >
           이 기록 삭제
         </button>
@@ -237,12 +206,24 @@ function hasProdrome(record: JournalRecord): boolean {
   return (record.prodromalSymptoms ?? []).some((value) => value !== 'NONE');
 }
 
-/** 달력 점: 재발 > 전조증상 > 기록 */
-function dayDotColor(record: JournalRecord | undefined): string | null {
+type DayMark = 'record' | 'prodrome' | 'relapse';
+
+/** 달력 표시: 재발 > 전조증상 > 기록 */
+function dayMark(record: JournalRecord | undefined): DayMark | null {
   if (!record) return null;
-  if (record.hadSymptoms) return '#CF5B36';
-  if (hasProdrome(record)) return '#E0936B';
-  return '#6FC2A6';
+  if (record.hadSymptoms) return 'relapse';
+  return hasProdrome(record) ? 'prodrome' : 'record';
+}
+
+/** 색을 구별하기 어려워도 알 수 있게 모양도 다르게: 점 / 빈 동그라미 / 긴 막대 */
+const DAY_MARK_CLASS: Record<DayMark, string> = {
+  record: 'w-1.5 bg-[#6FC2A6]',
+  prodrome: 'w-1.5 shadow-[inset_0_0_0_1.5px_#D9793F]',
+  relapse: 'w-3.5 bg-[#CF5B36]',
+};
+
+function DayMarkIcon({ mark }: { mark: DayMark | null }) {
+  return <span className={cn('h-1.5 rounded-full', mark && DAY_MARK_CLASS[mark])} aria-hidden />;
 }
 
 function sleepShort(record: JournalRecord): string | null {
@@ -281,6 +262,7 @@ export function JournalHistoryList({
   onFilterChange,
   onCalendarMonthChange,
   onRetry,
+  todayAction,
   onCreateForDate,
   onEdit,
   onDelete,
@@ -302,32 +284,32 @@ export function JournalHistoryList({
   const [, monthNumber] = calendarMonth.split('-').map(Number);
 
   return (
-    <section className="mx-auto w-full max-w-app space-y-3">
-      <div className="hf-card px-4 pb-4 pt-4">
-        <div className="mb-3 flex items-center justify-between">
+    <section className="mx-auto w-full max-w-app">
+      <div>
+        <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
             onClick={() => onCalendarMonthChange(addJournalMonths(calendarMonth, -1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-[#5C645A] hover:bg-[#F4EEE3]"
+            className="flex h-11 w-11 items-center justify-center rounded-hf-m text-[#1E2621] hover:bg-[#F4EEE3]"
             aria-label="이전 달"
           >
-            ‹
+            <ChevronRightIcon className="h-5 w-5 rotate-180" />
           </button>
-          <h2 className="text-[16px] font-bold text-[#1E2621]" aria-live="polite">
+          <h2 className="hf-display text-[20px] font-bold text-[#1E2621]" aria-live="polite">
             {formatJournalMonthTitle(calendarMonth)}
           </h2>
           <button
             type="button"
             onClick={() => onCalendarMonthChange(addJournalMonths(calendarMonth, 1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-[#5C645A] hover:bg-[#F4EEE3]"
+            className="flex h-11 w-11 items-center justify-center rounded-hf-m text-[#1E2621] hover:bg-[#F4EEE3]"
             aria-label="다음 달"
           >
-            ›
+            <ChevronRightIcon className="h-5 w-5" />
           </button>
         </div>
         <div className="grid grid-cols-7 gap-y-1">
           {['일', '월', '화', '수', '목', '금', '토'].map((weekday) => (
-            <span key={weekday} className="pb-1 text-center text-[11px] text-[#A6ABA0]">
+            <span key={weekday} className="pb-1 text-center text-[12px] text-[#666D64]">
               {weekday}
             </span>
           ))}
@@ -337,7 +319,6 @@ export function JournalHistoryList({
             const record = recordsByDate.get(date);
             const isToday = date === todayIso;
             const isFuture = date > todayIso;
-            const dot = dayDotColor(record);
             return (
               <button
                 key={date}
@@ -345,44 +326,47 @@ export function JournalHistoryList({
                 disabled={isLoading || hasError || (!record && isFuture)}
                 onClick={() => (record ? setSelectedRecordId(record.id) : onCreateForDate(date))}
                 className={cn(
-                  'mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1 rounded-[12px] transition-colors disabled:cursor-default',
-                  isToday ? 'bg-[#0B3B36]' : 'hover:bg-[#F4EEE3] disabled:hover:bg-transparent',
+                  'mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1 rounded-hf-m transition-colors disabled:cursor-default',
+                  isToday ? 'bg-primary' : 'hover:bg-[#F4EEE3] disabled:hover:bg-transparent',
                 )}
                 aria-label={`${monthDayTitle(date)} ${record ? (record.hadSymptoms ? '재발 기록 보기' : hasProdrome(record) ? '전조증상 기록 보기' : '기록 보기') : '기록하기'}`}
               >
                 <span
                   className={cn(
-                    'text-[13px] leading-none',
-                    isToday ? 'font-bold text-white' : isFuture ? 'text-[#C4C1B6]' : 'font-medium text-[#3C443E]',
+                    'text-[14px] leading-none',
+                    isToday ? 'font-bold text-white' : isFuture ? 'text-[#B4B2A6]' : 'font-medium text-[#1E2621]',
                   )}
                 >
                   {formatJournalDayNumber(date)}
                 </span>
-                <span
-                  className="h-[5px] w-[5px] rounded-full"
-                  style={{ background: dot ?? 'transparent', boxShadow: isToday && dot ? '0 0 0 1.5px #0B3B36' : undefined }}
-                  aria-hidden
-                />
+                <DayMarkIcon mark={dayMark(record)} />
               </button>
             );
           })}
         </div>
-        <p className="mt-3 flex items-center justify-center gap-3.5 text-[11.5px] text-[#5C645A]">
-          {[
-            ['#6FC2A6', '기록한 날'],
-            ['#E0936B', '전조증상'],
-            ['#CF5B36', '재발'],
-          ].map(([color, label]) => (
-            <span key={label} className="flex items-center gap-[5px]">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden />
+        <p className="mt-3 flex items-center justify-center gap-3.5 text-[12px] text-[#5C645A]">
+          {(
+            [
+              ['record', '기록한 날'],
+              ['prodrome', '전조증상'],
+              ['relapse', '재발'],
+            ] as const
+          ).map(([mark, label]) => (
+            <span key={label} className="flex items-center gap-1.5">
+              <DayMarkIcon mark={mark} />
               {label}
             </span>
           ))}
         </p>
       </div>
 
-      <div className="flex items-center justify-between px-0.5 pt-1">
-        <div className="flex gap-1.5" role="group" aria-label="기록 필터">
+      {todayAction ? <div className="mt-5">{todayAction}</div> : null}
+
+      <div className="mt-6 flex items-center justify-between gap-3 border-b border-[#CCC3B2]">
+        <span className="text-[12px] text-[#666D64]">
+          {monthNumber}월 기록 {recordedCount}일
+        </span>
+        <div className="-mr-2 flex" role="group" aria-label="기록 필터">
           {(
             [
               ['all', '전체'],
@@ -395,67 +379,63 @@ export function JournalHistoryList({
               aria-pressed={filter === key}
               onClick={() => onFilterChange(key)}
               className={cn(
-                'min-h-9 rounded-full border px-4 text-[12.5px] font-semibold transition-colors',
-                filter === key ? 'border-[#0B3B36] bg-[#0B3B36] text-white' : 'border-[#E5DDCF] text-[#5C645A]',
+                'min-h-11 min-w-11 px-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                filter === key ? 'font-bold text-[#1E2621]' : 'text-[#666D64] hover:text-[#1E2621]',
               )}
             >
               {label}
             </button>
           ))}
         </div>
-        <span className="text-[12px] text-[#8A8F86]">
-          {monthNumber}월 기록 {recordedCount}일
-        </span>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2" role="status" aria-label="기록 불러오는 중">
+        <div role="status" aria-label="기록 불러오는 중">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="hf-card h-[72px] animate-pulse" />
+            <div key={i} className="animate-pulse border-b border-[#E2DACB] py-4">
+              <div className="h-4 w-24 rounded bg-[#EFE8DB]" />
+              <div className="mt-2 h-3.5 w-3/4 rounded bg-[#EFE8DB]" />
+            </div>
           ))}
         </div>
       ) : hasError ? (
-        <div className="hf-card px-5 py-8 text-center">
-          <p className="text-[13.5px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
+        <div className="py-10 text-center">
+          <p className="text-[14px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
           {onRetry ? (
-            <button type="button" onClick={onRetry} className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]">
+            <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
               다시 불러오기
             </button>
           ) : null}
         </div>
       ) : listRecords.length === 0 ? (
-        <div className="hf-card px-5 py-8 text-center">
-          <p className="text-[14px] font-bold text-[#1E2621]">
+        <div className="py-10 text-center">
+          <p className="text-[16px] font-bold text-[#1E2621]">
             {filter === 'relapse' ? '이 달엔 재발 기록이 없어요' : '이 달엔 아직 기록이 없어요'}
           </p>
-          <p className="mt-1.5 text-[12.5px] text-[#757C73]">달력에서 날짜를 누르면 그날 기록을 남길 수 있어요.</p>
+          <p className="mt-1.5 text-[14px] text-[#5C645A]">달력에서 날짜를 누르면 그날 기록을 남길 수 있어요.</p>
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul>
           {listRecords.map((record) => (
-            <li key={record.id}>
+            <li key={record.id} className="border-b border-[#E2DACB]">
               <button
                 type="button"
                 onClick={() => setSelectedRecordId(record.id)}
-                className="hf-card block w-full px-4 py-3.5 text-left transition-colors hover:bg-[#FBF7EE]"
+                className="group block w-full py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="flex items-baseline gap-1.5">
-                    <span className="text-[14.5px] font-bold text-[#1E2621]">{monthDayTitle(record.recordDate)}</span>
-                    <span className="text-[11.5px] text-[#9A9F94]">
+                    <span className="text-[16px] font-bold text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline">{monthDayTitle(record.recordDate)}</span>
+                    <span className="text-[12px] text-[#666D64]">
                       {formatJournalWeekday(record.recordDate)}
                       {record.recordDate === todayIso ? ' · 오늘' : ''}
                     </span>
                   </span>
-                  {record.hadSymptoms ? (
-                    <span className="shrink-0 rounded-[7px] bg-[#F9E2DA] px-2 py-[3px] text-[10.5px] font-bold text-[#A23E22]">재발</span>
-                  ) : hasProdrome(record) ? (
-                    <span className="shrink-0 rounded-[7px] bg-[#FBEBD9] px-2 py-[3px] text-[10.5px] font-bold text-[#9A5B1E]">전조증상</span>
-                  ) : null}
+                  <StatusText record={record} />
                 </span>
-                <span className="mt-1.5 block truncate text-[12.5px] text-[#5C645A]">{cardLine(record)}</span>
+                <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#5C645A]">{cardLine(record)}</span>
                 {record.memo?.trim() ? (
-                  <span className="mt-1 block truncate text-[12.5px] italic text-[#8A9089]">“{record.memo.trim()}”</span>
+                  <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#666D64]">“{record.memo.trim()}”</span>
                 ) : null}
               </button>
             </li>
