@@ -45,24 +45,6 @@ export function CalendarIcon({ className = 'h-4 w-4' }: IconProps) {
   );
 }
 
-export function QuestionIcon({ className = 'h-4 w-4' }: IconProps) {
-  return (
-    <svg {...stroke} className={className}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.5M12 17v.01" />
-    </svg>
-  );
-}
-
-export function VideoIcon({ className = 'h-4 w-4' }: IconProps) {
-  return (
-    <svg {...stroke} className={className}>
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="M10.5 9.5l4 2.5-4 2.5z" />
-    </svg>
-  );
-}
-
 export function ConsultIcon({ className = 'h-4 w-4' }: IconProps) {
   return (
     <svg {...stroke} className={className}>
@@ -84,6 +66,14 @@ export function CommentIcon({ className = 'h-4 w-4' }: IconProps) {
   return (
     <svg {...stroke} className={className}>
       <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.2A7.5 7.5 0 1 1 20 11.5z" />
+    </svg>
+  );
+}
+
+export function ReplyArrowIcon({ className }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <path d="M6 5v7a3 3 0 0 0 3 3h9M14 11l4 4-4 4" />
     </svg>
   );
 }

@@ -115,6 +115,10 @@ const config: Config = {
         shell: '20px',
         card: '12px',
         pill: '9999px',
+        // 사용자 화면 모서리 3단계. 값은 globals.css의 --hf-radius-* 한곳에서 바꾼다.
+        'hf-s': 'var(--hf-radius-s)',
+        'hf-m': 'var(--hf-radius-m)',
+        'hf-l': 'var(--hf-radius-l)',
       },
       boxShadow: {
         hf: '0 1px 2px rgba(20, 30, 25, 0.04), 0 14px 30px -24px rgba(20, 30, 25, 0.22)',
