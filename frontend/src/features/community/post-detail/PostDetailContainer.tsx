@@ -35,7 +35,7 @@ import {
   type PendingPostDetailConfirmation,
 } from '@/features/community/post-detail/types';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
-import { SQUARE_DIALOG_CLASS } from '@/components/ui/Modal';
+import { SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { usePostDetailActions } from '@/features/community/post-detail/usePostDetailActions';
 
 function normalizeBoardTagLabel(boardType: string | undefined, boardName: string) {
@@ -205,7 +205,7 @@ export default function PostDetailContainer() {
   if (isLoggedIn && (errorStatus === 403 || errorStatus === 404)) {
     return (
       <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5">
-        <ErrorMessage message="이 글에 접근할 수 없습니다." className="!rounded-none" />
+        <ErrorMessage message="이 글에 접근할 수 없습니다." className="!rounded-hf-m" />
         <Link className="mt-4 inline-block font-bold text-primary underline" href="/">홈으로 이동</Link>
       </div>
     );
@@ -213,7 +213,7 @@ export default function PostDetailContainer() {
   if (error || !post) {
     return (
       <div className="mx-auto max-w-app px-5 py-10">
-        <ErrorMessage message={error ? getErrorMessage(error) : '글을 찾을 수 없습니다.'} className="!rounded-none" />
+        <ErrorMessage message={error ? getErrorMessage(error) : '글을 찾을 수 없습니다.'} className="!rounded-hf-m" />
       </div>
     );
   }
@@ -258,7 +258,7 @@ export default function PostDetailContainer() {
           </button>}
         </div>
         {copyMessage && (
-          <p className="mx-5 mb-3 bg-[#E1EFE9] px-3 py-2 text-[14px] font-bold text-[#0B3B36]">
+          <p className="mx-5 mb-3 rounded-hf-s bg-[#E1EFE9] px-3 py-2 text-[14px] font-bold text-[#0B3B36]">
             {copyMessage}
           </p>
         )}
@@ -310,12 +310,12 @@ export default function PostDetailContainer() {
                 {isConcernPost && !post.isMyPost && (
                   <fieldset className="mt-6">
                     <legend className="mb-2 text-[14px] font-bold text-[#1E2621]">답변 작성자 표시</legend>
-                    <div className="flex w-full" aria-label="답변 작성자 표시">
+                    <div className="flex w-full gap-2" aria-label="답변 작성자 표시">
                       {[
                         { anonymous: true, label: '익명' },
                         { anonymous: false, label: '닉네임 공개' },
                       ].map((option) => (
-                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center border text-[14px] first:-mr-px has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${commentIsAnonymous === option.anonymous ? 'relative border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]' : 'border-[#CCC3B2] font-medium text-[#5C645A]'}`}>
+                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-hf-m border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${commentIsAnonymous === option.anonymous ? 'border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]' : 'border-[#CCC3B2] font-medium text-[#5C645A]'}`}>
                           <input
                             type="radio"
                             name="comment-identity"
@@ -357,13 +357,13 @@ export default function PostDetailContainer() {
               <div className="mt-5 border-t border-[#E2DACB] py-5">
                 <p className="text-sm text-muted">댓글을 남기려면 로그인이 필요합니다.</p>
                 <Link href={loginHref} className="mt-3 inline-block">
-                  <Button size="sm" className="min-h-11 !rounded-none !shadow-none">로그인하기</Button>
+                  <Button size="sm" className="min-h-11 !rounded-hf-m !shadow-none">로그인하기</Button>
                 </Link>
               </div>
             ) : null}
-            {commentError && <ErrorMessage message={commentError} className="mt-3 !rounded-none" />}
-            {mutationError && <ErrorMessage message={mutationError} className="mt-3 !rounded-none" />}
-            {postActions.error && <ErrorMessage message={postActions.error} className="mt-3 !rounded-none" />}
+            {commentError && <ErrorMessage message={commentError} className="mt-3 !rounded-hf-m" />}
+            {mutationError && <ErrorMessage message={mutationError} className="mt-3 !rounded-hf-m" />}
+            {postActions.error && <ErrorMessage message={postActions.error} className="mt-3 !rounded-hf-m" />}
           </section>
         )}
       </article>
@@ -384,7 +384,7 @@ export default function PostDetailContainer() {
       )}
       <ConfirmModal
         open={pendingConfirm !== null}
-        className={SQUARE_DIALOG_CLASS}
+        className={SOFT_DIALOG_CLASS}
         title={confirmationCopy.title}
         message={confirmationCopy.message}
         confirmLabel={confirmationCopy.confirmLabel}

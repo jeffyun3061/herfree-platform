@@ -65,7 +65,7 @@ export function CommunityContentEditor({
           {previewOpen ? '미리보기 닫기' : '본문 미리보기'}
         </button>
       </div>
-      {onRichChange && !richContent && <button type="button" onClick={() => onRichChange(value, JSON.stringify(plainRichDocument(value)))} className={flat ? 'mb-3 min-h-11 border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36]' : 'mb-3 min-h-11 rounded-xl bg-[#EEF4EF] px-3 text-sm font-bold text-[#0B3B36]'}>서식 편집 시작 · 굵게, 목록, 인용, 링크</button>}
+      {onRichChange && !richContent && <button type="button" onClick={() => onRichChange(value, JSON.stringify(plainRichDocument(value)))} className={flat ? 'mb-3 min-h-11 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36]' : 'mb-3 min-h-11 rounded-xl bg-[#EEF4EF] px-3 text-sm font-bold text-[#0B3B36]'}>서식 편집 시작 · 굵게, 목록, 인용, 링크</button>}
       {onRichChange && richContent ? <CommunityRichEditor value={value} richContent={richContent} label={label} placeholder={placeholder} onChange={onRichChange} variant={variant} /> : <div className={EDITOR_FRAME_CLASS[variant]}>
         <textarea ref={editor} id="content" required wrap="soft" value={value}
           onChange={(event) => onChange(event.target.value)} placeholder={placeholder}

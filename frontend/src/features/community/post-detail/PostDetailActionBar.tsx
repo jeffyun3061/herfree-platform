@@ -6,7 +6,7 @@ import type { PostDetail } from '@/domain/post/types';
 import { getPrivatePostWriteHref } from '@/domain/board/privateBoard';
 import type { PendingPostDetailConfirmation } from '@/features/community/post-detail/types';
 
-const ACTION_CLASS = 'min-h-11 !rounded-none !px-2 !font-medium';
+const ACTION_CLASS = 'min-h-11 !rounded-hf-m !px-2 !font-medium';
 const MUTED_ACTION_CLASS = `${ACTION_CLASS} !text-[#5C645A]`;
 
 type PostDetailActionBarProps = {

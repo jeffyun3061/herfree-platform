@@ -9,7 +9,7 @@ export function SecretStoryBoardBanner({ className }: SecretStoryBoardBannerProp
   return (
     <div
       className={cn(
-        'bg-[#E9F1EC] px-4 py-3',
+        'rounded-hf-m bg-[#E9F1EC] px-4 py-3',
         className,
       )}
     >

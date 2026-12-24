@@ -32,7 +32,7 @@ type CommunityFeedProps = {
 
 function GuestPromptCard({ loginHref }: { loginHref: string }) {
   return (
-    <section aria-label="회원 안내" className="bg-[#0B3B36] px-5 pb-5 pt-6 text-white">
+    <section aria-label="회원 안내" className="my-4 rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white">
       <h3 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em]">
         본문과 답변은
         <br />
@@ -45,7 +45,7 @@ function GuestPromptCard({ loginHref }: { loginHref: string }) {
       </p>
       <AuthEntryLink
         href={loginHref}
-        className="mt-4 flex h-12 items-center justify-center bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        className="mt-4 flex h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
       >
         로그인하고 글 읽기
       </AuthEntryLink>
@@ -56,14 +56,14 @@ function GuestPromptCard({ loginHref }: { loginHref: string }) {
 /** 회원에게 보이는 글쓰기 초대. 목록을 가리지 않도록 떠 있는 버튼 대신 제목 아래에 둔다. */
 function WriteInvite({ href }: { href: string }) {
   return (
-    <div className="mt-3 flex min-h-16 items-center justify-between gap-3 bg-[#0B3B36] py-3 pl-4 pr-3 text-white">
+    <div className="mt-3 flex min-h-16 items-center justify-between gap-3 rounded-hf-l bg-[#0B3B36] py-3 pl-5 pr-3 text-white">
       <p className="min-w-0">
         <strong className="block text-[16px] font-bold leading-[1.4]">하고 싶은 말이 있나요?</strong>
         <span className="block text-[12px] leading-[1.5] text-white/80">익명으로 쓸 수 있어요</span>
       </p>
       <Link
         href={href}
-        className="flex h-11 shrink-0 items-center bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        className="flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
       >
         글쓰기
       </Link>
@@ -177,7 +177,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
       />
 
       <div className="hf-page-x">
-        {canCommunityWrite ? <WriteInvite href={writeHref} /> : isInvitePending ? <div className="mt-3 h-[68px] animate-pulse bg-[#EFE8DB]" aria-hidden /> : null}
+        {canCommunityWrite ? <WriteInvite href={writeHref} /> : isInvitePending ? <div className="mt-3 h-[68px] animate-pulse rounded-hf-l bg-[#EFE8DB]" aria-hidden /> : null}
 
         {!boardsLoading && communityBoards.length > 0 ? (
           <div className="mt-1 min-w-0">
@@ -192,7 +192,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
         {isSecretStoryBoard && <SecretStoryBoardBanner className="mt-4" />}
 
         {isPublicConcernFeed && (
-          <div className="mt-3 bg-[#EDF4F0] p-4 text-[14px] leading-[1.6] text-[#263B32]">
+          <div className="mt-3 rounded-hf-m bg-[#EDF4F0] p-4 text-[14px] leading-[1.6] text-[#263B32]">
             <p className="break-keep [text-wrap:pretty]">
               고민은 익명으로 올라가고 제목은 비회원에게도 보일 수 있어요.
               <br />
@@ -201,7 +201,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
             {isReady && !isLoggedIn ? (
               <AuthEntryLink
                 href={`/login?from=${encodeURIComponent(`/community/write?boardId=${selectedBoardId}`)}`}
-                className="mt-3 inline-flex min-h-11 items-center bg-primary px-4 text-[14px] font-bold text-white"
+                className="mt-3 inline-flex min-h-11 items-center rounded-hf-m bg-primary px-4 text-[14px] font-bold text-white"
               >
                 고민 남기기
               </AuthEntryLink>
@@ -222,7 +222,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
 
         {isGuestSearch ? (
           <div className="mt-3">
-            <p className="border-t-2 border-[#1E2621] px-5 py-8 text-center text-[14px] leading-[1.6] text-[#5C645A]">검색은 로그인 후 할 수 있어요.</p>
+            <p className="border-t border-[#CCC3B2] px-5 py-8 text-center text-[14px] leading-[1.6] text-[#5C645A]">검색은 로그인 후 할 수 있어요.</p>
             <GuestPromptCard loginHref={loginHref} />
           </div>
         ) : (
@@ -245,7 +245,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
             </div>
 
             {/* 굵은 윗선은 목록이 시작되는 곳에 한 번만 쓴다. */}
-            <div className="border-t-2 border-[#1E2621]">
+            <div className="border-t border-[#CCC3B2]">
               {(isLoading || !isReady) && !listError ? (
                 <div role="status" aria-label="커뮤니티 글 불러오는 중">
                   {[0, 1, 2, 3].map((key) => (
@@ -258,7 +258,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                 <div className="py-2">
                   <ErrorMessage message={getErrorMessage(listError)} />
                   {error ? (
-                    <button type="button" onClick={loadMore} className="mt-2 min-h-11 border border-[#E2DACB] px-4 text-[14px] font-semibold text-[#44534B]">
+                    <button type="button" onClick={loadMore} className="mt-2 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-semibold text-[#44534B]">
                       다시 불러오기
                     </button>
                   ) : null}
@@ -308,7 +308,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                     type="button"
                     onClick={loadMore}
                     aria-disabled={isLast || isLoadingMore}
-                    className="flex h-12 w-full items-center justify-center border border-[#1E2621] text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:border-[#E2DACB] aria-disabled:font-medium aria-disabled:text-[#6B7269] aria-disabled:hover:bg-transparent"
+                    className="flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:border-[#E2DACB] aria-disabled:font-medium aria-disabled:text-[#6B7269] aria-disabled:hover:bg-transparent"
                   >
                     {moreError ? '불러오지 못했어요 · 다시 시도' : isLoadingMore ? '불러오는 중…' : isLast ? '마지막 이야기예요' : '이야기 더 보기'}
                   </button>

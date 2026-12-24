@@ -30,7 +30,7 @@ import { isStaff } from '@/domain/user/types';
 import { getErrorMessage } from '@/lib/api/client';
 import * as adminApi from '@/lib/api/admin';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
-import { Modal, SQUARE_DIALOG_CLASS } from '@/components/ui/Modal';
+import { Modal, SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { CommunityContentEditor } from '@/components/community/CommunityContentEditor';
 import { parseRichContent } from '@/domain/post/richContent';
 import type { PostVisibility } from '@/domain/post/types';
@@ -465,7 +465,7 @@ function WritePostForm() {
             {isConcernWrite ? (
               <>
                 <h2 className="text-[14px] font-bold text-[#1E2621]">공개 범위 · 익명 고민</h2>
-                <div className="mt-2 break-keep bg-[#E9F1EC] px-4 pb-1 pt-3 text-[14px] leading-[1.6] text-[#263B32]">
+                <div className="mt-2 break-keep rounded-hf-m bg-[#E9F1EC] px-4 pb-1 pt-3 text-[14px] leading-[1.6] text-[#263B32]">
                   <p className="font-bold">닉네임 비공개로 작성됩니다.</p>
                   <p className="whitespace-pre-line">{scopeDescription}</p>
                   {!isEditMode && (
@@ -481,12 +481,12 @@ function WritePostForm() {
                 {!isEditMode && (
                   <fieldset>
                     <legend className="text-[14px] font-bold text-[#1E2621]">공개 범위</legend>
-                    <div className="mt-2 grid grid-cols-2">
+                    <div className="mt-2 grid grid-cols-2 gap-2">
                       {([
                         ['PUBLIC', '전체 공개', '제목은 공개될 수 있고 본문은 로그인 후'],
                         ['MEMBERS_ONLY', '회원 공개', '목록은 회원에게만 표시'],
                       ] as const).map(([value, label, hint]) => (
-                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 border border-[#CCC3B2] p-3 first:-mr-px has-[:checked]:relative has-[:checked]:border-[#0B3B36] has-[:checked]:bg-[#E9F1EC]">
+                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-hf-m border border-[#CCC3B2] p-3 has-[:checked]:border-[#0B3B36] has-[:checked]:bg-[#E9F1EC]">
                           <input
                             type="radio"
                             name="post-visibility"
@@ -514,7 +514,7 @@ function WritePostForm() {
                       onChange={(event) => { setIsAnonymous(event.target.checked); setDraftStatus(''); }}
                       className="peer sr-only"
                     />
-                    <span aria-hidden className="block h-6 w-11 bg-[#B4BBB2] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:bg-white after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
+                    <span aria-hidden className="block h-6 w-11 rounded-full bg-[#B4BBB2] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
                   </span>
                 </label>
                 <p className="whitespace-pre-line break-keep text-[14px] leading-[1.6] text-[#44534B]" aria-live="polite">
@@ -534,23 +534,23 @@ function WritePostForm() {
 
         {(validationError || adminSubmitError || error) && (
           <div className="space-y-2 pt-4" role="alert">
-            {validationError && <ErrorMessage message={validationError} className="!rounded-none" />}
-            {adminSubmitError && <ErrorMessage message={adminSubmitError} className="!rounded-none" />}
-            {error && <ErrorMessage message={error} className="!rounded-none" />}
+            {validationError && <ErrorMessage message={validationError} className="!rounded-hf-m" />}
+            {adminSubmitError && <ErrorMessage message={adminSubmitError} className="!rounded-hf-m" />}
+            {error && <ErrorMessage message={error} className="!rounded-hf-m" />}
           </div>
         )}
         {draftStatus && <p role="status" className="py-3 text-[14px] text-[#5C645A]">{draftStatus}</p>}
 
         <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex items-center gap-2 border-t border-[#E2DACB] bg-hf-page px-5 pt-2 lg:mx-0 lg:px-0 pb-[max(.5rem,env(safe-area-inset-bottom))]">
-          {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="min-h-12 shrink-0 !rounded-none !px-3 !text-[#1E2621]" onClick={saveDraft} disabled={saving}>임시저장</Button>}
-          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-12 flex-1 !rounded-none !font-bold !shadow-none">{bottomSubmitLabel}</Button>
+          {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="min-h-12 shrink-0 !rounded-hf-m !px-3 !text-[#1E2621]" onClick={saveDraft} disabled={saving}>임시저장</Button>}
+          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-12 flex-1 !rounded-hf-m !font-bold !shadow-none">{bottomSubmitLabel}</Button>
         </div>
       </form>
 
       <CommunityWriteTipsSheet open={tipsOpen} onClose={() => setTipsOpen(false)} />
-      <Modal open={confirmOpen} title="이 설정으로 등록할까요?" onClose={closeConfirmation} className={SQUARE_DIALOG_CLASS}>
+      <Modal open={confirmOpen} title="이 설정으로 등록할까요?" onClose={closeConfirmation} className={SOFT_DIALOG_CLASS}>
         <p className="break-words text-[16px] font-bold text-ink">{title.trim()}</p>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 bg-[#E9F1EC] p-3 text-[14px] text-ink">
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-hf-m bg-[#E9F1EC] p-3 text-[14px] text-ink">
           <dt className="text-muted">게시판</dt><dd className="font-semibold">{selectedBoard?.name}</dd>
           <dt className="text-muted">공개 범위</dt><dd className="whitespace-pre-line break-keep">{scopeDescription}</dd>
           <dt className="text-muted">작성자 표시</dt><dd>{authorDescription}</dd>

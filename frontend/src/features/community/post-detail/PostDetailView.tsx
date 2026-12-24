@@ -80,7 +80,7 @@ export function PostDetailView({
           className="mt-5 max-h-[480px] w-full object-contain"
         />
       )}
-      <div className={isContentMasked ? 'mt-5 bg-[#F3EDE1] px-4 py-5' : 'pt-5'}>
+      <div className={isContentMasked ? 'mt-5 rounded-hf-m bg-[#F3EDE1] px-4 py-5' : 'pt-5'}>
         <ReadableContent
           text={post.content}
           richContent={isContentMasked ? null : post.richContent}
@@ -109,7 +109,7 @@ export function PostDetailView({
           onRequestConfirmation={onRequestConfirmation}
         />
       </div>
-      {bookmarkError && <ErrorMessage message={bookmarkError} className="mt-3 !rounded-none" />}
+      {bookmarkError && <ErrorMessage message={bookmarkError} className="mt-3 !rounded-hf-m" />}
     </section>
   );
 }

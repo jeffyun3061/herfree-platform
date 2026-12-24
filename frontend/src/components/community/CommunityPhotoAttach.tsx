@@ -81,14 +81,14 @@ export function CommunityPhotoAttach({
           onChange={(e) => void handleFileChange(e)}
         />
         {imageUrl ? (
-          <div className="border border-[#CCC3B2]">
+          <div className="overflow-hidden rounded-hf-m border border-[#CCC3B2]">
             <AuthImage src={imageUrl} alt="첨부 이미지 미리보기" className="max-h-48 w-full object-contain" />
             <div className="flex gap-2 border-t border-[#E2DACB] p-2">
               <button
                 type="button"
                 disabled={disabled || isUploading}
                 onClick={() => inputRef.current?.click()}
-                className="min-h-11 border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] disabled:opacity-50"
+                className="min-h-11 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] disabled:opacity-50"
               >
                 {isUploading ? '업로드 중…' : '다른 사진'}
               </button>
@@ -107,7 +107,7 @@ export function CommunityPhotoAttach({
             type="button"
             disabled={disabled || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center min-h-11 gap-1.5 border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36] disabled:opacity-50"
+            className="inline-flex items-center min-h-11 gap-1.5 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36] disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -119,7 +119,7 @@ export function CommunityPhotoAttach({
         )}
         {error && (
           <div className="mt-2">
-            <ErrorMessage message={error} className="!rounded-none" />
+            <ErrorMessage message={error} className="!rounded-hf-m" />
           </div>
         )}
       </div>
