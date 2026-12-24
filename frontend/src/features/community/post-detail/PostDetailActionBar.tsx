@@ -6,6 +6,9 @@ import type { PostDetail } from '@/domain/post/types';
 import { getPrivatePostWriteHref } from '@/domain/board/privateBoard';
 import type { PendingPostDetailConfirmation } from '@/features/community/post-detail/types';
 
+const ACTION_CLASS = 'min-h-11 !rounded-none !px-2 !font-medium';
+const MUTED_ACTION_CLASS = `${ACTION_CLASS} !text-[#5C645A]`;
+
 type PostDetailActionBarProps = {
   post: PostDetail;
   boardType?: string;
@@ -40,11 +43,12 @@ export function PostDetailActionBar({
   const privateEditHref = boardType ? getPrivatePostWriteHref(boardType, post.id) : null;
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="-mr-2 ml-auto flex flex-wrap justify-end gap-x-1">
       {isLoggedIn && !isMaskedPost && (
         <Button
-          variant={bookmarked ? 'secondary' : 'ghost'}
+          variant="ghost"
           size="sm"
+          className={bookmarked ? `${ACTION_CLASS} !font-bold` : MUTED_ACTION_CLASS}
           disabled={bookmarkLoading || bookmarkUpdating}
           onClick={onToggleBookmark}
         >
@@ -52,14 +56,15 @@ export function PostDetailActionBar({
         </Button>
       )}
       {isLoggedIn && !isMaskedPost && (
-        <Button variant="ghost" size="sm" onClick={onOpenReport}>
+        <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS} onClick={onOpenReport}>
           신고
         </Button>
       )}
       {isStaffUser && isMaskedPost && (
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
+          className={MUTED_ACTION_CLASS}
           onClick={() => onRequestConfirmation({ type: 'hide-post' })}
         >
           숨김 처리
@@ -68,13 +73,14 @@ export function PostDetailActionBar({
       {isStaffUser && !isStaffOnlyPost && !isMaskedPost && (
         <>
           <Link href={`/community/write?postId=${post.id}&admin=1`}>
-            <Button variant="secondary" size="sm">
+            <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS}>
               수정
             </Button>
           </Link>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
+            className={MUTED_ACTION_CLASS}
             onClick={() => onRequestConfirmation({ type: 'hide-post' })}
           >
             숨김 처리
@@ -83,7 +89,7 @@ export function PostDetailActionBar({
       )}
       {post.isMyPost && isStaffOnlyPost && isAdminUser && (
         <Link href="/admin?tab=notices">
-          <Button variant="secondary" size="sm">
+          <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS}>
             공지 관리
           </Button>
         </Link>
@@ -91,13 +97,14 @@ export function PostDetailActionBar({
       {post.isMyPost && !isStaffOnlyPost && post.readable !== false && (
         <>
           <Link href={privateEditHref ?? `/community/write?postId=${post.id}`}>
-            <Button variant="secondary" size="sm">
+            <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS}>
               수정
             </Button>
           </Link>
           <Button
-            variant="danger"
+            variant="ghost"
             size="sm"
+            className={`${ACTION_CLASS} !text-red-700`}
             onClick={() => onRequestConfirmation({ type: 'delete-post' })}
           >
             삭제

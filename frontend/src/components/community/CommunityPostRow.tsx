@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
-import { CommentIcon, HeartIcon, LockIcon } from '@/components/home/HomeIcons';
-import { getBoardTagClass } from '@/domain/board/types';
+import { LockIcon, ReplyArrowIcon } from '@/components/home/HomeIcons';
+import { getBoardLabelClass } from '@/domain/board/types';
 import { getCommunityBoardTabLabel, isAnonymousConcernBoard, isSecretStoryBoardType } from '@/domain/board/privateBoard';
-import { formatShortDate } from '@/domain/common/format';
+import { formatFeedTime } from '@/domain/common/format';
 import type { Post } from '@/domain/post/types';
 import { cn } from '@/lib/cn';
 
@@ -14,6 +14,8 @@ export type CommunityAudience = 'guest' | 'member';
 type CommunityPostRowProps = {
   post: Post;
   audience: CommunityAudience;
+  /** 한 게시판만 볼 때는 모든 줄에 같은 이름이 붙으므로 숨긴다. */
+  showBoard?: boolean;
 };
 
 function boardLabel(post: Post): string {
@@ -25,70 +27,65 @@ export function communityPostHref(postId: number, audience: CommunityAudience): 
   return audience === 'guest' ? `/login?from=${encodeURIComponent(path)}` : path;
 }
 
-/** 커뮤니티 목록 한 줄. 비회원은 자물쇠와 함께 로그인으로 보낸다. */
-export function CommunityPostRow({ post, audience }: CommunityPostRowProps) {
-  const label = boardLabel(post);
-  const tagClass = cn('community-feed-tag rounded-[7px] px-2 py-[3px] text-[11.5px] font-bold leading-[1.35]', getBoardTagClass(post.boardType));
-  const canOpen = post.readable !== false || isSecretStoryBoardType(post.boardType);
+const TITLE_CLASS = 'community-feed-row__title line-clamp-2 min-w-0 flex-1 whitespace-normal break-keep text-[18px] leading-[1.4] tracking-[-0.02em] [overflow-wrap:anywhere]';
+
+function BoardLabel({ post }: { post: Post }) {
+  return <span className={cn('community-feed-tag mb-1 block px-0 py-0 text-[12px] font-bold leading-[1.4]', getBoardLabelClass(post.boardType))}>{boardLabel(post)}</span>;
+}
+
+/** 커뮤니티 목록 한 줄. 비회원은 자물쇠와 함께 로그인으로 보내고 본문 미리보기는 그리지 않는다. */
+export function CommunityPostRow({ post, audience, showBoard = true }: CommunityPostRowProps) {
+  const isSecretStory = isSecretStoryBoardType(post.boardType);
+  const canOpen = post.readable !== false || isSecretStory;
   const isGuest = audience === 'guest';
 
   if (!canOpen) {
     return (
-      <article className="community-feed-row px-4 py-3.5 opacity-70">
-        <div className="flex min-w-0 items-start gap-2">
-          <span className={tagClass}>{label}</span>
-          <span className="community-feed-row__title min-w-0 flex-1 text-[14.5px] font-semibold text-muted">{post.title}</span>
-        </div>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#7D8580]">다른 회원의 비공개 글입니다.</p>
+      <article className="community-feed-row py-4">
+        {showBoard ? <BoardLabel post={post} /> : null}
+        <span className={cn(TITLE_CLASS, 'font-bold text-[#6B7269]')}>{post.title}</span>
+        <p className="mt-1 text-[14px] leading-[1.5] text-[#5C645A]">다른 회원의 비공개 글입니다.</p>
       </article>
     );
   }
 
-  const replyBadge = post.staffReplied ? '답변 완료' : isAnonymousConcernBoard(post.boardType) ? '답변 대기' : null;
+  const preview = isGuest || isSecretStory ? '' : (post.contentPreview ?? '').trim();
+  const waitsForReply = !post.staffReplied && isAnonymousConcernBoard(post.boardType);
   const reactions = post.reactionCount ?? 0;
   const comments = post.commentCount ?? 0;
 
   const RowLink = isGuest ? AuthEntryLink : Link;
 
   return (
-    <RowLink href={communityPostHref(post.id, audience)} className="block transition-colors hover:bg-[#F7F1E6] focus-visible:bg-[#F7F1E6]">
-      <article className="community-feed-row px-4 py-3.5">
+    <RowLink href={communityPostHref(post.id, audience)} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+      <article className="community-feed-row py-4">
+        {showBoard ? <BoardLabel post={post} /> : null}
         <div className="flex min-w-0 items-start gap-2">
-          <span className={tagClass}>{label}</span>
-          <span className="community-feed-row__title line-clamp-2 min-w-0 flex-1 whitespace-normal break-keep text-[14.5px] font-semibold leading-[1.45] text-[#1E2621] [overflow-wrap:anywhere]">
-            {post.title}
-          </span>
+          <span className={cn(TITLE_CLASS, 'font-bold text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline')}>{post.title}</span>
           {isGuest ? (
             <>
-              <LockIcon className="mt-0.5 h-[15px] w-[15px] shrink-0 text-[#A39D8E]" />
+              <LockIcon className="mt-1 h-4 w-4 shrink-0 text-[#8D8877]" />
               <span className="sr-only">로그인 후 읽을 수 있어요</span>
             </>
           ) : null}
         </div>
-        <div className="mt-2 flex min-w-0 items-center gap-2 text-[12px] text-[#757C73]">
+        {preview ? <p className="mt-1 truncate text-[14px] leading-[1.5] text-[#5C645A]">{preview}</p> : null}
+        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[1.4] text-[#666D64]">
           <span className="max-w-[40%] truncate">{post.authorNickname}</span>
-          <span aria-hidden className="h-0.5 w-0.5 shrink-0 rounded-full bg-[#CBD0C7]" />
-          <time dateTime={post.createdAt} className="shrink-0">{formatShortDate(post.createdAt)}</time>
-          {replyBadge ? (
-            <span
-              className={cn(
-                'shrink-0 rounded px-1.5 py-[2px] text-[10.5px] font-bold leading-none',
-                post.staffReplied ? 'bg-[#E1EFE9] text-[#15695E]' : 'bg-[#ECEDE9] text-[#65736B]',
-              )}
-            >
-              {replyBadge}
+          <time dateTime={post.createdAt} className="shrink-0">{formatFeedTime(post.createdAt)}</time>
+          {post.staffReplied ? (
+            <span className="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#15695E]">
+              <ReplyArrowIcon className="h-4 w-4" />
+              헤르프리가 답했어요
             </span>
           ) : null}
-          <span className="ml-auto flex shrink-0 items-center gap-2.5">
-            <span className="inline-flex items-center gap-1" aria-label={`좋아요 ${reactions}개`}>
-              <HeartIcon className="h-[13px] w-[13px]" />
-              <span aria-hidden>{reactions}</span>
+          {waitsForReply ? <span className="shrink-0">답변 대기</span> : null}
+          {reactions > 0 || comments > 0 ? (
+            <span className="ml-auto flex shrink-0 items-center gap-3">
+              {reactions > 0 ? <span>공감 {reactions.toLocaleString('ko-KR')}</span> : null}
+              {comments > 0 ? <span>댓글 {comments.toLocaleString('ko-KR')}</span> : null}
             </span>
-            <span className="inline-flex items-center gap-1" aria-label={`댓글 ${comments}개`}>
-              <CommentIcon className="h-[13px] w-[13px]" />
-              <span aria-hidden>{comments}</span>
-            </span>
-          </span>
+          ) : null}
         </div>
       </article>
     </RowLink>
@@ -97,12 +94,10 @@ export function CommunityPostRow({ post, audience }: CommunityPostRowProps) {
 
 export function CommunityPostRowSkeleton() {
   return (
-    <div className="animate-pulse px-4 py-4">
-      <div className="flex gap-2">
-        <div className="h-5 w-12 rounded-md bg-[#EFE8DB]" />
-        <div className="h-5 flex-1 rounded bg-[#EFE8DB]" />
-      </div>
-      <div className="mt-2.5 h-3 w-28 rounded bg-[#F4EEE3]" />
+    <div className="animate-pulse border-b border-[#E2DACB] py-4">
+      <div className="h-3 w-10 bg-[#EFE8DB]" />
+      <div className="mt-2 h-5 w-4/5 bg-[#EFE8DB]" />
+      <div className="mt-3 h-3 w-28 bg-[#F4EEE3]" />
     </div>
   );
 }
