@@ -172,3 +172,33 @@ test('diary keeps the calendar beside the list and opens a record as a window on
   await page.mouse.click(40, 400);
   await expect(detail).toHaveCount(0);
 });
+
+test('home shows a picture for every column, with a default picture when none was uploaded', async ({ page }) => {
+  await guestFixtures(page);
+  const column = (id: number, imageUrl: string | null) => ({ id, authorId: 1, title: `칼럼 ${id} 라이신 영양제, 함량이 높을수록 정말 좋은 걸까? 재발이 잦을 때 살펴볼 것`, content: '본문', imageUrl, category: '생활관리', contentType: 'ADMIN', createdAt: '2026-12-20T00:00:00Z', updatedAt: '2026-12-20T00:00:00Z' });
+  await page.route('**/api/contents**', (route) => route.fulfill({ json: { success: true, data: paged([column(1, '/column-one.svg'), column(2, null), column(3, null), column(4, null)]) } }));
+  await page.route('**/column-one.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>' }));
+  const section = page.getByRole('region', { name: '칼럼' });
+  const links = section.getByRole('listitem').getByRole('link');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/');
+  await expect(links).toHaveCount(4);
+  await section.scrollIntoViewIfNeeded();
+  await expect(links.nth(0).locator('img')).toHaveAttribute('src', '/column-one.svg');
+  for (let index = 0; index < 4; index += 1) {
+    await expect.poll(() => links.nth(index).locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(links.nth(1).locator('img')).toHaveAttribute('src', '/assets/bg.png');
+  // PC는 네 장이 한 줄, 폰은 한 줄에 하나씩이고 사진이 제목 오른쪽에 온다.
+  expect((await box(links.nth(3))).y).toBe((await box(links.nth(0))).y);
+  const wide = await box(links.nth(0).locator('img'));
+  expect(wide.width / wide.height).toBeCloseTo(16 / 9, 1);
+  expect(await noSideScroll(page)).toBe(true);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await box(links.nth(1))).y).toBeGreaterThan((await box(links.nth(0))).y);
+    const title = await box(links.nth(0).getByText(/^칼럼 1 /));
+    expect((await box(links.nth(0).locator('img'))).x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
