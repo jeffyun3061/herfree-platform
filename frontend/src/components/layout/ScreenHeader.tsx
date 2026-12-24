@@ -44,7 +44,7 @@ export function ScreenHeader({
       )}
     >
       {actions !== false ? (
-        <div className="flex h-11 items-center justify-between gap-3">
+        <div className="hf-inner-top flex h-11 items-center justify-between gap-3">
           <Link href="/" aria-label="헤르프리 홈" className="-ml-1 flex h-11 w-11 items-center pl-1">
             <BrandMark variant="glyph" />
           </Link>

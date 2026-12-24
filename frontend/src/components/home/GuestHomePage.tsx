@@ -15,29 +15,34 @@ export function GuestHomePage() {
   const memberCount = homeStats?.activeMemberCount ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-app bg-hf-page">
-      <ScreenHeader inset="narrow" />
-      <div className="hf-dashboard-x flex flex-col gap-12 pb-5 pt-2">
+    <div className="mx-auto w-full max-w-app bg-hf-page lg:max-w-none lg:bg-transparent">
+      <ScreenHeader className="lg:hidden" />
+      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-6 lg:p-0">
         <div>
           <GuestJournalExampleCard />
-          <p className="mt-3 flex min-h-5 items-center gap-2 px-1.5 text-[13px] text-[#5C645A]">
+          <p className="mt-3 min-h-5 text-[14px] text-[#5C645A]">
             {memberCount > 0 ? (
               <>
-                <span className="h-2 w-2 rounded-full bg-[#4DB891]" aria-hidden />
-                {memberCount.toLocaleString('ko-KR')}명이 함께하고 있어요
+                <strong className="font-bold text-primary">{memberCount.toLocaleString('ko-KR')}명</strong>이 함께하고 있어요
               </>
             ) : null}
           </p>
         </div>
-        <GuestJournalTryForm />
-        <HomeCommunitySection
-          audience="guest"
-          posts={posts ?? []}
-          isLoading={isLoading}
-          hasError={Boolean(error)}
-        />
-        <div>
-          <HomeColumnPreview />
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <GuestJournalTryForm />
+        </div>
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-1 lg:row-start-2">
+          <HomeCommunitySection
+            audience="guest"
+            posts={posts ?? []}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">
+            <HomeColumnPreview />
+          </div>
           <HomeFooterLinks />
         </div>
       </div>

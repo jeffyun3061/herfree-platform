@@ -7,8 +7,8 @@ import { CONTENT_THUMB_GRADIENTS, estimateReadMinutes, type Content } from '@/do
 import { cn } from '@/lib/cn';
 
 /** 칼럼 사진. 사진이 없는 글은 기본 사진에 색을 덧씌워 서로 구분되게 한다. */
-export function ColumnImage({ content, className }: { content: Content; className?: string }) {
-  if (content.imageUrl) return <img src={content.imageUrl} alt="" className={cn('h-full w-full object-cover', className)} />;
+export function ColumnImage({ content, className, lazy = false }: { content: Content; className?: string; lazy?: boolean }) {
+  if (content.imageUrl) return <img src={content.imageUrl} alt="" loading={lazy ? 'lazy' : undefined} className={cn('h-full w-full bg-[#EFE8DB] object-cover', className)} />;
   return (
     <span className={cn('relative block h-full w-full', className)}>
       <img src={PUBLIC_IMAGES.homeHero} alt="" className="h-full w-full object-cover" />
@@ -80,8 +80,8 @@ export function ColumnRow({ content }: { content: Content }) {
         href={`/contents/${content.id}`}
         className="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#FBF7EE]"
       >
-        <span className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[12px]">
-          <ColumnImage content={content} />
+        <span className="aspect-[16/10] w-[112px] shrink-0 overflow-hidden rounded-hf-m max-[359px]:w-[96px] lg:w-[176px]">
+          <ColumnImage content={content} lazy />
         </span>
         <span className="min-w-0 flex-1">
           <CategoryLabel category={content.category} />

@@ -16,7 +16,7 @@ type CommunitySortTabsProps = {
 
 export function CommunitySortTabs({ value, onChange }: CommunitySortTabsProps) {
   return (
-    <div className="inline-flex items-center gap-0.5" role="group" aria-label="게시글 정렬">
+    <div className="-mr-2 inline-flex items-center" role="group" aria-label="게시글 정렬">
       {SORT_OPTIONS.map((option) => {
         const selected = value === option.value;
         return (
@@ -26,8 +26,8 @@ export function CommunitySortTabs({ value, onChange }: CommunitySortTabsProps) {
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'min-h-9 rounded-md px-2 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-              selected ? 'font-bold text-[#1E2621]' : 'font-medium text-[#8A8F86] hover:text-[#44534B]',
+              'min-h-11 px-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+              selected ? 'font-bold text-[#1E2621]' : 'font-medium text-[#6B7269] hover:text-[#1E2621]',
             )}
           >
             {option.label}
@@ -60,10 +60,10 @@ export function CommunityPeriodToggle({ value, onChange }: CommunityPeriodToggle
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'min-h-8 rounded-full border px-2.5 text-[11.5px] font-semibold transition-colors',
+              'min-h-11 border px-4 text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
               selected
-                ? 'border-[#0B3B36] bg-[#0B3B36] text-white'
-                : 'border-[#E5DDCF] bg-transparent text-[#5C645A] hover:border-primary/40',
+                ? 'border-[#1E2621] font-bold text-[#1E2621]'
+                : 'border-[#E2DACB] text-[#5C645A] hover:border-[#1E2621]/40',
             )}
           >
             {option.label}
