@@ -15,11 +15,11 @@ type CommunityWriteTipsSheetProps = {
 
 export function CommunityWriteTipsSheet({ open, onClose }: CommunityWriteTipsSheetProps) {
   return (
-    <BottomSheet open={open} onClose={onClose} title="글쓰기 예시 문장">
+    <BottomSheet open={open} onClose={onClose} title="글쓰기 예시 문장" className="!rounded-none !shadow-none">
       <ul className="space-y-3 text-sm leading-relaxed text-ink-soft">
         {TONE_EXAMPLES.map((line) => (
           <li key={line} className="flex gap-2">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-primary" />
             <span>{line}</span>
           </li>
         ))}

@@ -9,12 +9,12 @@ export function SecretStoryBoardBanner({ className }: SecretStoryBoardBannerProp
   return (
     <div
       className={cn(
-        'rounded-xl border border-primary/20 bg-primary/5 px-4 py-3',
+        'bg-[#E9F1EC] px-4 py-3',
         className,
       )}
     >
-      <p className="text-sm font-semibold text-ink">{SECRET_STORY_BOARD_COPY.bannerTitle}</p>
-      <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-wrtn-muted">
+      <p className="text-[14px] font-bold text-[#1E2621]">{SECRET_STORY_BOARD_COPY.bannerTitle}</p>
+      <p className="mt-1 whitespace-pre-line break-keep text-[14px] leading-[1.6] text-[#44534B]">
         {SECRET_STORY_BOARD_COPY.bannerDescription}
       </p>
     </div>
