@@ -4,7 +4,7 @@ import { formatRelativeTime } from '@/domain/common/format';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 
-const ACTION_CLASS = 'min-h-11 !rounded-none !px-2 !text-[14px] !font-medium';
+const ACTION_CLASS = 'min-h-11 !rounded-hf-m !px-2 !text-[14px] !font-medium';
 const MUTED_ACTION_CLASS = `${ACTION_CLASS} !text-[#5C645A]`;
 
 type CommentItemProps = {
@@ -41,7 +41,7 @@ export function CommentItem({
       id={`comment-${comment.id}`}
       tabIndex={-1}
       className={cn(
-        '-mx-2 min-w-0 scroll-mt-20 px-2 transition-colors focus:bg-[#EDF4F0]',
+        '-mx-2 min-w-0 scroll-mt-20 rounded-hf-s px-2 transition-colors focus:bg-[#EDF4F0]',
         parent ? 'pb-1 pt-3' : 'pb-2 pt-4',
         isReplyTarget && 'bg-[#EDF4F0]',
       )}

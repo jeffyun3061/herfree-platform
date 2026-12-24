@@ -8,9 +8,9 @@ import type { PendingPostDetailConfirmation } from '@/features/community/post-de
 import styles from './CommentThread.module.css';
 
 // 공용 쪽 번호의 카드 모양만 벗긴다. 다른 화면은 그대로다.
-const SQUARE_PAGINATION_CLASS = [
+const PLAIN_PAGINATION_CLASS = [
   '[&_nav]:!rounded-none [&_nav]:!border-x-0 [&_nav]:!border-b-0 [&_nav]:!border-[#E2DACB] [&_nav]:!bg-transparent [&_nav]:!px-0 [&_nav]:!shadow-none',
-  '[&_button]:!h-11 [&_button]:!rounded-none [&_button]:!shadow-none [&_nav_div]:!gap-0',
+  '[&_button]:!h-11 [&_button]:!rounded-hf-s [&_button]:!shadow-none [&_nav_div]:!gap-0',
   '[&_.pagination-number]:min-w-[26px] [&_.pagination-number]:text-[14px] [&_[aria-current=page]]:font-bold [&_[aria-current=page]]:text-[#0B3B36] [&_[aria-current=page]]:underline [&_[aria-current=page]]:underline-offset-4',
 ].join(' ');
 
@@ -80,7 +80,7 @@ export function CommentThread({
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3 border-b-2 border-[#1E2621] pb-3">
+      <div className="flex items-baseline justify-between gap-3 border-b border-[#CCC3B2] pb-3">
         <h2 className="text-[18px] font-bold leading-[1.4] text-[#1E2621]">
           {isMaskedPost ? '운영자 답변' : isConcernPost ? '답변' : '댓글'}
           {totalElements > 0 || isMaskedPost ? ` ${totalElements.toLocaleString('ko-KR')}` : ''}
@@ -109,7 +109,7 @@ export function CommentThread({
               ))}
             </ul>
           ))}
-          <div className={SQUARE_PAGINATION_CLASS}>
+          <div className={PLAIN_PAGINATION_CLASS}>
             <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
           </div>
         </>

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import type { JournalRecord, JournalRecordInput } from '@/domain/journal/types';
 import type { JournalTryDraft } from '@/domain/journal/tryDraft';
 import type { WizardEntryMode } from '@/domain/journal/wizard';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { JournalRecordForm } from '@/components/journal/JournalRecordForm';
 import { todayJournalDate } from '@/domain/journal/calendar';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/body-scroll-lock';
@@ -47,7 +48,7 @@ export function JournalRecordSheet({
 
   return (
     <div className="journal-record-screen bg-hf-page">
-      <div className="hf-page-top hf-page-x mx-auto flex min-h-screen w-full max-w-app flex-col gap-3.5 pb-10">
+      <div className="hf-page-top hf-page-x mx-auto flex min-h-screen w-full max-w-app flex-col pb-10">
         <JournalRecordForm
           targetDate={targetDate}
           initialRecord={initialRecord}
@@ -59,34 +60,28 @@ export function JournalRecordSheet({
             if (closeOnSave) onClose();
           }}
           renderHeader={({ recordDate, isEditMode }) => (
-            <header className="flex items-center justify-between px-1">
+            <header className="flex min-h-11 items-center justify-between gap-3 border-b border-[#CCC3B2] pb-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex items-center gap-2 text-[#5C645A]"
+                className="-ml-2 flex min-h-11 items-center gap-1 pr-2 text-[#1E2621]"
                 aria-label="기록 화면 닫기"
               >
-                <span className="text-[24px] leading-none">‹</span>
-                <span className="text-[16px] font-bold text-[#1E2621]">
-                  {isEditMode ? '기록 수정하기' : '기록하기'}
-                </span>
+                <ChevronRightIcon className="h-6 w-6 rotate-180" />
+                <span className="text-[18px] font-bold">{isEditMode ? '기록 수정하기' : '기록하기'}</span>
               </button>
 
-              <label className="relative flex shrink-0 items-center gap-1.5 rounded-full border border-[#E1D8C8] bg-hf-card px-3 py-2 shadow-[0_8px_20px_-18px_rgba(20,30,25,.35)]">
-                <span className="text-[10px] font-semibold text-[#9A9F94]">날짜</span>
-                <input
-                  type="date"
-                  value={recordDate}
-                  max={todayJournalDate()}
-                  onChange={(event) => {
-                    if (event.target.value && event.target.value !== recordDate) onDateChange(event.target.value);
-                  }}
-                  className="w-[116px] border-0 bg-transparent text-right text-[12px] font-semibold text-[#5C645A] outline-none"
-                  aria-label="기록 날짜 선택"
-                />
-              </label>
+              <input
+                type="date"
+                value={recordDate}
+                max={todayJournalDate()}
+                onChange={(event) => {
+                  if (event.target.value && event.target.value !== recordDate) onDateChange(event.target.value);
+                }}
+                className="h-11 shrink-0 rounded-hf-m border border-[#CCC3B2] bg-hf-card px-3 text-[14px] font-medium text-[#1E2621] outline-none focus:border-primary"
+                aria-label="기록 날짜 선택"
+              />
             </header>
-
           )}
         />
       </div>

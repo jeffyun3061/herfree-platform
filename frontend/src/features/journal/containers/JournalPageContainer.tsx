@@ -133,7 +133,7 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="pt-2">
       {error ? <ErrorMessage message={error} /> : null}
       <JournalRecordForm
         targetDate={today}
@@ -142,11 +142,11 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
         isSubmitting={isSubmitting}
         onSave={handleSave}
         renderHeader={({ isEditMode }) => (
-          <p className="flex items-baseline justify-between px-1">
-            <span className="text-[15px] font-bold text-[#1E2621]" suppressHydrationWarning>
+          <p className="flex items-baseline justify-between gap-3 border-b border-[#CCC3B2] pb-3">
+            <span className="text-[18px] font-bold text-[#1E2621]" suppressHydrationWarning>
               {formatMonthDayKo(today)} {formatJournalWeekday(today)}요일
             </span>
-            <span className="text-[12px] text-[#8A8F86]">{isEditMode ? '오늘 기록 수정' : '하루 1분이면 충분해요'}</span>
+            <span className="text-[12px] text-[#666D64]">{isEditMode ? '오늘 기록 수정' : '하루 1분이면 충분해요'}</span>
           </p>
         )}
       />
@@ -259,7 +259,7 @@ function MemberJournal() {
   return (
     <>
       <ScreenHeader title="개인일지" subtitle="나만 볼 수 있는 기록이에요" />
-      <div className={activeTab === 'records' ? 'hf-page-x space-y-3 pb-[4.5rem]' : 'hf-page-x space-y-3'}>
+      <div className={activeTab === 'records' ? 'hf-page-x space-y-3 pb-[4.5rem] pt-3' : 'hf-page-x space-y-3 pt-3'}>
         {consent.statisticsError ? (
           <HealthStatisticsSaveNotice message={consent.statisticsError} onClose={consent.clearStatisticsError} />
         ) : null}

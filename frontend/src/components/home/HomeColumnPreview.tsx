@@ -2,13 +2,10 @@
 
 import Link from 'next/link';
 import { HomeSectionHeading } from '@/components/home/HomeSectionHeading';
-import { PUBLIC_IMAGES } from '@/domain/assets/static';
 import { useContentList } from '@/hooks/useContents';
 
-/** 사진이 없는 칼럼끼리 같은 그림으로 보이지 않게 자리를 바꿔 쓴다. */
-const FALLBACK_POSITIONS = ['50% 15%', '20% 45%', '80% 60%', '50% 85%'] as const;
-
-export function HomeColumnPreview({ maxItems = 6 }: { maxItems?: number }) {
+/** 칼럼 제목 목록. 사진은 직접 올린 것이 있을 때만 작게 붙인다. */
+export function HomeColumnPreview({ maxItems = 4 }: { maxItems?: number }) {
   const { contentPage, isLoading, error } = useContentList(undefined, maxItems);
   const items = contentPage.content.slice(0, maxItems);
 
@@ -16,44 +13,35 @@ export function HomeColumnPreview({ maxItems = 6 }: { maxItems?: number }) {
     <section aria-label="칼럼">
       <HomeSectionHeading title="칼럼" href="/contents" />
       {isLoading ? (
-        <div className="flex gap-2.5 overflow-hidden" role="status" aria-label="칼럼 불러오는 중">
-          {[0, 1].map((key) => (
-            <div key={key} className="hf-card h-[168px] w-[208px] shrink-0 animate-pulse" />
+        <div role="status" aria-label="칼럼 불러오는 중">
+          {[0, 1, 2].map((key) => (
+            <div key={key} className="animate-pulse border-b border-[#E2DACB] py-4">
+              <div className="h-3 w-14 rounded bg-[#EFE8DB]" />
+              <div className="mt-2 h-5 w-4/5 rounded bg-[#EFE8DB]" />
+            </div>
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="hf-card px-5 py-10 text-center text-[13.5px] text-[#5C645A]">
+        <p className="border-b border-[#E2DACB] py-10 text-center text-[14px] leading-[1.7] text-[#5C645A]">
           {error ? '칼럼을 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '아직 올라온 칼럼이 없어요.'}
         </p>
       ) : (
-        <ul className="scrollbar-hide -mx-[var(--hf-dashboard-px)] flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-[var(--hf-dashboard-px)] px-[var(--hf-dashboard-px)] pb-6">
-          {items.map((item, index) => (
-            <li key={item.id} className="flex w-[208px] shrink-0 snap-start">
+        <ul className="[&>li]:border-b [&>li]:border-[#E2DACB]">
+          {items.map((item) => (
+            <li key={item.id}>
               <Link
                 href={`/contents/${item.id}`}
-                className="hf-card flex w-full flex-col overflow-hidden transition-opacity hover:opacity-90"
+                className="group flex items-start gap-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <span className="relative block h-[96px] shrink-0 overflow-hidden bg-[#07251F]">
-                  <img
-                    src={item.imageUrl ?? PUBLIC_IMAGES.journalDashboardCardSmall}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                    style={
-                      item.imageUrl
-                        ? undefined
-                        : { objectPosition: FALLBACK_POSITIONS[index % FALLBACK_POSITIONS.length] }
-                    }
-                  />
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-hf-card px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#1E2621]">
-                    {item.category}
-                  </span>
-                </span>
-                <span className="block px-3.5 pb-4 pt-3">
-                  <span className="line-clamp-2 min-h-[42px] break-keep text-[14px] font-semibold leading-[1.5] text-[#1E2621] [overflow-wrap:anywhere]">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] font-bold leading-[1.4] text-[#8A6B2A]">{item.category}</span>
+                  <span className="mt-1 line-clamp-2 break-keep text-[16px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
                     {item.title}
                   </span>
                 </span>
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-hf-s bg-[#EFE8DB] object-cover" />
+                ) : null}
               </Link>
             </li>
           ))}

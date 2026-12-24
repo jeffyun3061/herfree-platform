@@ -13,9 +13,9 @@ type ModalProps = {
   className?: string;
 };
 
-/** 모서리가 각진 커뮤니티 화면에서 여는 창. 안쪽 버튼·선택 칸까지 함께 각지게 한다. */
-export const SQUARE_DIALOG_CLASS =
-  '!rounded-none !shadow-none [&_button]:min-h-11 [&_button]:rounded-none [&_button]:shadow-none [&_input]:accent-primary [&_label:has(input)]:min-h-11 [&_label]:rounded-none [&_textarea]:rounded-none';
+/** 커뮤니티 화면에서 여는 창. 안쪽 버튼·선택 칸까지 화면과 같은 모서리로 맞춘다. */
+export const SOFT_DIALOG_CLASS =
+  '!rounded-b-none !rounded-t-hf-l sm:!rounded-hf-l !shadow-none [&_button]:min-h-11 [&_button]:rounded-hf-m [&_button]:shadow-none [&_input]:accent-primary [&_label:has(input)]:min-h-11 [&_label]:rounded-hf-m [&_textarea]:rounded-hf-m';
 
 export function Modal({ open, title, onClose, children, className }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);

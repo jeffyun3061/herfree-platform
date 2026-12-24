@@ -33,7 +33,7 @@ export function CommentComposer({
   return (
     <div className="mt-6">
       {replyTarget && (
-        <div role="status" className="mb-3 flex min-w-0 items-center justify-between gap-3 bg-[#E9F1EC] pl-3">
+        <div role="status" className="mb-3 flex min-w-0 items-center justify-between gap-3 rounded-hf-m bg-[#E9F1EC] pl-3">
           <p className="min-w-0 truncate text-[14px] text-[#44534B]">
             <span className="mr-2 font-bold text-[#0B3B36]">답글</span>
             <strong className="font-bold text-[#1E2621]">
@@ -68,7 +68,7 @@ export function CommentComposer({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         maxLength={COMMENT_MAX_LENGTH}
-        className="block min-h-[96px] w-full resize-y border border-[#CCC3B2] bg-hf-card px-3 py-3 text-[16px] leading-[1.6] text-[#1E2621] outline-none transition-colors placeholder:text-[#737C73] focus:border-[#0B3B36]"
+        className="block min-h-[96px] w-full resize-y rounded-hf-m border border-[#CCC3B2] bg-hf-card px-3 py-3 text-[16px] leading-[1.6] text-[#1E2621] outline-none transition-colors placeholder:text-[#737C73] focus:border-[#0B3B36]"
       />
       <div className="mt-3 flex min-h-12 items-center justify-between gap-3">
         <div className="min-w-0">{identityControl}</div>
@@ -76,7 +76,7 @@ export function CommentComposer({
           type="button"
           disabled={isSubmitting || !value.trim()}
           onClick={onSubmit}
-          className="min-h-12 shrink-0 !rounded-none !px-6 !font-bold !shadow-none"
+          className="min-h-12 shrink-0 !rounded-hf-m !px-6 !font-bold !shadow-none"
         >
           {replyTarget ? '답글 등록' : isMaskedPost || isConcernPost ? '답변 등록' : '댓글 등록'}
         </Button>

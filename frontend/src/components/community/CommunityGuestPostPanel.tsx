@@ -27,7 +27,7 @@ export function CommunityGuestPostPanel({
 
   return (
     <section
-      className={cn('bg-[#0B3B36] px-5 pb-5 pt-6 text-white', className)}
+      className={cn('rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white', className)}
       aria-labelledby="community-guest-post-lock-title"
     >
       <h2
@@ -53,7 +53,7 @@ export function CommunityGuestPostPanel({
 
       <Link
         href={`/login?from=${loginFrom}`}
-        className="mt-4 flex h-12 items-center justify-center bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        className="mt-4 flex h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
       >
         로그인하고 보기
       </Link>

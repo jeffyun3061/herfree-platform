@@ -36,7 +36,7 @@ function DetailReactionButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-1.5 border px-4 text-[14px] font-bold transition-colors',
+        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-hf-m border px-4 text-[14px] font-bold transition-colors',
         active ? 'border-[#0B3B36] bg-[#E1EFE9] text-[#0B3B36]' : 'border-[#CCC3B2] text-[#1E2621] hover:border-[#0B3B36]',
         disabled && 'cursor-not-allowed opacity-60',
       )}

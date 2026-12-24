@@ -13,7 +13,7 @@ export const EDITOR_FRAME_CLASS = {
 
 const TOOL_CLASS = {
   boxed: { base: 'min-h-11 rounded-lg px-3 text-xs font-bold', on: 'bg-[#0B3B36] text-white', off: 'bg-[#EEF4EF] text-[#0B3B36]', plain: 'bg-[#EEF4EF]' },
-  flat: { base: 'min-h-11 border px-3 text-[14px]', on: 'border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]', off: 'border-[#CCC3B2] font-medium text-[#1E2621]', plain: 'border-[#CCC3B2] font-medium text-[#1E2621]' },
+  flat: { base: 'min-h-11 rounded-hf-s border px-3 text-[14px]', on: 'border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]', off: 'border-[#CCC3B2] font-medium text-[#1E2621]', plain: 'border-[#CCC3B2] font-medium text-[#1E2621]' },
 } as const;
 
 export function CommunityRichEditor({ value, richContent, label, placeholder, onChange, variant = 'boxed' }: Props) {
@@ -73,7 +73,7 @@ export function CommunityRichEditor({ value, richContent, label, placeholder, on
       <button type="button" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()} className={`${toolPlain} disabled:opacity-40`}>되돌리기</button>
       <button type="button" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()} className={`${toolPlain} disabled:opacity-40`}>다시 실행</button>
     </div>
-    {linkOpen && <div className={variant === 'flat' ? 'mb-3 bg-[#E9F1EC] p-3' : 'mb-3 rounded-xl bg-[#EEF4EF] p-3'}>
+    {linkOpen && <div className={variant === 'flat' ? 'mb-3 rounded-hf-m bg-[#E9F1EC] p-3' : 'mb-3 rounded-xl bg-[#EEF4EF] p-3'}>
       <label className="block text-sm" htmlFor="post-link-url">링크 주소</label><input id="post-link-url" type="url" value={linkUrl} maxLength={2048} placeholder="https://…" onChange={(event) => setLinkUrl(event.target.value)} className={`mt-1 h-11 w-full border bg-hf-card px-3 ${variant === 'flat' ? 'border-[#CCC3B2] text-[16px]' : 'rounded-lg border-[#E2D5C2] text-sm'}`} />
       <p className="mt-1 text-xs">먼저 연결할 글자를 선택해 주세요.</p>
       <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold"><button type="button" className="min-h-11" onClick={() => {
