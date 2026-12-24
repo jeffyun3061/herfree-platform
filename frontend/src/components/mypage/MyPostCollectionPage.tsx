@@ -1,9 +1,9 @@
 'use client';
 
 import { LoggedOutFeaturePrompt } from '@/components/auth/LoggedOutFeaturePrompt';
-import { Pagination } from '@/components/common/Pagination';
-import { PostCard, PostCardSkeleton } from '@/components/community/PostCard';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Pagination, PLAIN_PAGINATION_CLASS } from '@/components/common/Pagination';
+import { CommunityPostRow, CommunityPostRowSkeleton } from '@/components/community/CommunityPostRow';
+import { MyPageSubpage } from '@/components/mypage/MyPageSubpage';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -49,40 +49,39 @@ export function MyPostCollectionPage({
         subtitle={subtitle}
         body="로그인하면 내 활동을 안전하게 확인할 수 있어요"
         signupFrom={pathname}
+        backHref="/mypage"
       />
     );
   }
 
   return (
-    <>
-      <PageHeader title={title} showBack backHref="/mypage" />
-      <main className="page-container mypage-subpage mx-auto w-full max-w-app hf-scroll-pad-nav lg:pb-12">
-        <header className="mb-4 px-0.5">
-          <h1 className="hf-display text-[24px] font-extrabold text-[#1E2621] lg:hidden">{title}</h1>
-          <p className="mt-1 text-[12.5px] leading-[1.65] text-[#7C8279]">{subtitle}</p>
-        </header>
-
+    <MyPageSubpage title={title} description={subtitle}>
+      <div className="pt-2">
         {isLoading ? (
-          <div className="space-y-2" aria-label={`${title} 불러오는 중`}>
-            {Array.from({ length: 3 }, (_, index) => (
-              <PostCardSkeleton key={index} />
+          <div role="status" aria-label={`${title} 불러오는 중`}>
+            {[0, 1, 2].map((key) => (
+              <CommunityPostRowSkeleton key={key} />
             ))}
           </div>
         ) : error ? (
-          <ErrorMessage message={error} />
+          <ErrorMessage message={error} className="mt-3 !rounded-hf-m" />
         ) : postPage.content.length === 0 ? (
           <EmptyState title={emptyTitle} description={emptyDescription} />
         ) : (
           <>
-            <div className="community-feed-list">
+            <ul className="[&>li]:border-b [&>li]:border-[#E2DACB] [&>li:last-child]:border-b-0">
               {postPage.content.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <li key={post.id}>
+                  <CommunityPostRow post={post} audience="member" />
+                </li>
               ))}
+            </ul>
+            <div className={PLAIN_PAGINATION_CLASS}>
+              <Pagination page={page} totalPages={postPage.totalPages} onPageChange={setPage} />
             </div>
-            <Pagination page={page} totalPages={postPage.totalPages} onPageChange={setPage} />
           </>
         )}
-      </main>
-    </>
+      </div>
+    </MyPageSubpage>
   );
 }

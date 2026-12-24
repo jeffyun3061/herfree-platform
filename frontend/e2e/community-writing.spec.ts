@@ -69,6 +69,24 @@ test.describe('community writing', () => {
     });
   });
 
+  test('post detail starts the comment section with its count and offers anonymity before submitting', async ({ page }) => {
+    await page.route('**/api/posts/41/comments**', (route) => route.fulfill({ json: { success: true, message: '', data: {
+      content: [{ id: 1, postId: 41, authorNickname: '헤르프리', content: '운영자가 남긴 댓글', isAnonymous: false, parentId: null,
+        isMyComment: false, operatorReply: true, createdAt: '2026-10-11T00:00:00Z' }],
+      totalElements: 23, totalPages: 2, number: 0, size: 20 } } }));
+    await page.goto('/community/posts/41');
+    // 숫자는 이 쪽에 보이는 개수가 아니라 전체 댓글 수다.
+    await expect(page.getByRole('heading', { name: '댓글 23', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^공감/ })).toHaveAttribute('aria-pressed', 'false');
+    const anonymous = page.getByRole('checkbox', { name: '익명으로 작성' });
+    await anonymous.focus();
+    await page.getByLabel('댓글 쓰기', { exact: true }).fill('확인용 댓글');
+    await page.keyboard.press('Tab');
+    await expect(anonymous).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: '댓글 등록' })).toBeFocused();
+  });
+
   for (const viewport of [undefined, { width: 768, height: 1024 }]) {
   test(`editor, preview and published text keep the same wrapping and plain text${viewport ? ' on tablet' : ''}`, async ({ page }, testInfo) => {
     if (viewport) await page.setViewportSize(viewport);

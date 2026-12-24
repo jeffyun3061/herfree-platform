@@ -2,10 +2,10 @@
 
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
-import { HomeNoticeStrip } from '@/components/home/HomeNoticeStrip';
 import { JournalDashboardCard, JournalStartCard } from '@/components/journal/JournalDashboardCard';
 import { MedicalDisclaimer } from '@/components/layout/MedicalDisclaimer';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -29,9 +29,9 @@ function MemberJournalCard() {
 
   if (error) {
     return (
-      <div className="hf-card space-y-3 p-4">
-        <ErrorMessage message={error} />
-        <Button type="button" fullWidth onClick={() => void (consent.error ? consent.refetch() : dashboard.refetch())}>
+      <div className="space-y-3 border-y border-[#E2DACB] py-4 lg:self-start">
+        <ErrorMessage message={error} className="!rounded-hf-m" />
+        <Button type="button" variant="secondary" fullWidth className="!rounded-hf-m !bg-transparent !ring-primary !text-primary !shadow-none" onClick={() => void (consent.error ? consent.refetch() : dashboard.refetch())}>
           개인일지 다시 불러오기
         </Button>
       </div>
@@ -43,7 +43,7 @@ function MemberJournalCard() {
       <div
         role="status"
         aria-label="개인일지 불러오는 중"
-        className="h-[486px] animate-pulse rounded-[24px] bg-[#DDD5C5]"
+        className="h-[486px] lg:h-auto lg:min-h-[486px] animate-pulse rounded-hf-l bg-[#DDD5C5]"
       />
     );
   }
@@ -78,11 +78,11 @@ export function MemberHomePage() {
   const { data: posts, isLoading, error } = useHomeCommunityPosts();
 
   return (
-    <div className="mx-auto w-full max-w-app bg-hf-page">
-      <ScreenHeader inset="narrow" />
-      <div className="hf-dashboard-x flex flex-col gap-12 pb-5 pt-2">
-        <div>
-          <h1 className="mb-3 break-keep px-1.5 text-[15px] leading-[1.5] text-[#4A514B]">
+    <div className="mx-auto w-full max-w-app bg-hf-page lg:max-w-none lg:bg-transparent">
+      <ScreenHeader className="lg:hidden" />
+      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:p-0">
+        <div className="lg:contents">
+          <h1 className="mb-3 lg:col-span-2 lg:mb-0 lg:mt-2 break-keep text-[16px] leading-[1.5] text-[#4A514B]">
             {user?.nickname ? (
               <>
                 <strong className="font-bold text-[#1E2621]">{user.nickname}</strong>님,{' '}
@@ -90,23 +90,29 @@ export function MemberHomePage() {
             ) : null}
             오늘 컨디션은 어떠세요?
           </h1>
-          <MemberJournalCard />
-          <div className="mt-4 empty:mt-0">
-            <HomeNoticeStrip post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
+          <div className="lg:flex lg:flex-col lg:self-stretch">
+            <div className="lg:grid lg:flex-1">
+              <MemberJournalCard />
+            </div>
+            <CommunityNoticeLine post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
           </div>
         </div>
-        <HomeCommunitySection
-          audience="member"
-          posts={posts ?? []}
-          isLoading={isLoading}
-          hasError={Boolean(error)}
-        />
-        <div>
-          <HomeColumnPreview />
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7">
+          <HomeCommunitySection
+            audience="member"
+            posts={posts ?? []}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">
+            <HomeColumnPreview />
+          </div>
           <HomeFooterLinks />
           <MedicalDisclaimer
             compact
-            className="mt-5 rounded-[14px] border-0 bg-[#F5EFDF] px-4 py-3.5 text-[12px] leading-[1.65] text-[#755A22]"
+            className="mt-5 !rounded-hf-m !border-0 !bg-[#F5EFDF] !text-[12px]"
           />
         </div>
       </div>

@@ -108,14 +108,10 @@ for (const width of [320, 390, 768, 1280]) {
     expect(await tab.evaluate(element=>element.scrollHeight<=element.clientHeight)).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     const row=page.locator('.community-feed-row').first();
-    const tag=row.locator('.community-feed-tag');
     const title=row.locator('.community-feed-row__title');
     await expect(title).toBeVisible();
-    const tagBox=await tag.boundingBox();
-    const titleBox=await title.boundingBox();
-    expect(tagBox).not.toBeNull();
-    expect(titleBox).not.toBeNull();
-    expect(Math.abs(tagBox!.y-titleBox!.y)).toBeLessThan(12);
+    // 한 게시판만 볼 때는 줄마다 같은 게시판 이름을 되풀이하지 않는다.
+    await expect(row.locator('.community-feed-tag')).toHaveCount(0);
     if(process.env.UI_CAPTURE) await page.screenshot({path:`test-results/community-${width}.png`,fullPage:true});
     await expect(tab).toHaveAttribute('aria-pressed','true');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -133,6 +129,15 @@ test('mixed-board mobile feed remains readable with several posts',async({page})
   await page.goto('/community');
   // 공지 3개는 위쪽 공지 줄로 올라가고 목록에는 나머지만 남는다.
   await expect(page.locator('.community-feed-row__title')).toHaveCount(titles.length-3);
+  // 여러 게시판이 섞인 전체 목록에서는 게시판 이름이 제목 바로 위에 같은 시작선으로 놓인다.
+  const firstRow=page.locator('.community-feed-row').first();
+  const tagBox=await firstRow.locator('.community-feed-tag').boundingBox();
+  const titleBox=await firstRow.locator('.community-feed-row__title').boundingBox();
+  expect(tagBox).not.toBeNull();
+  expect(titleBox).not.toBeNull();
+  expect(Math.abs(tagBox!.x-titleBox!.x)).toBeLessThan(1);
+  expect(titleBox!.y-(tagBox!.y+tagBox!.height)).toBeGreaterThanOrEqual(0);
+  expect(titleBox!.y-(tagBox!.y+tagBox!.height)).toBeLessThan(12);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   const lastRow=await page.locator('.community-feed-row').last().boundingBox();
