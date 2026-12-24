@@ -2,14 +2,14 @@ import { PUBLIC_IMAGES } from '@/domain/assets/static';
 import type { RelapseProgress } from '@/domain/journal/homeSummary';
 import { cn } from '@/lib/cn';
 
-/** 사진 배경 일지 카드의 틀 — 비회원 예시 카드와 회원 카드가 같이 쓴다. */
+/** 사진 배경 일지 면의 틀 — 비회원 예시와 회원 홈이 같이 쓴다. 홈에서 가장 진한 면은 이 한 곳뿐이다. */
 
 export type JournalCardTone = 'calm' | 'prodrome' | 'symptom';
 
 const TONE: Record<JournalCardTone, { dot: string; overlay: string }> = {
   calm: {
     dot: '#8AD4B8',
-    overlay: 'linear-gradient(180deg, rgba(7,37,31,.62) 0%, rgba(7,37,31,.42) 42%, rgba(7,37,31,.76) 78%, #07251F 100%)',
+    overlay: 'linear-gradient(180deg, rgba(7,37,31,.66) 0%, rgba(7,37,31,.58) 42%, rgba(7,37,31,.76) 78%, #07251F 100%)',
   },
   prodrome: {
     dot: '#F0B27A',
@@ -43,7 +43,7 @@ export function JournalPhotoCard({
   return (
     <section
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-[24px] bg-[#07251F] text-white shadow-[0_26px_52px_-30px_rgba(7,37,31,.65)]',
+        'w-full min-w-0 overflow-hidden rounded-hf-l bg-[#07251F] text-white',
         className,
       )}
     >
@@ -51,7 +51,7 @@ export function JournalPhotoCard({
         <img
           src={PUBLIC_IMAGES.journalDashboardCard}
           srcSet={`${PUBLIC_IMAGES.journalDashboardCardSmall} 750w, ${PUBLIC_IMAGES.journalDashboardCard} 1125w`}
-          sizes="(min-width: 430px) 398px, 100vw"
+          sizes="(min-width: 430px) 390px, 100vw"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
         />
@@ -59,12 +59,12 @@ export function JournalPhotoCard({
         <div className="relative flex min-h-[196px] flex-col justify-between gap-6 px-5 pb-3.5 pt-[18px]">
           {top}
           <div>
-            <p className="flex items-center gap-2 text-[12.5px] font-semibold">
+            <p className="flex items-center gap-2 text-[12px] font-medium">
               <span className="h-2 w-2 rounded-full" style={{ background: TONE[tone].dot }} aria-hidden />
               오늘 상태
             </p>
-            <StatusTitle className="hf-display mt-1 text-[28px] font-bold leading-[1.35]">{statusTitle}</StatusTitle>
-            <p className="mt-1 break-keep text-[13px] leading-[1.5] text-white/90">{statusDetail}</p>
+            <StatusTitle className="hf-display mt-1 break-keep text-[28px] font-bold leading-[1.35]">{statusTitle}</StatusTitle>
+            <p className="mt-1 break-keep text-[14px] leading-[1.5] text-white/90">{statusDetail}</p>
           </div>
         </div>
       </div>
@@ -83,10 +83,10 @@ export function RelapseProgressBar({ progress }: { progress: RelapseProgress }) 
       </p>
       {percent != null ? (
         <div className="mt-2 flex items-center" aria-hidden>
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
             <div className="h-full rounded-full bg-[#8AD4B8]" style={{ width: `${percent}%` }} />
           </div>
-          <span className="-ml-0.5 h-[18px] w-[2px] rounded-full bg-[#F0C778]" />
+          <span className="-ml-0.5 h-4 w-[2px] rounded-full bg-[#F0C778]" />
         </div>
       ) : null}
       {startLabel || endLabel ? (
@@ -106,8 +106,8 @@ export function JournalMetricRow({ metrics }: { metrics: JournalMetric[] }) {
     <dl className="grid grid-cols-4 gap-1 text-center">
       {metrics.map((metric) => (
         <div key={metric.label} className="flex flex-col-reverse">
-          <dt className="mt-1.5 whitespace-nowrap text-[11px] text-white/75">{metric.label}</dt>
-          <dd className="text-[20px] font-extrabold leading-none">
+          <dt className="mt-1.5 whitespace-nowrap text-[12px] tracking-[-0.04em] max-[359px]:text-[11px] text-white/75">{metric.label}</dt>
+          <dd className="text-[18px] font-bold leading-none">
             {metric.value}
             {metric.value === '-' ? null : (
               <span className="ml-0.5 text-[12px] font-medium text-white/75">{metric.unit}</span>

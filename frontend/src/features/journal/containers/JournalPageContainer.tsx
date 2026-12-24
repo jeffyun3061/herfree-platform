@@ -14,6 +14,7 @@ import { JournalSummaryPanel, type PrecursorState } from '@/components/journal/J
 import { JournalTabBar, type JournalTabId } from '@/components/journal/JournalTabBar';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
+import { SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { formatJournalWeekday, todayJournalDate } from '@/domain/journal/calendar';
 import { buildJournalExample } from '@/domain/journal/journalExample';
@@ -56,16 +57,17 @@ function GuestJournalExample() {
     <div className="pb-[calc(var(--hf-scroll-pad-nav)+5.5rem)]">
       <ScreenHeader
         title="개인일지"
+        titleClassName="!text-[32px] !font-bold"
         subtitle={
           <span className="flex items-center justify-between gap-3">
             <span>로그인하면 내 기록으로 바뀌어요</span>
-            <span className="shrink-0 rounded-full bg-[#F6E7C8] px-2.5 py-1 text-[11px] font-bold text-[#8A6420]">예시 화면</span>
+            <span className="shrink-0 text-[12px] font-bold text-[#8A6420]">예시 화면</span>
           </span>
         }
       />
-      <div className="hf-page-x space-y-3">
+      <div className="hf-page-x space-y-3 pt-3">
         <JournalTabBar active="insights" onChange={(tab) => tab !== 'insights' && router.push(loginFor(tab))} />
-        <p className="px-1 text-[12px] text-[#8A8F86]">가상 기록으로 만든 예시예요. 실제 회원의 기록이 아니에요.</p>
+        <p className="text-[12px] text-[#666D64]">가상 기록으로 만든 예시예요. 실제 회원의 기록이 아니에요.</p>
         <JournalSummaryPanel
           example
           today={example.today}
@@ -81,14 +83,14 @@ function GuestJournalExample() {
         className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)]"
         style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
       >
-        <div className="flex items-center gap-3 rounded-[18px] bg-[#0B3B36] py-3.5 pl-5 pr-3.5 text-white shadow-[0_18px_36px_-18px_rgba(7,37,31,.8)]">
+        <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
           <p className="min-w-0 flex-1">
-            <span className="block text-[14.5px] font-bold">내 일지 무료로 시작하기</span>
+            <span className="block text-[16px] font-bold">내 일지 무료로 시작하기</span>
             <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>
           </p>
           <AuthEntryLink
             href={`/signup?from=${encodeURIComponent('/journal')}`}
-            className="shrink-0 rounded-[12px] bg-[#FFFDF8] px-4 py-2.5 text-[13.5px] font-bold text-[#0B3B36]"
+            className="flex min-h-11 shrink-0 items-center rounded-hf-m bg-hf-card px-4 text-[14px] font-bold text-primary"
           >
             시작하기
           </AuthEntryLink>
@@ -105,9 +107,9 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
 
   if (lookup.error) {
     return (
-      <div className="hf-card px-5 py-8 text-center">
+      <div className="py-10 text-center">
         <ErrorMessage message={lookup.error} />
-        <button type="button" onClick={() => void lookup.refetch()} className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]">
+        <button type="button" onClick={() => void lookup.refetch()} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
           다시 불러오기
         </button>
       </div>
@@ -133,7 +135,7 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="pt-2">
       {error ? <ErrorMessage message={error} /> : null}
       <JournalRecordForm
         targetDate={today}
@@ -142,11 +144,11 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
         isSubmitting={isSubmitting}
         onSave={handleSave}
         renderHeader={({ isEditMode }) => (
-          <p className="flex items-baseline justify-between px-1">
-            <span className="text-[15px] font-bold text-[#1E2621]" suppressHydrationWarning>
+          <p className="flex items-baseline justify-between gap-3 border-b border-[#CCC3B2] pb-3">
+            <span className="text-[18px] font-bold text-[#1E2621]" suppressHydrationWarning>
               {formatMonthDayKo(today)} {formatJournalWeekday(today)}요일
             </span>
-            <span className="text-[12px] text-[#8A8F86]">{isEditMode ? '오늘 기록 수정' : '하루 1분이면 충분해요'}</span>
+            <span className="text-[12px] text-[#666D64]">{isEditMode ? '오늘 기록 수정' : '하루 1분이면 충분해요'}</span>
           </p>
         )}
       />
@@ -161,12 +163,12 @@ function SummaryTab({ enabled }: { enabled: boolean }) {
 
   if (dashboard.error || summary.error) {
     return (
-      <div className="hf-card px-5 py-8 text-center">
+      <div className="py-10 text-center">
         <ErrorMessage message={dashboard.error ?? summary.error ?? ''} />
         <button
           type="button"
           onClick={() => void Promise.all([dashboard.refetch(), summary.refetch()])}
-          className="mt-3 min-h-10 rounded-xl border border-[#E2DACB] px-4 text-[13px] font-semibold text-[#44534B]"
+          className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
         >
           다시 불러오기
         </button>
@@ -176,8 +178,8 @@ function SummaryTab({ enabled }: { enabled: boolean }) {
   if (!dashboard.data || !summary.data) {
     return (
       <div className="space-y-3" role="status" aria-label="요약 불러오는 중">
-        <div className="h-[200px] animate-pulse rounded-[22px] bg-[#E8DFD2]" />
-        <div className="hf-card h-[240px] animate-pulse" />
+        <div className="h-[200px] animate-pulse rounded-hf-l bg-[#E8DFD2]" />
+        <div className="h-[240px] animate-pulse rounded-hf-l bg-[#F1EBDF]" />
       </div>
     );
   }
@@ -258,8 +260,8 @@ function MemberJournal() {
 
   return (
     <>
-      <ScreenHeader title="개인일지" subtitle="나만 볼 수 있는 기록이에요" />
-      <div className={activeTab === 'records' ? 'hf-page-x space-y-3 pb-[4.5rem]' : 'hf-page-x space-y-3'}>
+      <ScreenHeader title="개인일지" titleClassName="!text-[32px] !font-bold" subtitle="나만 볼 수 있는 기록이에요" />
+      <div className="hf-page-x space-y-3 pt-3">
         {consent.statisticsError ? (
           <HealthStatisticsSaveNotice message={consent.statisticsError} onClose={consent.clearStatisticsError} />
         ) : null}
@@ -289,7 +291,7 @@ function MemberJournal() {
             <JournalTabBar active={activeTab} onChange={setActiveTab} />
 
             {saveMessage ? (
-              <p role="status" className="rounded-xl bg-journal-success/15 px-4 py-2.5 text-[12px] font-medium text-journal-success">
+              <p role="status" className="rounded-hf-m bg-[#E6F1EC] px-4 py-3 text-[14px] font-medium text-[#0B3B36]">
                 {saveMessage}
               </p>
             ) : null}
@@ -307,6 +309,16 @@ function MemberJournal() {
                 onFilterChange={setHistoryFilter}
                 onCalendarMonthChange={setCalendarMonth}
                 onRetry={() => void monthly.refetch()}
+                todayAction={
+                  <button
+                    type="button"
+                    onClick={() => router.push('/record')}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m border border-primary text-[16px] font-bold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <PencilIcon className="h-[17px] w-[17px]" />
+                    {hasTodayRecord ? '오늘 기록 수정' : '오늘 기록하기'}
+                  </button>
+                }
                 onCreateForDate={(date) => router.push(`/record?date=${date}`)}
                 onEdit={handleEdit}
                 onDelete={setDeleteTargetId}
@@ -318,23 +330,9 @@ function MemberJournal() {
         )}
       </div>
 
-      {journalEnabled && activeTab === 'records' ? (
-        <button
-          type="button"
-          onClick={() => router.push('/record')}
-          className="fixed z-30 flex h-[50px] items-center gap-1.5 rounded-full bg-[#0B3B36] px-5 text-[14.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(11,59,54,.65)] transition-transform hover:scale-[1.03] active:scale-95"
-          style={{
-            bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)',
-            right: 'max(1.25rem, calc((100vw - 430px) / 2 + 1.25rem))',
-          }}
-        >
-          <PencilIcon className="h-4 w-4 text-[#F0C778]" />
-          {hasTodayRecord ? '오늘 기록 수정' : '오늘 기록하기'}
-        </button>
-      ) : null}
-
       <ConfirmModal
         open={deleteTargetId !== null}
+        className={SOFT_DIALOG_CLASS}
         title="기록 영구 삭제"
         message="이 날짜의 건강 기록을 서버에서 완전히 삭제할까요? 메모·증상 내용은 복구할 수 없으며, 본인 계정에서만 삭제됩니다."
         confirmLabel="삭제"

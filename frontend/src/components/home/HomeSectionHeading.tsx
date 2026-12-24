@@ -7,26 +7,25 @@ type HomeSectionHeadingProps = {
   href?: string;
 };
 
+/** 홈 구역 제목. 아래 선이 목록의 시작을 알린다. */
 export function HomeSectionHeading({ title, description, note, href }: HomeSectionHeadingProps) {
   return (
-    <div className="mb-3 px-1.5">
+    <div className="border-b border-[#CCC3B2] pb-2.5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="hf-display text-[20px] font-extrabold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">
-          {title}
-        </h2>
+        <h2 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">{title}</h2>
         {href ? (
           <Link
             href={href}
             aria-label={`${title} 전체보기`}
-            className="-my-2 -mr-1.5 flex min-h-11 shrink-0 items-center px-1.5 text-[13px] font-medium text-[#15695E]"
+            className="-my-2 flex min-h-11 shrink-0 items-center pl-3 text-[14px] font-medium text-[#15695E] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
-            전체보기 ›
+            전체보기
           </Link>
         ) : note ? (
-          <span className="shrink-0 text-[12px] text-[#757C73]">{note}</span>
+          <span className="shrink-0 text-[12px] text-[#666D64]">{note}</span>
         ) : null}
       </div>
-      {description ? <p className="mt-1 text-[13px] leading-[1.6] text-[#5C645A]">{description}</p> : null}
+      {description ? <p className="mt-1 text-[14px] leading-[1.6] text-[#5C645A]">{description}</p> : null}
     </div>
   );
 }

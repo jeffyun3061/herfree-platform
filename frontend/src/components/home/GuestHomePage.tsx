@@ -16,15 +16,14 @@ export function GuestHomePage() {
 
   return (
     <div className="mx-auto w-full max-w-app bg-hf-page">
-      <ScreenHeader inset="narrow" />
-      <div className="hf-dashboard-x flex flex-col gap-12 pb-5 pt-2">
+      <ScreenHeader />
+      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2">
         <div>
           <GuestJournalExampleCard />
-          <p className="mt-3 flex min-h-5 items-center gap-2 px-1.5 text-[13px] text-[#5C645A]">
+          <p className="mt-3 min-h-5 text-[14px] text-[#5C645A]">
             {memberCount > 0 ? (
               <>
-                <span className="h-2 w-2 rounded-full bg-[#4DB891]" aria-hidden />
-                {memberCount.toLocaleString('ko-KR')}명이 함께하고 있어요
+                <strong className="font-bold text-primary">{memberCount.toLocaleString('ko-KR')}명</strong>이 함께하고 있어요
               </>
             ) : null}
           </p>

@@ -39,6 +39,16 @@ export function formatRelativeTime(isoString: string): string {
   return formatDate(isoString);
 }
 
+/** 커뮤니티 목록용 — 일주일 안은 `3시간 전`, 그보다 오래되면 `12.06` */
+export function formatFeedTime(isoString: string, now = new Date()): string {
+  const diffMinutes = Math.floor((now.getTime() - new Date(isoString).getTime()) / (1000 * 60));
+  if (diffMinutes < 1) return '방금 전';
+  if (diffMinutes < 60) return `${diffMinutes}분 전`;
+  if (diffMinutes < 60 * 24) return `${Math.floor(diffMinutes / 60)}시간 전`;
+  if (diffMinutes < 60 * 24 * 7) return `${Math.floor(diffMinutes / (60 * 24))}일 전`;
+  return formatShortDate(isoString, now);
+}
+
 /** 영상·칼럼 목록용 — 주·개월 단위 상대 시각 */
 export function formatRelativeTimeMedia(isoString: string): string {
   const diffMs = Date.now() - new Date(isoString).getTime();

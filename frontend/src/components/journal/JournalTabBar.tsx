@@ -18,7 +18,7 @@ type JournalTabBarProps = {
 export function JournalTabBar({ active, onChange }: JournalTabBarProps) {
   return (
     <nav
-      className="mx-auto grid w-full max-w-app grid-cols-3 rounded-[14px] bg-[#EBE2D1] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.55)]"
+      className="mx-auto grid w-full max-w-app grid-cols-3 rounded-hf-m bg-[#EBE2D1] p-1"
       aria-label="개인일지 메뉴"
     >
       {TABS.map((tab) => (
@@ -28,10 +28,10 @@ export function JournalTabBar({ active, onChange }: JournalTabBarProps) {
           aria-pressed={active === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            'rounded-[0.65rem] py-2 text-[13px] font-semibold transition-colors',
+            'min-h-11 rounded-hf-s text-[14px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
             active === tab.id
-              ? 'bg-[#0B3B36] text-white shadow-[0_8px_18px_-14px_rgba(11,59,54,.9)]'
-              : 'text-[#8A9089] hover:text-[#1E2621]',
+              ? 'bg-primary font-bold text-white'
+              : 'text-[#5C645A] hover:text-[#1E2621]',
           )}
         >
           {tab.label}
