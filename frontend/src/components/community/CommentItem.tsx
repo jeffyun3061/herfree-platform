@@ -4,6 +4,9 @@ import { formatRelativeTime } from '@/domain/common/format';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 
+const ACTION_CLASS = 'min-h-11 !rounded-none !px-2 !text-[14px] !font-medium';
+const MUTED_ACTION_CLASS = `${ACTION_CLASS} !text-[#5C645A]`;
+
 type CommentItemProps = {
   comment: Comment;
   parent?: Comment;
@@ -38,35 +41,26 @@ export function CommentItem({
       id={`comment-${comment.id}`}
       tabIndex={-1}
       className={cn(
-        'flex min-w-0 scroll-mt-20 gap-2 rounded-xl py-2.5 transition-colors focus:bg-[#EDF4F0]',
-        isReplyTarget && 'bg-[#EDF4F0] ring-1 ring-inset ring-[#BFD2C8]',
+        '-mx-2 min-w-0 scroll-mt-20 px-2 transition-colors focus:bg-[#EDF4F0]',
+        parent ? 'pb-1 pt-3' : 'pb-2 pt-4',
+        isReplyTarget && 'bg-[#EDF4F0]',
       )}
     >
-      <span
-        className={cn(
-          'flex shrink-0 items-center justify-center rounded-full bg-[#EDF2EC] text-[13px]',
-          parent ? 'h-6 w-6' : 'h-7 w-7',
-        )}
-        aria-hidden
-      >
-        🌙
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-[7px]">
-          <span className="min-w-0 break-words text-[13px] font-semibold text-[#2C342E]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="min-w-0 break-words text-[14px] font-bold text-[#1E2621]">
             {displayAuthorNickname(comment.authorNickname)}
           </span>
           {comment.operatorReply && (
-            <span className="rounded-full bg-[#E1F5EE] px-2 py-0.5 text-[10px] font-bold text-[#0B3B36]">운영자 답변</span>
+            <span className="text-[12px] font-bold text-[#15695E]">운영자 답변</span>
           )}
-          <time dateTime={comment.createdAt} className="text-[12px] text-[#627169]">
+          <time dateTime={comment.createdAt} className="text-[12px] text-[#666D64]">
             {formatRelativeTime(comment.createdAt)}
           </time>
         </div>
         {parent ? (
           <button
             type="button"
-            className="min-h-9 max-w-full break-words rounded-sm text-left text-xs font-semibold text-primary underline decoration-[#A3B7AA] underline-offset-2"
+            className="min-h-11 max-w-full break-words text-left text-[12px] font-medium text-[#15695E] underline decoration-[#A3B7AA] underline-offset-2"
             onClick={() => {
               const target = document.getElementById(`comment-${parent.id}`);
               target?.focus({ preventScroll: true });
@@ -76,31 +70,31 @@ export function CommentItem({
             {displayAuthorNickname(parent.authorNickname)}님에게 답글
           </button>
         ) : comment.parentId !== null && (
-          <p className="mt-0.5 text-xs text-[#627169]">답글 · 원댓글은 이 페이지에서 볼 수 없어요</p>
+          <p className="mt-1 text-[12px] text-[#666D64]">답글 · 원댓글은 이 페이지에서 볼 수 없어요</p>
         )}
-        <p className="mt-1 whitespace-pre-wrap text-[14.5px] leading-[1.7] text-[#3E4A42] [overflow-wrap:anywhere]">
+        <p className={cn('whitespace-pre-wrap break-keep text-[16px] leading-[1.7] text-[#2C342E] [overflow-wrap:anywhere]', !parent && 'mt-1')}>
           {comment.content}
         </p>
         {hasActions && (
-          <div className="-ml-2 mt-0.5 flex flex-wrap items-center gap-0.5">
+          <div className="-ml-2 flex flex-wrap items-center gap-x-1">
             {isLoggedIn && onReply && (
               <Button
                 variant="ghost"
                 size="sm"
                 aria-pressed={isReplyTarget}
-                className={cn('min-h-11', isReplyTarget && 'bg-[#DCEAE3] text-[#0B3B36]')}
+                className={isReplyTarget ? `${ACTION_CLASS} !font-bold` : MUTED_ACTION_CLASS}
                 onClick={() => onReply(comment.id)}
               >
                 {isReplyTarget ? '선택됨' : '답글'}
               </Button>
             )}
             {canReport && onReport && (
-              <Button variant="ghost" size="sm" className="min-h-11" onClick={() => onReport(comment.id)}>
+              <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS} onClick={() => onReport(comment.id)}>
                 신고
               </Button>
             )}
             {canHide && (
-              <Button variant="ghost" size="sm" className="min-h-11" onClick={() => onHide(comment.id)}>
+              <Button variant="ghost" size="sm" className={MUTED_ACTION_CLASS} onClick={() => onHide(comment.id)}>
                 숨김
               </Button>
             )}
@@ -108,7 +102,7 @@ export function CommentItem({
               <Button
                 variant="ghost"
                 size="sm"
-                className="min-h-11 text-red-700"
+                className={`${ACTION_CLASS} !text-red-700`}
                 onClick={() => onDelete(comment.id)}
               >
                 삭제
@@ -116,7 +110,6 @@ export function CommentItem({
             )}
           </div>
         )}
-      </div>
     </article>
   );
 }

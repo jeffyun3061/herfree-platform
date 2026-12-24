@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ReportCreateInput, ReportTargetType } from '@/domain/report/types';
 import { REPORT_REASONS } from '@/domain/report/types';
 import { useReport } from '@/hooks/useReport';
-import { Modal } from '@/components/ui/Modal';
+import { Modal, SQUARE_DIALOG_CLASS } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -37,7 +37,7 @@ export function ReportModal({ open, onClose, targetType, targetId }: ReportModal
   };
 
   return (
-    <Modal open={open} title="신고하기" onClose={handleClose}>
+    <Modal open={open} title="신고하기" onClose={handleClose} className={SQUARE_DIALOG_CLASS}>
       {done ? (
         <div className="space-y-4 text-center">
           <p className="text-sm text-cream-foreground">신고가 접수되었습니다. 검토 후 조치하겠습니다.</p>
