@@ -9,9 +9,10 @@ export const NAV_ITEMS = [
 export const DESKTOP_NAV_ITEMS = [
   { href: '/', label: '홈' },
   { href: '/community', label: '커뮤니티' },
-  { href: '/contents', label: '칼럼' },
   { href: '/journal', label: '개인일지' },
+  { href: '/contents', label: '칼럼' },
   { href: '/videos', label: '영상' },
+  { href: '/qna', label: 'FAQ' },
 ] as const;
 
 export const HIDE_NAV_PATHS = [
@@ -51,6 +52,22 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/mypage',
   '/inquiry',
 ] as const;
+
+const HIDE_DESKTOP_HEADER_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password', '/auth', '/admin'] as const;
+
+/** PC(1024px 이상) 상단 메뉴. 폰의 하단 메뉴를 대신하므로 로그인·관리자 화면을 뺀 모든 화면에 보인다. */
+export function shouldShowDesktopHeader(pathname: string): boolean {
+  return !HIDE_DESKTOP_HEADER_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+export type DesktopLayout = 'panel' | 'narrow' | 'split';
+
+/** PC에서 본문을 얹는 면. narrow는 폰 폭 화면, split은 화면이 직접 목록과 옆 칸을 나눈다. */
+export function getDesktopLayout(pathname: string): DesktopLayout {
+  if (isCommunityListRoute(pathname)) return 'split';
+  if (pathname === '/' || ['/journal', '/record'].some((p) => pathname === p || pathname.startsWith(`${p}/`))) return 'narrow';
+  return 'panel';
+}
 
 export function shouldShowBottomNav(pathname: string): boolean {
   if (HIDE_NAV_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {

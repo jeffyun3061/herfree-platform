@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 
 /** 직접 입력 칸·메모 칸. 16px보다 작으면 아이폰이 화면을 확대한다. */
 export const RECORD_INPUT_CLASS =
-  'rounded-hf-m border border-[#CCC3B2] bg-hf-card px-3.5 text-[16px] text-[#1E2621] outline-none placeholder:text-[#757C73] focus:border-primary';
+  'break-keep rounded-hf-m border border-[#CCC3B2] bg-hf-card px-3.5 text-[16px] text-[#1E2621] outline-none placeholder:text-[#757C73] focus:border-primary';
 
 const choiceTone = (selected: boolean) =>
   selected

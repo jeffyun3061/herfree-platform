@@ -32,7 +32,7 @@ test('even an authorized author cannot share a private inquiry', async ({ page }
 test('guest direct URLs offer login without private data', async ({ page }) => {
   await fixture(page, false, 404); await page.goto('/community/posts/11');
   await expect(page.getByRole('heading', { name: '로그인이 필요하거나 글을 볼 수 없습니다' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /로그인/ }).first()).toHaveAttribute('href', /\/login\?from=/);
+  await expect(page.getByRole('main').getByRole('link', { name: /로그인/ }).first()).toHaveAttribute('href', /\/login\?from=/);
   await expect(page.getByText('private-fixture-body')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '게시글 공유' })).toHaveCount(0);
 });
@@ -100,5 +100,5 @@ test('signed-in non-owners get an unavailable message and home link', async ({ p
 test('server outages are not mistaken for missing login', async ({ page }) => {
   await fixture(page, false, 503); await page.goto('/community/posts/11');
   await expect(page.getByText('요청을 처리할 수 없습니다.')).toBeVisible();
-  await expect(page.getByRole('link', { name: /로그인/ })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: /로그인/ })).toHaveCount(0);
 });

@@ -7,8 +7,7 @@
  *
  * 디렉터리:
  * - public/brand/              로고 PNG
- * - public/assets/           SUIT Variable woff2 (로드: src/styles/fonts/suit-variable.css)
- * - public/fonts/suit/       SUIT 정적 woff2 (폴백)
+ * - public/fonts/noto-sans-kr/  본문 글꼴 (로드: src/styles/fonts/noto-sans-kr.css)
  * - public/images/             홈·대시보드 배경
  * - public/icons/journal/record/  일지 PNG 아이콘
  * - public/icons/journal/      일지 SVG (clipboard 등)
