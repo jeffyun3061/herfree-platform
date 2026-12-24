@@ -87,7 +87,10 @@ async function memberFixtures(page: Page) {
       stressLevel: 'LOW', supplementTaken: true, exerciseDone: false, medicationStatus: 'NORMAL', memo: '', mood: null, createdAt: `${day}T00:00:00Z`, updatedAt: `${day}T00:00:00Z`,
     };
     let data: unknown = null;
-    if (url.pathname === '/api/users/me') data = { id: 1, nickname: '회원', email: 'fixture@example.invalid', role: 'USER', status: 'ACTIVE' };
+    if (url.pathname === '/api/users/me/activity') data = { totalPosts: 12, symptomPosts: 0, receivedReactions: 34, bookmarkCount: 5, lastPostAt: null, memberSince: '2026-01-01T00:00:00Z' };
+    else if (url.pathname === '/api/users/me/account') data = { passwordChangeAvailable: true };
+    else if (url.pathname === '/api/users/me/posts') data = { ...paged([post(1, 'FREE'), { ...post(2, 'PRIVATE_CONSULT'), title: '내 문의', staffReplied: false }]), totalPages: 2 };
+    else if (url.pathname === '/api/users/me') data = { id: 1, nickname: '회원', email: 'fixture@example.invalid', role: 'USER', status: 'ACTIVE' };
     else if (url.pathname.includes('consent')) data = { agreed: true, agreedAt: '2026-01-01T00:00:00Z' };
     else if (url.pathname === '/api/boards') data = [];
     else if (url.pathname === '/api/posts') data = paged(Array.from({ length: 6 }, (_, i) => post(i + 1, 'FREE')));
@@ -201,4 +204,85 @@ test('home shows a picture for every column, with a default picture when none wa
     expect((await box(links.nth(0).locator('img'))).x).toBeGreaterThanOrEqual(title.x + title.width);
     expect(await noSideScroll(page)).toBe(true);
   }
+});
+
+test('mypage splits into two columns on wide screens and stacks on phones', async ({ page }) => {
+  await memberFixtures(page);
+  const section = (name: string) => page.getByRole('region', { name, exact: true });
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/mypage');
+  await expect(section('내 활동').getByRole('link', { name: /받은 공감/ })).toContainText('34');
+  const stats = page.getByLabel('내 숫자');
+  await expect(stats).toContainText('12개');
+  expect((await box(section('내 활동'))).x).toBeGreaterThan((await box(stats)).x + (await box(stats)).width);
+  expect((await box(section('도움'))).y).toBe((await box(section('설정'))).y);
+  expect(await noSideScroll(page)).toBe(true);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await box(section('내 활동'))).y).toBeGreaterThan((await box(stats)).y);
+    expect((await box(section('도움'))).y).toBeGreaterThan((await box(section('설정'))).y);
+    expect((await box(page.getByRole('button', { name: '회원탈퇴' }))).height).toBeGreaterThanOrEqual(44);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
+
+test('mypage inner screens keep one title and a back button at every width', async ({ page }) => {
+  await memberFixtures(page);
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [path, title] of [['/mypage/posts', '내가 쓴 글'], ['/mypage/account', '회원정보 수정'], ['/mypage/consent', '개인정보 · 동의 관리']] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText([title]);
+      await expect(page.getByRole('button', { name: '뒤로 가기' })).toHaveCount(1);
+      expect(await noSideScroll(page)).toBe(true);
+    }
+  }
+  // PC에서는 두 묶음이 나란히, 폰에서는 위아래로 온다.
+  for (const [path, first, second] of [['/mypage/account', '닉네임 변경', '비밀번호 변경'], ['/mypage/consent', '개인일지 건강정보 처리', '건강정보 통계 활용']] as const) {
+    await page.goto(path);
+    const [left, right] = [first, second].map((name) => page.getByRole('region', { name, exact: true }));
+    await expect(right).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 800 });
+    expect((await box(right)).x).toBeGreaterThan((await box(left)).x + (await box(left)).width);
+    await page.setViewportSize({ width: 390, height: 800 });
+    expect((await box(right)).y).toBeGreaterThan((await box(left)).y + (await box(left)).height);
+  }
+  await page.goto('/mypage/posts');
+  for (const name of ['다음 페이지', '2']) {
+    const target = await box(page.getByRole('button', { name, exact: true }));
+    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+  }
+  await expect(page.getByRole('listitem').filter({ hasText: '내 문의' })).toContainText('답변 대기');
+  await expect(page.getByRole('navigation', { name: '페이지 이동' })).toBeVisible();
+  await page.getByRole('button', { name: '뒤로 가기' }).click();
+  await expect(page).toHaveURL(/\/mypage$/);
+});
+
+test('guests can go back from every mypage inner screen', async ({ page }) => {
+  await guestFixtures(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/mypage/posts', '/mypage/account', '/mypage/consent']) {
+      await page.goto(path);
+      await expect(page.getByRole('link', { name: '로그인하기' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await page.getByRole('button', { name: '뒤로 가기' }).click();
+      await expect(page).toHaveURL(/\/mypage$/);
+    }
+  }
+});
+
+test('page numbers never overlap the arrows on the narrowest phone', async ({ page }) => {
+  await memberFixtures(page);
+  await page.route('**/api/users/me/posts?**', (route) => route.fulfill({ json: { success: true, data: { ...paged([post(1, 'FREE')]), totalPages: 10 } } }));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/mypage/posts');
+  const nav = page.getByRole('navigation', { name: '페이지 이동' });
+  await nav.getByRole('button', { name: '5', exact: true }).click();
+  await expect(nav.getByRole('button', { name: '5', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByText('...')).toHaveCount(2);
+  const boxes = await nav.getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+  expect(boxes).toHaveLength(9);
+  boxes.slice(1).forEach((current, index) => expect(current.left).toBeGreaterThanOrEqual(boxes[index].right - 0.1));
+  expect(await noSideScroll(page)).toBe(true);
 });

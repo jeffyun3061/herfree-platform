@@ -38,6 +38,7 @@ export const HIDE_SHELL_HEADER_PATHS = [
   '/community/write',
   '/community/search',
   '/inquiry/write',
+  '/mypage',
   '/consult',
   '/consult/write',
 ] as const;
@@ -49,7 +50,6 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/videos',
   '/journal',
   '/qna',
-  '/mypage',
   '/inquiry',
 ] as const;
 
@@ -65,7 +65,7 @@ export type DesktopLayout = 'panel' | 'wide' | 'split';
 /** PC에서 본문을 얹는 면. wide는 넓은 한 면, split은 화면이 직접 면을 나눈다. */
 export function getDesktopLayout(pathname: string): DesktopLayout {
   if (pathname === '/' || isCommunityListRoute(pathname)) return 'split';
-  if (pathname === '/journal') return 'wide';
+  if (pathname === '/journal' || pathname === '/mypage') return 'wide';
   return 'panel';
 }
 

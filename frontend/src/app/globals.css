@@ -436,11 +436,6 @@ body {
     @apply px-4 py-6 lg:max-w-none lg:px-4 lg:py-6;
   }
 
-  /* 마이페이지 하위 화면은 본화면과 같은 PC 폭(760px)에 맞춘다. */
-  .app-phone-shell .page-container.mypage-subpage {
-    @apply lg:max-w-[760px];
-  }
-
   .app-phone-shell .page-container.home-dashboard-screen {
     @apply px-0 py-0;
   }
@@ -834,14 +829,6 @@ body {
 
   .mypage-profile-card {
     @apply mx-4 mt-3.5 flex items-center gap-3.5 rounded-2xl bg-[#0B3B36] px-[18px] py-5;
-  }
-
-  .mypage-menu-card {
-    @apply overflow-hidden rounded-[18px] border border-[#E7DFD2] bg-hf-card shadow-[0_1px_2px_rgba(20,30,25,.04),0_14px_30px_-24px_rgba(20,30,25,.22)];
-  }
-
-  .mypage-menu-row {
-    @apply flex items-center justify-between border-t border-[#F2ECE1] px-[17px] py-[15px] first:border-t-0;
   }
 
   .journal-wizard-progress {

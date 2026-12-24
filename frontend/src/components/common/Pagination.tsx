@@ -1,5 +1,12 @@
 import { cn } from '@/lib/cn';
 
+/** 선으로 나눈 화면에서 쓰는 모양. 감싸는 요소에 붙인다. */
+export const PLAIN_PAGINATION_CLASS = [
+  '[&_nav]:!rounded-none [&_nav]:!border-x-0 [&_nav]:!border-b-0 [&_nav]:!border-[#E2DACB] [&_nav]:!bg-transparent [&_nav]:!px-0 [&_nav]:!shadow-none',
+  '[&_button]:!h-11 [&_button]:!rounded-hf-s [&_button]:!shadow-none [&_nav_div]:!gap-0',
+  '[&_nav>div>button]:min-[375px]:!w-11 [&_.pagination-number]:min-w-6 [&_.pagination-number]:max-w-11 [&_.pagination-number]:flex-1 [&_.pagination-number]:text-[14px] [&_[aria-current=page]]:font-bold [&_[aria-current=page]]:text-[#0B3B36] [&_[aria-current=page]]:underline [&_[aria-current=page]]:underline-offset-4',
+].join(' ');
+
 type PaginationProps = {
   page: number;
   totalPages: number;
