@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo } from 'react';
 import type { Board } from '@/domain/board/types';
 import { COMMUNITY_ALL_TAB_LABEL, getCommunityBoardTabLabel } from '@/domain/board/privateBoard';
+import { UnderlineTabs, useTabScroller } from '@/components/ui/UnderlineTabs';
 import { cn } from '@/lib/cn';
 
 type BoardTabBarProps = {
@@ -11,70 +12,42 @@ type BoardTabBarProps = {
   onSelect: (boardId: number | null) => void;
   showAllTab?: boolean;
   disabled?: boolean;
+  /** underline: 커뮤니티 목록 위 밑줄 탭. 좁은 화면에서는 끝을 흐리고 작은 화살표를 겹친다. */
+  variant?: 'pill' | 'underline';
 };
 
 function normalizeBoardLabel(board: Board) {
   return getCommunityBoardTabLabel(board.boardType) ?? board.name.replace(/게시판|방/g, '').trim();
 }
 
-export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = false, disabled = false }: BoardTabBarProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const scrollerId = useId();
-  const selectedTabRef = useRef<HTMLButtonElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const hasOverflow = canScrollLeft || canScrollRight;
+export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = false, disabled = false, variant = 'pill' }: BoardTabBarProps) {
   const tabs = useMemo(() => [
-    ...(showAllTab ? [{ boardId: null, label: COMMUNITY_ALL_TAB_LABEL }] : []),
-    ...boards.map((board) => ({ boardId: board.id, label: normalizeBoardLabel(board) })),
+    ...(showAllTab ? [{ key: null, label: COMMUNITY_ALL_TAB_LABEL }] : []),
+    ...boards.map((board) => ({ key: board.id, label: normalizeBoardLabel(board) })),
   ], [boards, showAllTab]);
 
-  const updateScrollButtons = useCallback(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    setCanScrollLeft(scroller.scrollLeft > 2);
-    setCanScrollRight(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2);
-  }, []);
+  if (variant === 'underline') {
+    return (
+      <UnderlineTabs
+        tabs={tabs}
+        selectedKey={selectedBoardId}
+        onSelect={(key) => onSelect(key as number | null)}
+        label="게시판 카테고리"
+        itemName="게시판"
+        disabled={disabled}
+      />
+    );
+  }
+  return <BoardPills tabs={tabs} selectedBoardId={selectedBoardId} onSelect={onSelect} disabled={disabled} />;
+}
 
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    updateScrollButtons();
-    const observer = new ResizeObserver(updateScrollButtons);
-    observer.observe(scroller);
-    // 글꼴이 늦게 적용되면 탭 폭이 바뀌므로 한 번 더 잰다.
-    let active = true;
-    void document.fonts?.ready.then(() => {
-      if (active) updateScrollButtons();
-    });
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [tabs, updateScrollButtons]);
+type BoardPillsProps = Pick<BoardTabBarProps, 'selectedBoardId' | 'onSelect' | 'disabled'> & {
+  tabs: { key: number | null; label: string }[];
+};
 
-  useLayoutEffect(() => {
-    const selected = selectedTabRef.current;
-    const scroller = scrollerRef.current;
-    if (!selected || !scroller) return;
-
-    // Position the active tab before paint, including on route changes.
-    const offset = selected.getBoundingClientRect().left - scroller.getBoundingClientRect().left;
-    scroller.scrollTo({
-      left: scroller.scrollLeft + offset - (scroller.clientWidth - selected.offsetWidth) / 2,
-      behavior: 'instant',
-    });
-    updateScrollButtons();
-  }, [selectedBoardId, tabs, updateScrollButtons, hasOverflow]);
-
-  const scrollTabs = (direction: -1 | 1) => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    scroller.scrollBy({
-      left: direction * Math.max(scroller.clientWidth * 0.7, 160),
-      behavior: 'instant',
-    });
-  };
+function BoardPills({ tabs, selectedBoardId, onSelect, disabled }: BoardPillsProps) {
+  const scrollerId = useId();
+  const { scrollerRef, selectedTabRef, canScrollLeft, canScrollRight, hasOverflow, update, scrollTabs } = useTabScroller(selectedBoardId, tabs);
 
   const renderArrow = (direction: -1 | 1, available: boolean) => available ? (
     <button
@@ -94,21 +67,21 @@ export function BoardTabBar({ boards, selectedBoardId, onSelect, showAllTab = fa
       <div
         id={scrollerId}
         ref={scrollerRef}
-        onScroll={updateScrollButtons}
+        onScroll={update}
         className="community-tabs-scroll flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-2 py-1"
         role="group"
         aria-label="게시판 카테고리"
       >
         {tabs.map((tab) => {
-          const active = tab.boardId === selectedBoardId;
+          const active = tab.key === selectedBoardId;
           return (
             <button
-              key={tab.boardId ?? 'all'}
+              key={tab.key ?? 'all'}
               ref={active ? selectedTabRef : undefined}
               type="button"
               aria-pressed={active}
               disabled={disabled}
-              onClick={() => onSelect(tab.boardId)}
+              onClick={() => onSelect(tab.key)}
               className={cn(
                 'min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-semibold leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-default',
                 active

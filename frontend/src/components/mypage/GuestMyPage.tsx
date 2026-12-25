@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { CalendarIcon, PencilIcon } from '@/components/home/HomeIcons';
+import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { MyPageHero } from '@/components/mypage/MyPageHero';
+import { MyPageSection } from '@/components/mypage/MyPageMenu';
 import { BookmarkIcon, SproutIcon } from '@/components/mypage/MyPageIcons';
 
 const BENEFITS = [
@@ -22,55 +24,49 @@ const FOOTER_LINKS = [
 export function GuestMyPage() {
   const from = encodeURIComponent('/mypage');
   return (
-    <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-[760px] lg:pb-10">
-      <MyPageHero
-        avatar={<SproutIcon className="h-7 w-7" />}
-        title="헤르프리에 오신 걸 환영해요"
-        subtitle="익명 · 무료 · 나만 보는 기록"
-      />
+    <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-none">
+      <ScreenHeader title="마이페이지" titleClassName="!text-[32px] !font-bold" />
+      <div className="hf-page-x flex flex-col gap-9 pt-4 lg:grid lg:grid-cols-2 lg:gap-x-14 lg:pt-6">
+        <MyPageHero
+          avatar={<SproutIcon className="h-7 w-7" />}
+          title="헤르프리에 오신 걸 환영해요"
+          subtitle="익명 · 무료 · 나만 보는 기록"
+        >
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <AuthEntryLink
+              href={`/signup?from=${from}`}
+              className="flex min-h-12 items-center justify-center rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary transition-opacity hover:opacity-90 max-[359px]:text-[14px]"
+            >
+              무료로 회원가입
+            </AuthEntryLink>
+            <AuthEntryLink
+              href={`/login?from=${from}`}
+              className="flex min-h-12 items-center justify-center rounded-hf-m border border-white/40 px-2 text-[16px] font-bold text-white transition-colors hover:bg-white/10 max-[359px]:text-[14px]"
+            >
+              로그인
+            </AuthEntryLink>
+          </div>
+          <p className="mt-3 break-keep text-center [text-wrap:balance] text-[12px] leading-[1.6] text-white/75">
+            카카오·네이버·구글 계정은 로그인 화면에서 바로 시작할 수 있어요
+          </p>
+        </MyPageHero>
 
-      <div className="hf-page-x">
-        <section className="hf-card mt-4 px-5 py-5" aria-labelledby="guest-mypage-benefits">
-          <h2 id="guest-mypage-benefits" className="text-[15px] font-bold text-[#1E2621]">
-            가입하면 여기에 모여요
-          </h2>
-          <p className="mt-1 text-[12.5px] text-[#6B7268]">가입은 이메일로, 활동은 닉네임으로 해요.</p>
-          <ul className="mt-3">
+        <MyPageSection title="가입하면 여기에 모여요">
+          <ul>
             {BENEFITS.map((item) => (
-              <li key={item.label} className="flex items-center gap-3 border-t border-[#F2ECE1] py-3 first:border-t-0">
-                <span className="text-[#1E2621]">{item.icon}</span>
-                <span className="min-w-0 flex-1 text-[13.5px] text-[#2B332E]">{item.label}</span>
-                <span className="shrink-0 text-[11.5px] text-[#6B7268]">{item.where}</span>
+              <li key={item.label} className="flex min-h-14 items-center gap-3.5 border-b border-[#E2DACB] py-3.5">
+                <span className="shrink-0 text-[#15695E]" aria-hidden>{item.icon}</span>
+                <span className="min-w-0 flex-1 break-keep text-[16px] text-[#1E2621]">{item.label}</span>
+                <span className="shrink-0 text-[12px] text-[#666D64]">{item.where}</span>
               </li>
             ))}
           </ul>
-        </section>
+          <p className="mt-3 text-[14px] text-[#5C645A]">가입은 이메일로, 활동은 닉네임으로 해요.</p>
+        </MyPageSection>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <AuthEntryLink
-            href={`/signup?from=${from}`}
-            className="flex min-h-[50px] items-center justify-center rounded-[14px] bg-[#0B3B36] px-3 text-[14.5px] font-bold text-white"
-          >
-            무료로 회원가입
-          </AuthEntryLink>
-          <AuthEntryLink
-            href={`/login?from=${from}`}
-            className="flex min-h-[50px] items-center justify-center rounded-[14px] border border-[#D9D0C0] bg-hf-card px-3 text-[14.5px] font-bold text-[#0B3B36]"
-          >
-            로그인
-          </AuthEntryLink>
-        </div>
-        <p className="mt-3 text-center text-[12px] leading-[1.6] text-[#6B7268]">
-          카카오·네이버·구글 계정은 로그인 화면에서 바로 시작할 수 있어요
-        </p>
-
-        <nav className="mt-4 flex justify-center gap-1" aria-label="도움 링크">
+        <nav className="flex justify-center gap-1 lg:col-span-2" aria-label="도움 링크">
           {FOOTER_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex min-h-9 items-center px-2.5 text-[12px] text-[#6B7268] hover:text-[#2B332E]"
-            >
+            <Link key={link.href} href={link.href} className="flex min-h-11 items-center px-3 text-[14px] text-[#5C645A] hover:text-[#1E2621]">
               {link.label}
             </Link>
           ))}

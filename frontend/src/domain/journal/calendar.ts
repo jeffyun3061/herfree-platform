@@ -69,6 +69,15 @@ export function formatJournalDayNumber(value: string): string {
   return date ? String(date.day) : value;
 }
 
+/** 기준일이 든 주의 월요일부터 일요일까지. */
+export function buildJournalWeekDays(anchorDate: string): string[] {
+  const anchor = parseIsoDate(anchorDate) ?? parseIsoDate(todayJournalDate())!;
+  const sinceMonday = (toLocalDate(anchor).getDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, index) =>
+    toIsoDate(new Date(anchor.year, anchor.month - 1, anchor.day - sinceMonday + index, 12)),
+  );
+}
+
 export function buildJournalMonthDays(anchorDate: string): string[] {
   const anchor = parseIsoDate(anchorDate) ?? parseIsoDate(todayJournalDate())!;
   const lastDay = new Date(anchor.year, anchor.month, 0).getDate();

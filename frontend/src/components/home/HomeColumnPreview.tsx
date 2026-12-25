@@ -1,14 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { ColumnImage } from '@/components/content/ColumnListParts';
 import { HomeSectionHeading } from '@/components/home/HomeSectionHeading';
-import { PUBLIC_IMAGES } from '@/domain/assets/static';
 import { useContentList } from '@/hooks/useContents';
+import { cn } from '@/lib/cn';
 
-/** 사진이 없는 칼럼끼리 같은 그림으로 보이지 않게 자리를 바꿔 쓴다. */
-const FALLBACK_POSITIONS = ['50% 15%', '20% 45%', '80% 60%', '50% 85%'] as const;
+// 폰은 화면 끝까지 이어지는 가로 넘기기, PC는 네 장이 한 줄.
+const LIST_CLASS =
+  '-mx-[var(--hf-page-px)] mt-4 flex gap-3 overflow-x-auto px-[var(--hf-page-px)] pb-1 [scroll-padding-inline:var(--hf-page-px)] [scroll-snap-type:x_mandatory] [@media(pointer:coarse)]:[scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-5';
+const CARD_CLASS = 'aspect-[4/5] w-[76%] max-w-[320px] shrink-0 snap-start lg:w-auto lg:max-w-none';
 
-export function HomeColumnPreview({ maxItems = 6 }: { maxItems?: number }) {
+/** 칼럼. 큰 사진 위에 제목을 얹고 옆으로 넘겨 본다. */
+export function HomeColumnPreview({ maxItems = 4 }: { maxItems?: number }) {
   const { contentPage, isLoading, error } = useContentList(undefined, maxItems);
   const items = contentPage.content.slice(0, maxItems);
 
@@ -16,41 +20,30 @@ export function HomeColumnPreview({ maxItems = 6 }: { maxItems?: number }) {
     <section aria-label="칼럼">
       <HomeSectionHeading title="칼럼" href="/contents" />
       {isLoading ? (
-        <div className="flex gap-2.5 overflow-hidden" role="status" aria-label="칼럼 불러오는 중">
-          {[0, 1].map((key) => (
-            <div key={key} className="hf-card h-[168px] w-[208px] shrink-0 animate-pulse" />
+        <div role="status" aria-label="칼럼 불러오는 중" className={cn(LIST_CLASS, 'overflow-x-hidden')}>
+          {[0, 1, 2, 3].map((key) => (
+            <div key={key} className={cn(CARD_CLASS, 'animate-pulse rounded-hf-l bg-[#EFE8DB]')} />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="hf-card px-5 py-10 text-center text-[13.5px] text-[#5C645A]">
+        <p className="border-b border-[#E2DACB] py-10 text-center text-[14px] leading-[1.7] text-[#5C645A]">
           {error ? '칼럼을 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '아직 올라온 칼럼이 없어요.'}
         </p>
       ) : (
-        <ul className="scrollbar-hide -mx-[var(--hf-dashboard-px)] flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-[var(--hf-dashboard-px)] px-[var(--hf-dashboard-px)] pb-6">
-          {items.map((item, index) => (
-            <li key={item.id} className="flex w-[208px] shrink-0 snap-start">
+        <ul className={LIST_CLASS}>
+          {items.map((item) => (
+            <li key={item.id} className={CARD_CLASS}>
               <Link
                 href={`/contents/${item.id}`}
-                className="hf-card flex w-full flex-col overflow-hidden transition-opacity hover:opacity-90"
+                className="group relative flex h-full items-end overflow-hidden rounded-hf-l bg-[#2B3A34] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-[#FFFDF8]"
               >
-                <span className="relative block h-[96px] shrink-0 overflow-hidden bg-[#07251F]">
-                  <img
-                    src={item.imageUrl ?? PUBLIC_IMAGES.journalDashboardCardSmall}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                    style={
-                      item.imageUrl
-                        ? undefined
-                        : { objectPosition: FALLBACK_POSITIONS[index % FALLBACK_POSITIONS.length] }
-                    }
-                  />
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-hf-card px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#1E2621]">
-                    {item.category}
-                  </span>
+                <span className="absolute inset-0">
+                  <ColumnImage content={item} lazy />
                 </span>
-                <span className="block px-3.5 pb-4 pt-3">
-                  <span className="line-clamp-2 min-h-[42px] break-keep text-[14px] font-semibold leading-[1.5] text-[#1E2621] [overflow-wrap:anywhere]">
+                {/* 밝은 사진에서도 흰 글자가 읽히도록 글자 뒤는 늘 어둡게 둔다. */}
+                <span className="relative block w-full bg-[linear-gradient(to_top,rgba(10,20,17,.86)_0,rgba(10,20,17,.62)_calc(100%-72px),transparent_100%)] px-5 pb-5 pt-[72px] text-white">
+                  <span className="block text-[12px] font-bold leading-[1.4]">{item.category}</span>
+                  <span className="mt-1.5 line-clamp-3 break-keep text-[20px] font-bold leading-[1.4] tracking-[-0.02em] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline lg:text-[18px]">
                     {item.title}
                   </span>
                 </span>
