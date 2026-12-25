@@ -92,6 +92,16 @@ export function getBoardTagClass(boardType: string): string {
   return BOARD_TAG_CLASSES[boardType] ?? DEFAULT_BOARD_TAG_CLASS;
 }
 
+/** 배경 없이 글자색만으로 게시판을 구분할 때 */
+const BOARD_LABEL_CLASSES: Record<string, string> = {
+  ANONYMOUS_QUESTION: 'text-[#15695E]',
+  RELATIONSHIP: 'text-[#A2452F]',
+};
+
+export function getBoardLabelClass(boardType: string): string {
+  return BOARD_LABEL_CLASSES[boardType] ?? 'text-[#6B5B3E]';
+}
+
 export function findBoardByType(boards: Board[], boardType: BoardType): Board | undefined {
   return boards.find((board) => board.boardType === boardType);
 }
