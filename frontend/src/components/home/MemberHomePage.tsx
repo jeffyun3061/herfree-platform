@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine';
+import { HomeCheckCard } from '@/components/home/HomeCheckCard';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import { HomeDailyQuotes } from '@/components/home/HomeDailyQuotes';
@@ -114,6 +115,7 @@ export function MemberHomePage() {
             hasError={Boolean(error)}
           />
         </div>
+        <HomeCheckCard className="lg:col-span-2" />
         <div className="pc-panel lg:col-span-2 lg:px-8 lg:pb-7 lg:pt-6">
           <HomeQuestionPills />
         </div>

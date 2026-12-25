@@ -2,6 +2,7 @@
 
 import { GuestJournalExampleCard } from '@/components/home/GuestJournalExampleCard';
 import { GuestJournalTryForm } from '@/components/home/GuestJournalTryForm';
+import { HomeCheckCard } from '@/components/home/HomeCheckCard';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import { HomeDailyQuotes } from '@/components/home/HomeDailyQuotes';
@@ -42,6 +43,7 @@ export function GuestHomePage() {
             hasError={Boolean(error)}
           />
         </div>
+        <HomeCheckCard className="lg:col-span-2 lg:row-start-5" />
         <div className="pc-panel lg:col-start-2 lg:row-start-4 lg:px-8 lg:pb-7 lg:pt-6">
           <HomeQuestionPills />
         </div>
