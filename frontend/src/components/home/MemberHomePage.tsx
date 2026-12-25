@@ -6,6 +6,8 @@ import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine'
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
+import { HomeQuestionPills } from '@/components/home/HomeQuestionPills';
+import { HomeWeekStrip } from '@/components/home/HomeWeekStrip';
 import { JournalDashboardCard, JournalStartCard } from '@/components/journal/JournalDashboardCard';
 import { MedicalDisclaimer } from '@/components/layout/MedicalDisclaimer';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -43,7 +45,7 @@ function MemberJournalCard() {
       <div
         role="status"
         aria-label="개인일지 불러오는 중"
-        className="h-[486px] lg:h-auto lg:min-h-[486px] animate-pulse rounded-hf-l bg-[#DDD5C5]"
+        className="h-[618px] lg:h-auto lg:min-h-[618px] animate-pulse rounded-hf-l bg-[#DDD5C5]"
       />
     );
   }
@@ -51,12 +53,17 @@ function MemberJournalCard() {
   const hasNoRecord = !todayRecord && !lastRelapseDate && relapseFreeDays === 0;
   if (hasNoRecord) return <JournalStartCard needsConsent={false} onStart={recordDaily} />;
   return (
-    <JournalDashboardCard
-      dashboard={dashboard.data}
-      summary={summary.data}
-      onRecordDaily={recordDaily}
-      onRecordRelapse={() => router.push('/record?type=relapse')}
-    />
+    <div className="flex flex-col gap-4">
+      <HomeWeekStrip days={dashboard.data.timelineDays} />
+      <div className="lg:grid lg:flex-1">
+        <JournalDashboardCard
+          dashboard={dashboard.data}
+          summary={summary.data}
+          onRecordDaily={recordDaily}
+          onRecordRelapse={() => router.push('/record?type=relapse')}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -95,9 +102,12 @@ export function MemberHomePage() {
               <MemberJournalCard />
             </div>
             <CommunityNoticeLine post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
+            <div className="pc-panel mt-9 lg:mt-6 lg:px-8 lg:pb-7 lg:pt-6">
+              <HomeQuestionPills />
+            </div>
           </div>
         </div>
-        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7">
+        <div className="pc-panel lg:self-stretch lg:px-8 lg:pb-8 lg:pt-7">
           <HomeCommunitySection
             audience="member"
             posts={posts ?? []}

@@ -350,3 +350,44 @@ test('FAQ topics scroll sideways on phones, and clearing a search brings the que
     expect(await noSideScroll(page)).toBe(true);
   }
 });
+
+test('home shows this week, and each past day opens its own record', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T03:00:00Z')); // 목요일 낮 12시(한국)
+  await memberFixtures(page);
+  const timelineDays = Array.from({ length: 14 }, (_, index) => {
+    const date = new Date(Date.UTC(2026, 11, 11 + index)).toISOString().slice(0, 10);
+    return { date, recorded: date !== '2026-12-23', hadSymptoms: date === '2026-12-22', hasProdromal: false, sleepDeficit: false, highStress: false, medicationMissed: false };
+  });
+  await page.route('**/api/journal/dashboard', (route) => route.fulfill({ json: { success: true, message: 'ok', data: { relapseFreeDays: 3, lastRelapseDate: '2026-12-21', todayRecord: null, recentRelapses: [], timelineDays } } }));
+  const week = page.getByRole('region', { name: '이번 주 기록' });
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(week.getByText('이번 주 3일 기록했어요')).toBeVisible();
+    await expect(week.getByRole('listitem')).toHaveCount(7);
+    await expect(week.getByRole('link')).toHaveCount(4);
+    await expect(week.getByRole('link', { name: '12월 24일 목요일 오늘, 기록함' })).toHaveAttribute('aria-current', 'date');
+    await expect(week.getByRole('link', { name: '12월 22일 화요일, 증상 기록함' })).toBeVisible();
+    for (const link of await week.getByRole('link').all()) {
+      expect((await box(link)).height).toBeGreaterThanOrEqual(44);
+      expect((await box(link)).width).toBeGreaterThanOrEqual(44);
+    }
+    expect(await noSideScroll(page)).toBe(true);
+  }
+  await week.getByRole('link', { name: '12월 23일 수요일, 기록 없음' }).click();
+  await expect(page).toHaveURL(/\/record\?date=2026-12-23$/);
+});
+
+test('question pills on home open the answer in FAQ for guests and members', async ({ page }) => {
+  await guestFixtures(page);
+  for (const [index, width] of [390, 1280].entries()) {
+    if (index === 1) await memberFixtures(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const pills = page.getByRole('region', { name: '많이 찾는 질문' });
+    await expect(pills.getByRole('link')).toHaveCount(4);
+    for (const link of await pills.getByRole('link').all()) expect((await box(link)).height).toBeGreaterThanOrEqual(44);
+    await pills.getByRole('link', { name: '완치가 가능한가요?' }).click();
+    await expect(page.locator('#faq-0-3')).toHaveAttribute('open', '');
+  }
+});
