@@ -3,6 +3,7 @@ import {
   addJournalMonths,
   buildJournalMonthCalendar,
   buildJournalMonthDays,
+  buildJournalWeekDays,
   formatJournalDateTitle,
   formatJournalWeekday,
 } from '@/domain/journal/calendar';
@@ -22,6 +23,14 @@ describe('journal calendar', () => {
     expect(calendar).toHaveLength(42);
     expect(calendar.filter((cell) => cell.date !== null)).toHaveLength(31);
     expect(addJournalMonths('2026-01-01', -1)).toBe('2025-12-01');
+  });
+
+  it('builds a Monday-to-Sunday week across month and year ends', () => {
+    expect(buildJournalWeekDays('2026-12-31')).toEqual([
+      '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03',
+    ]);
+    expect(buildJournalWeekDays('2026-12-27')[0]).toBe('2026-12-21');
+    expect(buildJournalWeekDays('2026-12-28')[0]).toBe('2026-12-28');
   });
 
   it('formats an ISO date by calendar parts', () => {

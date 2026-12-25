@@ -29,7 +29,8 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { isStaff } from '@/domain/user/types';
 import { getErrorMessage } from '@/lib/api/client';
 import * as adminApi from '@/lib/api/admin';
-import { Modal } from '@/components/ui/Modal';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { Modal, SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { CommunityContentEditor } from '@/components/community/CommunityContentEditor';
 import { parseRichContent } from '@/domain/post/richContent';
 import type { PostVisibility } from '@/domain/post/types';
@@ -348,10 +349,10 @@ function WritePostForm() {
   const boardPickerDisabled = isEditMode || lockedPrivateBoard;
   const saving = isSubmitting || isAdminSubmitting || isImageUploading;
   const scopeDescription = isConcernWrite
-    ? '목록과 공유 미리보기에 제목이 표시될 수 있어요. 본문과 댓글은 로그인 후 볼 수 있어요.'
+    ? '목록과 공유 미리보기에 제목이 표시될 수 있어요.\n본문과 댓글은 로그인 후 볼 수 있어요.'
     : visibility === 'PUBLIC'
-      ? '비회원에게 제목이 표시될 수 있어요. 본문을 보려면 로그인해야 해요.'
-      : '목록은 회원에게 표시돼요. 링크를 공유하면 비회원에게도 제목이 표시될 수 있어요.';
+      ? '비회원에게 제목이 표시될 수 있어요.\n본문을 보려면 로그인해야 해요.'
+      : '목록은 회원에게 표시돼요.\n링크를 공유하면 비회원에게도 제목이 표시될 수 있어요.';
   const authorDescription = isConcernWrite || isAnonymous ? '익명' : '내 닉네임';
   const saveDraft = () => {
     if (!draftKey || isMaskedWrite) return;
@@ -369,11 +370,11 @@ function WritePostForm() {
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[720px] flex-col pb-6 hf-subpage-top">
-      <header className="mx-4 mb-4 grid grid-cols-[1fr_auto_1fr] items-center border-b border-[#E6DFD2] pb-2">
-        <Link href={backHref} aria-label="뒤로 가기" className="flex h-11 w-11 items-center justify-center rounded-lg text-[24px] text-primary hover:bg-primary/5">
-          ‹
+      <header className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center border-b border-[#E2DACB] pb-2">
+        <Link href={backHref} aria-label="뒤로 가기" className="-ml-3 flex h-11 w-11 items-center justify-center text-[#1E2621]">
+          <ChevronRightIcon className="h-5 w-5 rotate-180" />
         </Link>
-        <h1 className="text-[17px] font-bold text-ink">{writeTitle}</h1>
+        <h1 className="text-[18px] font-bold text-[#1E2621]">{writeTitle}</h1>
       </header>
 
       <form
@@ -383,11 +384,11 @@ function WritePostForm() {
           event.preventDefault();
           void submitPost();
         }}
-        className="flex flex-1 flex-col gap-3 px-4"
+        className="flex flex-1 flex-col px-5"
       >
-        {isSymptomBoard && !isEditMode && <SymptomBoardRedirectBanner />}
-        <section aria-labelledby="write-board-heading" className="rounded-2xl border border-[#E6DFD2] bg-[#FFFEFA] p-4">
-          <h2 id="write-board-heading" className="mb-2 text-[15px] font-bold text-ink">게시판 선택</h2>
+        {isSymptomBoard && !isEditMode && <div className="pt-5"><SymptomBoardRedirectBanner /></div>}
+        <section aria-labelledby="write-board-heading" className="pt-5">
+          <h2 id="write-board-heading" className="text-[14px] font-bold text-[#1E2621]">게시판 선택</h2>
           <BoardTabBar
             boards={writableBoards}
             selectedBoardId={boardId}
@@ -399,20 +400,21 @@ function WritePostForm() {
               setValidationError(null);
             }}
             disabled={boardPickerDisabled || saving}
+            variant="underline"
           />
           {isConcernWrite && (
-            <p className="mt-2 rounded-lg bg-[#EDF4F0] px-3 py-2 text-[13px] text-[#263B32]">
-              닉네임을 숨겨 고민을 나눌 수 있어요. 제목은 비회원에게도 보일 수 있어요.
+            <p className="mt-3 break-keep text-[14px] leading-[1.6] text-[#44534B]">
+              닉네임을 숨겨 고민을 나눌 수 있어요. <br />제목은 비회원에게도 보일 수 있어요.
             </p>
           )}
         </section>
 
-        {isSecretStoryWrite && <SecretStoryBoardBanner />}
+        {isSecretStoryWrite && <SecretStoryBoardBanner className="mt-4" />}
 
-        <section aria-label="제목과 본문 입력" className="rounded-2xl border border-[#E6DFD2] bg-[#FFFEFA] p-4">
+        <section aria-label="제목과 본문 입력" className="pt-5">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="title" className="text-[15px] font-bold text-ink">제목 <span className="text-xs font-medium text-muted">필수</span></label>
-            <button type="button" onClick={() => setTipsOpen(true)} className="min-h-10 rounded-lg px-2 text-[13px] font-semibold text-primary hover:bg-primary/5">
+            <label htmlFor="title" className="text-[14px] font-bold text-[#1E2621]">제목 <span className="text-[12px] font-medium text-[#666D64]">필수</span></label>
+            <button type="button" onClick={() => setTipsOpen(true)} className="min-h-11 text-[14px] font-medium text-[#0B3B36] underline underline-offset-4">
               글쓰기 예시
             </button>
           </div>
@@ -426,9 +428,9 @@ function WritePostForm() {
             placeholder={titlePlaceholder}
             aria-describedby="community-title-count"
             aria-invalid={titleOverLimit || undefined}
-            className="w-full rounded-[10px] border border-[#CCC7BB] bg-hf-card px-3 py-2.5 text-[16px] text-ink placeholder:text-[#737C73] focus-visible:outline-primary"
+            className="w-full rounded-none border-0 border-b border-[#CCC3B2] bg-transparent px-0 pb-3 pt-1 text-[18px] font-bold text-[#1E2621] outline-none transition-colors placeholder:font-medium placeholder:text-[#737C73] focus:border-[#0B3B36]"
           />
-          <p id="community-title-count" className={`mt-1 text-right text-xs ${titleOverLimit ? 'text-red-700' : 'text-muted'}`}>
+          <p id="community-title-count" className={`mt-1 text-right text-[12px] ${titleOverLimit ? 'text-red-700' : 'text-[#666D64]'}`}>
             {titleOverLimit && `제목을 ${titleMaxLength}자 이내로 줄여 주세요. `}
             {title.length} / {titleMaxLength}
           </p>
@@ -440,6 +442,7 @@ function WritePostForm() {
               onChange={updateContent}
               onRichChange={updateContent}
               placeholder={contentPlaceholder}
+              variant="flat"
             />
           </div>
 
@@ -458,13 +461,13 @@ function WritePostForm() {
         </section>
 
         {!isMaskedWrite && (
-          <section aria-label="공개 및 작성자 설정" className="rounded-2xl border border-[#E6DFD2] bg-[#FFFEFA] p-4">
+          <section aria-label="공개 및 작성자 설정" className="mt-6 border-t border-[#E2DACB] pt-5">
             {isConcernWrite ? (
               <>
-                <h2 className="text-[15px] font-bold text-ink">공개 범위 · 익명 고민</h2>
-                <div className="mt-2 rounded-xl bg-[#EDF4F0] p-3 text-[13px] leading-relaxed text-[#263B32]">
+                <h2 className="text-[14px] font-bold text-[#1E2621]">공개 범위 · 익명 고민</h2>
+                <div className="mt-2 break-keep rounded-hf-m bg-[#E9F1EC] px-4 pb-1 pt-3 text-[14px] leading-[1.6] text-[#263B32]">
                   <p className="font-bold">닉네임 비공개로 작성됩니다.</p>
-                  <p>{scopeDescription}</p>
+                  <p className="whitespace-pre-line">{scopeDescription}</p>
                   {!isEditMode && (
                     <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2">
                       <input ref={disclosureRef} type="checkbox" checked={publicDisclosureAccepted} onChange={(event) => { setPublicDisclosureAccepted(event.target.checked); setValidationError(null); }} className="h-4 w-4 shrink-0 accent-primary" />
@@ -477,13 +480,13 @@ function WritePostForm() {
               <>
                 {!isEditMode && (
                   <fieldset>
-                    <legend className="text-[15px] font-bold text-ink">공개 범위</legend>
+                    <legend className="text-[14px] font-bold text-[#1E2621]">공개 범위</legend>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {([
                         ['PUBLIC', '전체 공개', '제목은 공개될 수 있고 본문은 로그인 후'],
                         ['MEMBERS_ONLY', '회원 공개', '목록은 회원에게만 표시'],
                       ] as const).map(([value, label, hint]) => (
-                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-xl border border-[#CCC7BB] bg-hf-card p-3 has-[:checked]:border-primary has-[:checked]:bg-[#EDF4F0]">
+                        <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-hf-m border border-[#CCC3B2] p-3 has-[:checked]:border-[#0B3B36] has-[:checked]:bg-[#E9F1EC]">
                           <input
                             type="radio"
                             name="post-visibility"
@@ -493,16 +496,16 @@ function WritePostForm() {
                             className="mt-1 h-4 w-4 shrink-0 accent-primary"
                           />
                           <span className="min-w-0">
-                            <strong className="block text-[14px] text-ink">{label}</strong>
-                            <span className="mt-1 block break-keep text-xs leading-relaxed text-muted">{hint}</span>
+                            <strong className="block text-[14px] font-bold text-[#1E2621]">{label}</strong>
+                            <span className="mt-1 block break-keep text-[12px] leading-[1.5] [text-wrap:balance] text-[#5C645A]">{hint}</span>
                           </span>
                         </label>
                       ))}
                     </div>
                   </fieldset>
                 )}
-                <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
-                  <span><strong className="block text-[14px] text-ink">익명으로 작성</strong><span className="text-xs text-muted">닉네임을 숨겨요</span></span>
+                <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-4">
+                  <span><strong className="block text-[14px] font-bold text-[#1E2621]">익명으로 작성</strong><span className="text-[12px] text-[#5C645A]">닉네임을 숨겨요</span></span>
                   <span className="relative shrink-0">
                     <input
                       type="checkbox"
@@ -511,11 +514,11 @@ function WritePostForm() {
                       onChange={(event) => { setIsAnonymous(event.target.checked); setDraftStatus(''); }}
                       className="peer sr-only"
                     />
-                    <span aria-hidden className="block h-6 w-11 rounded-full bg-[#CCD3CA] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
+                    <span aria-hidden className="block h-6 w-11 rounded-full bg-[#B4BBB2] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
                   </span>
                 </label>
-                <p className="rounded-xl bg-[#EDF4F0] px-3 py-2.5 text-[13px] leading-relaxed text-[#263B32]" aria-live="polite">
-                  {scopeDescription} {isAnonymous ? '작성자는 익명으로 표시돼요.' : '내 닉네임이 표시돼요.'}
+                <p className="whitespace-pre-line break-keep text-[14px] leading-[1.6] text-[#44534B]" aria-live="polite">
+                  {scopeDescription}{'\n'}{isAnonymous ? '작성자는 익명으로 표시돼요.' : '내 닉네임이 표시돼요.'}
                 </p>
               </>
             )}
@@ -523,36 +526,36 @@ function WritePostForm() {
         )}
 
         {!isMaskedWrite && !isEditMode && (
-          <details className="px-1 text-[13px] text-muted">
-            <summary className="cursor-pointer rounded-lg py-2 font-semibold text-primary">글쓰기 안내</summary>
-            <p className="pb-2 leading-relaxed">제목, 본문, 사진에 실명이나 연락처 등 개인정보를 넣지 마세요. 나만 볼 건강 기록은 개인일지에 남길 수 있어요.</p>
+          <details className="mt-5 border-t border-[#E2DACB] text-[14px] text-[#5C645A]">
+            <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#1E2621]">글쓰기 안내</summary>
+            <p className="break-keep pb-3 leading-[1.6]">제목, 본문, 사진에 실명이나 연락처 등 개인정보를 넣지 마세요. 나만 볼 건강 기록은 개인일지에 남길 수 있어요.</p>
           </details>
         )}
 
         {(validationError || adminSubmitError || error) && (
-          <div className="space-y-2" role="alert">
-            {validationError && <ErrorMessage message={validationError} />}
-            {adminSubmitError && <ErrorMessage message={adminSubmitError} />}
-            {error && <ErrorMessage message={error} />}
+          <div className="space-y-2 pt-4" role="alert">
+            {validationError && <ErrorMessage message={validationError} className="!rounded-hf-m" />}
+            {adminSubmitError && <ErrorMessage message={adminSubmitError} className="!rounded-hf-m" />}
+            {error && <ErrorMessage message={error} className="!rounded-hf-m" />}
           </div>
         )}
-        {draftStatus && <p role="status" className="text-[13px] text-muted">{draftStatus}</p>}
+        {draftStatus && <p role="status" className="py-3 text-[14px] text-[#5C645A]">{draftStatus}</p>}
 
-        <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-[#E6DFD2] bg-hf-page pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
-          {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="mr-auto min-h-11 px-1.5" onClick={saveDraft} disabled={saving}>임시저장</Button>}
-          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-11">{bottomSubmitLabel}</Button>
+        <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex items-center gap-2 border-t border-[#E2DACB] bg-hf-page px-5 pt-2 lg:mx-0 lg:px-0 pb-[max(.5rem,env(safe-area-inset-bottom))]">
+          {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="min-h-12 shrink-0 !rounded-hf-m !px-3 !text-[#1E2621]" onClick={saveDraft} disabled={saving}>임시저장</Button>}
+          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-12 flex-1 !rounded-hf-m !font-bold !shadow-none">{bottomSubmitLabel}</Button>
         </div>
       </form>
 
       <CommunityWriteTipsSheet open={tipsOpen} onClose={() => setTipsOpen(false)} />
-      <Modal open={confirmOpen} title="이 설정으로 등록할까요?" onClose={closeConfirmation}>
-        <p className="break-words text-[15px] font-bold text-ink">{title.trim()}</p>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-xl bg-[#EDF4F0] p-3 text-[13px] text-ink">
+      <Modal open={confirmOpen} title="이 설정으로 등록할까요?" onClose={closeConfirmation} className={SOFT_DIALOG_CLASS}>
+        <p className="break-words text-[16px] font-bold text-ink">{title.trim()}</p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-hf-m bg-[#E9F1EC] p-3 text-[14px] text-ink">
           <dt className="text-muted">게시판</dt><dd className="font-semibold">{selectedBoard?.name}</dd>
-          <dt className="text-muted">공개 범위</dt><dd>{scopeDescription}</dd>
+          <dt className="text-muted">공개 범위</dt><dd className="whitespace-pre-line break-keep">{scopeDescription}</dd>
           <dt className="text-muted">작성자 표시</dt><dd>{authorDescription}</dd>
         </dl>
-        <p className="mt-3 text-[13px] leading-relaxed text-muted">제목, 본문, 사진에 개인정보가 없는지 확인해 주세요.</p>
+        <p className="mt-3 break-keep text-[14px] leading-[1.6] text-[#5C645A]">제목, 본문, 사진에 개인정보가 없는지 확인해 주세요.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={closeConfirmation}>계속 수정</Button>
           <Button type="button" disabled={saving} onClick={() => void submitPost(true)}>글 등록</Button>
