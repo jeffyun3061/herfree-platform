@@ -192,16 +192,24 @@ test('home shows a picture for every column, with a default picture when none wa
     await expect.poll(() => links.nth(index).locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   }
   await expect(links.nth(1).locator('img')).toHaveAttribute('src', '/assets/bg.png');
-  // PC는 네 장이 한 줄, 폰은 한 줄에 하나씩이고 사진이 제목 오른쪽에 온다.
+  // PC는 네 장이 한 줄, 폰은 옆으로 넘긴다. 제목은 늘 사진 위에 놓인다.
   expect((await box(links.nth(3))).y).toBe((await box(links.nth(0))).y);
   const wide = await box(links.nth(0).locator('img'));
-  expect(wide.width / wide.height).toBeCloseTo(16 / 9, 1);
+  expect(wide.width / wide.height).toBeCloseTo(4 / 5, 1);
   expect(await noSideScroll(page)).toBe(true);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    expect((await box(links.nth(1))).y).toBeGreaterThan((await box(links.nth(0))).y);
+    const [first, second] = [await box(links.nth(0)), await box(links.nth(1))];
+    expect(second.y).toBe(first.y);
+    // 다음 사진이 살짝 보여야 옆으로 넘길 수 있다는 것을 안다.
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    expect(second.x).toBeLessThan(width - 24);
     const title = await box(links.nth(0).getByText(/^칼럼 1 /));
-    expect((await box(links.nth(0).locator('img'))).x).toBeGreaterThanOrEqual(title.x + title.width);
+    const photo = await box(links.nth(0).locator('img'));
+    expect(title.y).toBeGreaterThan(photo.y);
+    expect(title.y + title.height).toBeLessThanOrEqual(photo.y + photo.height);
+    await links.nth(3).focus();
+    await expect.poll(async () => { const last = await box(links.nth(3)); return last.x >= 0 && last.x + last.width <= width; }).toBe(true);
     expect(await noSideScroll(page)).toBe(true);
   }
 });
@@ -390,4 +398,147 @@ test('question pills on home open the answer in FAQ for guests and members', asy
     await pills.getByRole('link', { name: '완치가 가능한가요?' }).click();
     await expect(page.locator('#faq-0-3')).toHaveAttribute('open', '');
   }
+});
+
+test('home shows the Herfree answer under an anonymous question to members only', async ({ page }) => {
+  const post = { id: 7, boardId: 9, boardName: '익명 고민', boardType: 'ANONYMOUS_QUESTION', title: '확진받고 너무 불안해요', contentPreview: '', authorNickname: '익명', viewCount: 0, commentCount: 2, reactionCount: 0, createdAt: '2026-12-20T00:00:00Z', isMyPost: false, readable: true, staffReplied: true };
+  const comment = (id: number, content: string, operatorReply: boolean) => ({ id, postId: 7, authorNickname: '회원', content, isAnonymous: false, parentId: null, isMyComment: false, operatorReply, createdAt: '2026-12-20T00:00:00Z' });
+  let reads = 0;
+  const serve = async () => {
+    await page.route(/\/api\/posts(\?|$)/, (route) => route.fulfill({ json: { success: true, data: paged([post]) } }));
+    await page.route('**/api/posts/7/comments**', (route) => {
+      reads += 1;
+      return route.fulfill({ json: { success: true, data: paged([comment(1, '다른 회원의 댓글', false), comment(2, '누구나 그런 마음이 들어요.', true)]) } });
+    });
+  };
+  const community = page.getByRole('region', { name: '커뮤니티' });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await guestFixtures(page);
+  await serve();
+  await page.goto('/');
+  await expect(community).toContainText('헤르프리가 답했어요');
+  expect(reads).toBe(0);
+  await memberFixtures(page);
+  await serve();
+  await page.goto('/');
+  await expect(community).toContainText('누구나 그런 마음이 들어요.');
+  await expect(community).not.toContainText('다른 회원의 댓글');
+  await expect(community).not.toContainText('헤르프리가 답했어요');
+});
+
+test('phone home runs journal, quotes, community, questions, columns', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const audience of [guestFixtures, memberFixtures]) {
+    await audience(page);
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: '커뮤니티' }).getByText('이야기 6', { exact: true })).toBeVisible();
+    const journal = audience === guestFixtures ? page.getByRole('heading', { name: '개인 건강일지' }) : page.getByRole('button', { name: /오늘 기록 완료/ });
+    const tops = [(await box(journal)).y];
+    for (const name of ['오늘의 한마디', '커뮤니티', '많이 찾는 질문', '칼럼']) tops.push((await box(page.getByRole('region', { name, exact: true }))).y);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  }
+});
+
+test('no daily quote touches the label above or the buttons below, even on the narrowest phone', async ({ page }) => {
+  await guestFixtures(page);
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const section = page.getByRole('region', { name: '오늘의 한마디' });
+    await expect(section.getByRole('figure')).toHaveCount(10);
+    const gaps = await section.evaluate((node) => {
+      const [label] = Array.from(node.querySelectorAll('span')).filter((item) => item.textContent === '오늘의 한마디');
+      const button = node.querySelector('button[aria-label^="자동 넘김"]')!;
+      return Array.from(node.querySelectorAll('figure')).map((figure) => {
+        const text = figure.getBoundingClientRect();
+        return Math.min(text.top - label.getBoundingClientRect().bottom, button.getBoundingClientRect().top - text.bottom);
+      });
+    });
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('daily quotes turn by themselves, stop on request and loop past the last card', async ({ page }) => {
+  await guestFixtures(page);
+  await page.clock.install({ time: new Date('2026-12-25T03:00:00Z') });
+  const section = page.getByRole('region', { name: '오늘의 한마디' });
+  const list = section.getByRole('list', { name: '명언 카드' });
+  const front = () => list.evaluate((node) => {
+    const [first, second] = Array.from(node.children) as HTMLElement[];
+    return Math.round(node.scrollLeft / (second.offsetLeft - first.offsetLeft));
+  });
+  const settle = async () => { await page.clock.runFor(1000); await page.waitForTimeout(500); await page.clock.runFor(1000); };
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await section.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await settle();
+    await expect(list.getByRole('listitem')).toHaveCount(10);
+    expect(await front()).toBe(0);
+    await page.clock.runFor(8000);
+    await expect.poll(front).toBe(1);
+    await section.getByRole('button', { name: '자동 넘김 멈추기' }).click();
+    await page.mouse.move(0, 0);
+    await settle();
+    const stopped = await front();
+    await page.clock.runFor(20000);
+    await page.waitForTimeout(400);
+    expect(await front()).toBe(stopped);
+    expect((await box(section.getByRole('button', { name: '자동 넘김 켜기' }))).height).toBeGreaterThanOrEqual(44);
+    // 마지막 카드 다음은 첫 카드이고, 다음 카드가 늘 옆에 보인다.
+    await list.evaluate((node) => { const cards = Array.from(node.children) as HTMLElement[]; node.scrollTo({ left: 10 * (cards[1].offsetLeft - cards[0].offsetLeft), behavior: 'instant' }); });
+    await page.waitForTimeout(100);
+    await settle();
+    expect(await front()).toBe(0);
+    await expect(section).toContainText('1 / 10');
+    expect(await noSideScroll(page)).toBe(true);
+  }
+  await section.getByRole('button', { name: '이전 명언' }).click();
+  await page.waitForTimeout(700);
+  await settle();
+  await expect(section).toContainText('10 / 10');
+});
+
+test('daily quotes keep turning after a tap on a touch screen', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'touch screens only');
+  await guestFixtures(page);
+  await page.clock.install({ time: new Date('2026-12-25T03:00:00Z') });
+  await page.goto('/');
+  const list = page.getByRole('list', { name: '명언 카드' });
+  const left = () => list.evaluate((node) => node.scrollLeft);
+  await list.scrollIntoViewIfNeeded();
+  await page.clock.runFor(1000);
+  await list.tap();
+  await page.clock.runFor(500);
+  const before = await left();
+  await page.clock.runFor(8000);
+  await expect.poll(left).not.toBe(before);
+});
+
+test('daily quotes wait while a button has keyboard focus and stop when reduced motion turns on', async ({ page }) => {
+  await guestFixtures(page);
+  await page.clock.install({ time: new Date('2026-12-25T03:00:00Z') });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const section = page.getByRole('region', { name: '오늘의 한마디' });
+  const list = section.getByRole('list', { name: '명언 카드' });
+  const left = () => list.evaluate((node) => node.scrollLeft);
+  await section.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(1000);
+
+  await list.focus();
+  await page.keyboard.press('Tab');
+  await expect(section.getByRole('button', { name: '이전 명언' })).toBeFocused();
+  await page.clock.runFor(20000);
+  await page.waitForTimeout(400);
+  expect(await left()).toBe(0);
+
+  await section.getByRole('button', { name: '이전 명언' }).blur();
+  await page.clock.runFor(9000);
+  await expect.poll(left).toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(section.getByRole('button', { name: '자동 넘김 켜기' })).toBeVisible();
 });

@@ -4,6 +4,7 @@ import { GuestJournalExampleCard } from '@/components/home/GuestJournalExampleCa
 import { GuestJournalTryForm } from '@/components/home/GuestJournalTryForm';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
+import { HomeDailyQuotes } from '@/components/home/HomeDailyQuotes';
 import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
 import { HomeQuestionPills } from '@/components/home/HomeQuestionPills';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -18,7 +19,7 @@ export function GuestHomePage() {
   return (
     <div className="mx-auto w-full max-w-app bg-hf-page lg:max-w-none lg:bg-transparent">
       <ScreenHeader className="lg:hidden" />
-      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-6 lg:p-0">
+      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto] lg:gap-6 lg:p-0">
         <div>
           <GuestJournalExampleCard />
           <p className="mt-3 min-h-5 text-[14px] text-[#5C645A]">
@@ -28,20 +29,21 @@ export function GuestHomePage() {
               </>
             ) : null}
           </p>
-          <div className="pc-panel mt-9 lg:mt-4 lg:px-8 lg:pb-7 lg:pt-6">
-            <HomeQuestionPills />
-          </div>
         </div>
-        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <GuestJournalTryForm />
         </div>
-        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-1 lg:row-start-2">
+        <HomeDailyQuotes className="lg:col-start-1 lg:row-start-2" />
+        <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-1 lg:row-span-2 lg:row-start-3">
           <HomeCommunitySection
             audience="guest"
             posts={posts ?? []}
             isLoading={isLoading}
             hasError={Boolean(error)}
           />
+        </div>
+        <div className="pc-panel lg:col-start-2 lg:row-start-4 lg:px-8 lg:pb-7 lg:pt-6">
+          <HomeQuestionPills />
         </div>
         <div className="lg:col-span-2">
           <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">

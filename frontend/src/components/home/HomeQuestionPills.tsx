@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FaqPicture, POPULAR_FAQ_TITLE } from '@/components/faq/FaqPicture';
 import { POPULAR_FAQS } from '@/domain/faq/explore';
 
 const PILL_COUNT = 4;
@@ -7,7 +8,10 @@ const PILL_COUNT = 4;
 export function HomeQuestionPills() {
   return (
     <section aria-label="많이 찾는 질문">
-      <h2 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">이런 질문을 많이 해요</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">이런 질문을 많이 해요</h2>
+        <FaqPicture name={POPULAR_FAQ_TITLE} />
+      </div>
       <ul className="mt-3 flex flex-wrap gap-2">
         {POPULAR_FAQS.slice(0, PILL_COUNT).map((entry) => (
           <li key={entry.key}>

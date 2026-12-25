@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
+import { HomeDailyQuotes } from '@/components/home/HomeDailyQuotes';
 import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
 import { HomeQuestionPills } from '@/components/home/HomeQuestionPills';
 import { HomeWeekStrip } from '@/components/home/HomeWeekStrip';
@@ -102,9 +103,7 @@ export function MemberHomePage() {
               <MemberJournalCard />
             </div>
             <CommunityNoticeLine post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
-            <div className="pc-panel mt-9 lg:mt-6 lg:px-8 lg:pb-7 lg:pt-6">
-              <HomeQuestionPills />
-            </div>
+            <HomeDailyQuotes className="mt-9 lg:mt-5" />
           </div>
         </div>
         <div className="pc-panel lg:self-stretch lg:px-8 lg:pb-8 lg:pt-7">
@@ -114,6 +113,9 @@ export function MemberHomePage() {
             isLoading={isLoading}
             hasError={Boolean(error)}
           />
+        </div>
+        <div className="pc-panel lg:col-span-2 lg:px-8 lg:pb-7 lg:pt-6">
+          <HomeQuestionPills />
         </div>
         <div className="lg:col-span-2">
           <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">
