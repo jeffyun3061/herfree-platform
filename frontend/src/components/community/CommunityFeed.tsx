@@ -4,15 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
-import { AdminPublishFab } from '@/components/admin/AdminPublishLink';
 import { BoardTabBar } from '@/components/community/BoardTabBar';
-import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine';
+import { CommunityNoticeLine, NoticeListLink } from '@/components/community/CommunityNoticeLine';
 import { CommunityPostRow, CommunityPostRowSkeleton, type CommunityAudience } from '@/components/community/CommunityPostRow';
 import { CommunityPeriodToggle, CommunitySortTabs, postSortToQuery, type PostListPeriod, type PostSortOption } from '@/components/community/CommunitySortTabs';
 import { SecretStoryBoardBanner } from '@/components/community/SecretStoryBoardBanner';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
-import { getCommunityBoards, isAnonymousConcernBoard, isSecretStoryBoardType } from '@/domain/board/privateBoard';
+import { getCommunityBoards, isAnonymousConcernBoard, isNoticeBoardType, isSecretStoryBoardType, NOTICE_LIST_PATH } from '@/domain/board/privateBoard';
 import { getWritableBoards, isStaffOnlyBoardType } from '@/domain/board/types';
 import { needsPostListPeriod, postListPeriodHint, postListPeriodQuery } from '@/domain/post/sort';
 import { validatePostSearchKeyword } from '@/domain/post/search';
@@ -24,6 +23,7 @@ import { usePostList } from '@/hooks/usePosts';
 import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 import { getErrorMessage } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { redirectTo } from '@/lib/navigateBack';
 
 type CommunityFeedProps = {
   initialBoardId?: number | null;
@@ -66,9 +66,12 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
   const audience: CommunityAudience = isLoggedIn ? 'member' : 'guest';
 
   const selectedBoard = selectedBoardId !== null ? boards.find((board) => board.id === selectedBoardId) ?? null : null;
-  const isNoticeBoard = selectedBoard?.boardType === 'NOTICE';
+  // 예전 공지 탭 주소(/community/1)로 들어오면 공지사항 화면으로 보낸다.
+  const isNoticeBoard = isNoticeBoardType(selectedBoard?.boardType);
   const isSecretStoryBoard = selectedBoard !== null && isSecretStoryBoardType(selectedBoard.boardType);
   const isPublicConcernFeed = isAnonymousConcernBoard(selectedBoard?.boardType);
+  // 공지 게시판 주소인지 알기 전에 공지 글이 잠깐 보이지 않게 게시판 정보를 기다린다.
+  const isBoardPending = selectedBoardId !== null && boardsLoading;
   // 서버는 비회원 검색에 빈 결과를 준다. 목록 대신 로그인 안내를 보여준다.
   const isGuestSearch = isReady && !isLoggedIn && keyword !== '';
 
@@ -78,20 +81,25 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
     sort: postSortToQuery(sort),
     period: postListPeriodQuery(sort, period),
     viewerId: user?.userId ?? null,
-    enabled: isReady && !isGuestSearch,
+    enabled: isReady && !isGuestSearch && !isBoardPending && !isNoticeBoard,
   });
 
-  const noticeBoardId = useMemo(() => boards.find((board) => board.boardType === 'NOTICE')?.id ?? null, [boards]);
+  const noticeBoardId = useMemo(() => boards.find((board) => isNoticeBoardType(board.boardType))?.id ?? null, [boards]);
+  // 서버는 상단 고정한 공지를 맨 앞에 준다. 커뮤니티에는 그 한 건만 보여준다.
   const notice = usePostList(noticeBoardId, 1, '', 'createdAt,desc', undefined, {
     enabled: isReady && noticeBoardId !== null && !isNoticeBoard,
   });
 
   useEffect(() => {
+    if (isNoticeBoard) {
+      redirectTo(router, NOTICE_LIST_PATH);
+      return;
+    }
     if (boardsLoading || communityBoards.length === 0 || selectedBoardId === null) return;
     if (communityBoards.some((board) => board.id === selectedBoardId)) return;
     setSelectedBoardId(null);
     router.replace('/community');
-  }, [boardsLoading, communityBoards, selectedBoardId, router]);
+  }, [boardsLoading, communityBoards, isNoticeBoard, selectedBoardId, router]);
 
   useEffect(() => {
     setSelectedBoardId(initialBoardId);
@@ -101,10 +109,6 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
     const q = searchParams.get('q')?.trim() ?? '';
     setKeyword(q && !validatePostSearchKeyword(q) ? q : '');
   }, [searchParams]);
-
-  useEffect(() => {
-    if (isNoticeBoard && sort !== 'latest') setSort('latest');
-  }, [isNoticeBoard, sort]);
 
   const handleBoardSelect = (boardId: number | null) => {
     setSelectedBoardId(boardId);
@@ -133,7 +137,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
   const noticeTotal = notice.isLoading || notice.error ? null : notice.postPage.totalElements;
   const total = feedTotal === null ? null : hidesNotices ? (noticeTotal === null ? null : Math.max(0, feedTotal - noticeTotal)) : feedTotal;
   const listError = boardsError ?? error;
-  const showList = !isGuestSearch && !listError && !isLoading && isReady;
+  const showList = !isGuestSearch && !listError && !isLoading && isReady && !isBoardPending && !isNoticeBoard;
   // 걸러낸 뒤 화면에 남은 수가 아니라 서버에서 받은 목록 기준으로 더 보기를 판단한다.
   const showMore = showList && feedPosts.length > 0 && (!isLast || added !== null || moreError !== null);
   const isGuest = isReady && !isLoggedIn;
@@ -160,7 +164,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
       </InviteBar>
     );
   };
-  const sideNotices = isNoticeBoard ? [] : notice.postPage.content.slice(0, 3);
+  const mainNotice = notice.postPage.content[0] ?? null;
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-6">
@@ -176,9 +180,9 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
             </div>
           ) : null}
 
-          {!isNoticeBoard && noticeBoardId !== null ? (
+          {noticeBoardId !== null ? (
             <div className="lg:hidden">
-              <CommunityNoticeLine post={notice.postPage.content[0] ?? null} isLoading={notice.isLoading} />
+              <CommunityNoticeLine post={mainNotice} isLoading={notice.isLoading} />
             </div>
           ) : null}
 
@@ -215,10 +219,10 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
             <>
               <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
                 <span className="text-[12px] text-[#666D64]">
-                  {total !== null && showList ? `${isNoticeBoard ? '공지' : '이야기'} ${total.toLocaleString('ko-KR')}개` : null}
+                  {total !== null && showList ? `이야기 ${total.toLocaleString('ko-KR')}개` : null}
                 </span>
-                {!isNoticeBoard ? <CommunitySortTabs value={sort} onChange={setSort} /> : null}
-                {!isNoticeBoard && needsPostListPeriod(sort) && (
+                <CommunitySortTabs value={sort} onChange={setSort} />
+                {needsPostListPeriod(sort) && (
                   <div className="basis-full pb-3">
                     <CommunityPeriodToggle value={period} onChange={setPeriod} />
                   </div>
@@ -232,7 +236,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
 
               {/* 굵은 윗선은 목록이 시작되는 곳에 한 번만 쓴다. */}
               <div className="border-t border-[#CCC3B2]">
-                {(isLoading || !isReady) && !listError ? (
+                {(isLoading || !isReady || isBoardPending || isNoticeBoard) && !listError ? (
                   <div role="status" aria-label="커뮤니티 글 불러오는 중">
                     {[0, 1, 2, 3].map((key) => (
                       <CommunityPostRowSkeleton key={key} />
@@ -254,10 +258,10 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                 {showList && posts.length === 0 && (feedPosts.length === 0 || isLast) ? (
                   <div className="border-b border-[#E2DACB] px-5 py-10 text-center">
                     <p className="text-[16px] font-bold text-[#1E2621]">
-                      {keyword ? '검색 결과가 없어요' : isNoticeBoard ? '등록된 공지가 없어요' : isPublicConcernFeed ? '아직 등록된 고민이 없어요' : '아직 글이 없어요'}
+                      {keyword ? '검색 결과가 없어요' : isPublicConcernFeed ? '아직 등록된 고민이 없어요' : '아직 글이 없어요'}
                     </p>
                     <p className="mt-1 text-[14px] text-[#5C645A]">
-                      {keyword ? '다른 검색어로 찾아보세요.' : isNoticeBoard ? '새 공지가 올라오면 여기에 보여요.' : '첫 이야기를 남겨 보세요.'}
+                      {keyword ? '다른 검색어로 찾아보세요.' : '첫 이야기를 남겨 보세요.'}
                     </p>
                   </div>
                 ) : null}
@@ -297,24 +301,19 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
             </>
           )}
         </div>
-
-        {isNoticeBoard && <AdminPublishFab tab="notices" label="공지 올리기" />}
       </div>
 
       <aside aria-label="커뮤니티 안내" className="sticky top-[88px] hidden space-y-4 lg:block">
         {isInvitePending ? <div className="h-[146px] animate-pulse rounded-hf-l bg-[#E0D6C5]" aria-hidden /> : renderInvite(true)}
-        {sideNotices.length > 0 ? (
-          <section aria-labelledby="community-side-notice" className="pc-panel px-5 pb-2 pt-5">
-            <h2 id="community-side-notice" className="text-[16px] font-bold text-[#1E2621]">공지</h2>
-            <ul className="mt-2 divide-y divide-[#E2DACB]">
-              {sideNotices.map((post) => (
-                <li key={post.id}>
-                  <Link href={`/community/posts/${post.id}`} className="flex min-h-11 items-center py-2.5 text-[14px] leading-[1.5] text-[#1E2621] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                    <span className="line-clamp-2 break-keep">{post.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        {mainNotice ? (
+          <section aria-labelledby="community-side-notice" className="pc-panel px-5 pb-2 pt-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="community-side-notice" className="text-[16px] font-bold text-[#1E2621]">공지</h2>
+              <NoticeListLink />
+            </div>
+            <Link href={`/community/posts/${mainNotice.id}`} className="flex min-h-11 items-center border-t border-[#E2DACB] py-2.5 text-[14px] leading-[1.5] text-[#1E2621] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span className="line-clamp-2 break-keep">{mainNotice.title}</span>
+            </Link>
           </section>
         ) : null}
       </aside>

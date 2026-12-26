@@ -29,7 +29,14 @@ async function fixtures(page: Page, pages: PageSpec[], role?: 'USER' | 'ADMIN') 
     else if (path === '/api/boards') data = boards;
     else if (path === '/api/auth/admin-mfa/status') data = { enrolled: true, verified: true, expiresIn: 900 };
     else if (path === '/api/posts' && url.searchParams.get('boardId') === '1') {
-      data = { content: [post(900, 'NOTICE')], totalElements: 1, totalPages: 1, number: 0, size: 1, first: true, last: true };
+      const noticeTotal = Math.max(1, pages.flatMap((p) => p.posts).filter((p) => p.boardType === 'NOTICE').length);
+      data = { content: [post(900, 'NOTICE')], totalElements: noticeTotal, totalPages: 1, number: 0, size: 1, first: true, last: true };
+    } else if (path === '/api/posts/900') {
+      data = { ...post(900, 'NOTICE'), content: '공지 본문', visibility: 'PUBLIC', isAnonymous: false, imageUrl: null, updatedAt: '2026-12-20T01:00:00Z' };
+    } else if (path === '/api/posts/900/comments') {
+      data = { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20, first: true, last: true };
+    } else if (path.startsWith('/api/reactions')) {
+      data = [];
     } else if (path === '/api/posts') {
       const index = Number(url.searchParams.get('page') ?? 0);
       requested.push(index);
@@ -111,6 +118,51 @@ test('a first page made only of notices still lets members reach the next page',
   await expect(page.locator('.community-feed-row')).toHaveCount(0);
   await expect(page.getByText('아직 글이 없어요')).toHaveCount(0);
   await page.getByRole('button', { name: '이야기 더 보기' }).click();
+  await expect(page.locator('.community-feed-row')).toHaveCount(3);
+});
+
+test('community shows one main notice and links to the separate notice list', async ({ page }) => {
+  await fixtures(page, [{ posts: [...range(1, 3, 'NOTICE'), ...range(21, 3)], last: true }], 'USER');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/community');
+  await expect(page.locator('.community-feed-row')).toHaveCount(3);
+  await expect(page.getByText('이야기 3개')).toBeVisible();
+  await expect(page.getByRole('link', { name: '공지 900' }).locator('visible=true')).toHaveCount(1);
+  await expect(page.getByRole('group', { name: '게시판 카테고리' }).getByRole('button', { name: '공지', exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: '공지사항 전체보기' }).locator('visible=true').click();
+  await expect(page).toHaveURL(/\/notice$/);
+  await expect(page.getByRole('heading', { name: '공지사항' })).toBeVisible();
+  await page.getByRole('button', { name: '뒤로 가기' }).click();
+  await expect(page).toHaveURL(/\/community$/);
+});
+
+test('the notice list returns to the page it was opened from', async ({ page }) => {
+  await fixtures(page, [{ posts: range(21, 3), last: true }], 'USER');
+  for (const from of ['/mypage', '/community', '/community/2']) {
+    await page.goto(from);
+    await page.getByRole('link', { name: /^공지사항/ }).locator('visible=true').first().click();
+    await expect(page).toHaveURL(/\/notice$/);
+    // 글을 읽고 목록으로 돌아온 뒤에도 뒤로 가기 한 번이면 온 곳으로 간다.
+    await page.getByRole('link', { name: /공지 900/ }).click();
+    await expect(page).toHaveURL(/\/community\/posts\/900$/);
+    await page.getByRole('button', { name: '공지사항', exact: true }).click();
+    await expect(page).toHaveURL(/\/notice$/);
+    await page.getByRole('button', { name: '뒤로 가기' }).click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(from);
+  }
+});
+
+test('the old notice board address opens the notice list without a redirect loop', async ({ page }) => {
+  await fixtures(page, [{ posts: range(21, 3), last: true }], 'USER');
+  await page.route('**/api/boards', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.fallback();
+  });
+  await page.goto('/community/1');
+  await expect(page.locator('.community-feed-row')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/notice$/);
+  await page.getByRole('button', { name: '뒤로 가기' }).click();
+  await expect(page).toHaveURL(/\/community$/);
   await expect(page.locator('.community-feed-row')).toHaveCount(3);
 });
 
@@ -206,8 +258,8 @@ test('the write invite waits for the boards and shows only where the member can 
   release();
   await expect(write).toHaveAttribute('href', '/community/write');
 
-  await page.getByRole('button', { name: '공지', exact: true }).click();
-  await expect(page).toHaveURL(/\/community\/1$/);
+  await page.getByRole('link', { name: '공지사항 전체보기' }).locator('visible=true').click();
+  await expect(page).toHaveURL(/\/notice$/);
   await expect(write).toHaveCount(0);
 
   await page.goto('/community/2');
@@ -215,7 +267,7 @@ test('the write invite waits for the boards and shows only where the member can 
 
   available = [boards[0]];
   await page.goto('/community');
-  await expect(page.getByRole('button', { name: '공지', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '공지사항 전체보기' }).locator('visible=true')).toBeVisible();
   await expect(write).toHaveCount(0);
 });
 
@@ -223,13 +275,14 @@ test('staff can write from the feed but not into the notice board', async ({ pag
   await fixtures(page, [{ posts: range(1, 3), last: true }], 'ADMIN');
   await page.goto('/community');
   await expect(page.getByRole('link', { name: '글쓰기' })).toHaveCount(1);
+  // 공지는 공지사항 화면에서 관리자 화면으로만 올린다.
   await page.goto('/community/1');
-  await expect(page.locator('.community-feed-row')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: '글쓰기' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/notice$/);
+  await expect(page.getByRole('link', { name: '공지 올리기' }).locator('visible=true')).toHaveAttribute('href', '/admin?tab=notices');
 
   // 비밀 사연은 운영자가 쓸 수 없으므로 그 게시판만 있으면 글쓰기도 보이지 않는다.
   await page.route('**/api/boards', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [boards[0], { id: 3, name: '비밀 사연', boardType: 'SECRET_STORY' }] }) }));
   await page.goto('/community');
-  await expect(page.getByRole('button', { name: '공지', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '공지사항 전체보기' }).locator('visible=true')).toBeVisible();
   await expect(page.getByRole('link', { name: '글쓰기' })).toHaveCount(0);
 });

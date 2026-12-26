@@ -6,6 +6,7 @@ import { useBoards } from '@/hooks/useBoards';
 import { usePostList } from '@/hooks/usePosts';
 import { formatRelativeTime } from '@/domain/common/format';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { AdminPublishFab, AdminPublishLink } from '@/components/admin/AdminPublishLink';
 import { SubpageTitleRow } from '@/components/mypage/MyPageSubpage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -30,7 +31,10 @@ export default function NoticePage() {
   return (
     <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-[760px]">
       <div className="hf-page-top hf-page-x">
-        <SubpageTitleRow title="공지사항" backHref="/mypage" />
+        <SubpageTitleRow title="공지사항" />
+        <div className="hidden justify-end pt-3 empty:hidden lg:flex">
+          <AdminPublishLink tab="notices" label="공지 올리기" />
+        </div>
 
         {isLoading || boardsLoading ? (
           <div className="py-10">
@@ -64,6 +68,7 @@ export default function NoticePage() {
           <Pagination page={page} totalPages={postPage.totalPages} onPageChange={setPage} />
         </div>
       </div>
+      <AdminPublishFab tab="notices" label="공지 올리기" />
     </div>
   );
 }

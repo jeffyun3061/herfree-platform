@@ -20,6 +20,7 @@ import {
   getMaskedBoardBackHref,
   isMaskedBoardType,
   isAnonymousConcernBoard,
+  NOTICE_LIST_PATH,
 } from '@/domain/board/privateBoard';
 import { validateCommentInput } from '@/domain/comment/types';
 import { isInquiryBoard } from '@/domain/consult/inquiry';
@@ -412,7 +413,7 @@ function BackButton({ backHref, pathname }: BackHeaderProps) {
       className="-ml-1 flex min-h-11 min-w-0 items-center gap-1 text-[16px] font-bold text-[#1E2621]"
     >
       <ChevronRightIcon className="h-5 w-5 rotate-180" />
-      커뮤니티
+      {backHref === NOTICE_LIST_PATH ? '공지사항' : '커뮤니티'}
     </button>
   );
 }
