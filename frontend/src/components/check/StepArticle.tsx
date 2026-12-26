@@ -1,0 +1,142 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { MoreButton, StepBackButton, StepColumns } from '@/components/check/StepArticleParts';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { JOURNEY_STEPS, stepHref } from '@/domain/check/herfreeCheck';
+import { STEP_ARTICLES, type ArticleBlock } from '@/domain/check/stepArticle';
+import { cn } from '@/lib/cn';
+
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const INLINE_LINK = cn('font-bold text-primary underline underline-offset-4', FOCUS);
+const BODY = 'break-keep [text-wrap:pretty] text-[16px] leading-[1.85] text-[#2C342E] [overflow-wrap:anywhere]';
+
+/** 굵은 글씨, 상담·응급 전화, 다른 단계 이름을 꾸민다. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|상담전화 109|119(?=에 전화)|STEP [1-7])/).map((part, index) => {
+    if (part.startsWith('**')) return <strong key={index} className="font-bold text-[#1E2621]">{part.slice(2, -2)}</strong>;
+    if (part === '상담전화 109') return <a key={index} href="tel:109" className={INLINE_LINK}>{part}</a>;
+    if (part === '119') return <a key={index} href="tel:119" className={INLINE_LINK}>{part}</a>;
+    if (/^STEP [1-7]$/.test(part)) return <Link key={index} href={stepHref(Number(part.slice(-1)))} className={INLINE_LINK}>{part}</Link>;
+    return part;
+  });
+}
+
+function PathRow({ state, label, href }: { state: string; label: string; href: string | null }) {
+  const row = cn('flex min-h-14 w-full items-center gap-3 py-3.5 text-left', href && 'transition-colors hover:bg-[#F4EEE3]', FOCUS);
+  const words = (
+    <span className="min-w-0 flex-1 break-keep">
+      <span className="block text-[14px] leading-[1.6] text-[#5C645A]">{state}</span>
+      <span className="mt-0.5 block text-[16px] font-bold leading-[1.5] text-[#1E2621]">{label}</span>
+    </span>
+  );
+  if (!href) return <div className={row}>{words}</div>;
+  const chevron = <ChevronRightIcon className="h-4 w-4 shrink-0 text-[#8D8877]" />;
+  if (href === '#more') return <MoreButton className={row}>{words}{chevron}</MoreButton>;
+  return <Link href={href} className={row}>{words}{chevron}</Link>;
+}
+
+function Block({ block }: { block: ArticleBlock }) {
+  switch (block.type) {
+    case 'heading':
+      return <h2 className="hf-display mt-12 break-keep text-[20px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] [text-wrap:balance]">{block.text}</h2>;
+    case 'subheading':
+      return <h3 className="mt-7 break-keep text-[16px] font-bold leading-[1.6] text-[#15695E]">{inline(block.text)}</h3>;
+    case 'quote':
+      return <blockquote className="hf-display mt-8 break-keep rounded-hf-l bg-[#F3ECDD] px-6 py-7 text-[20px] font-bold leading-[1.6] tracking-[-0.01em] text-[#0B3B36] [text-wrap:balance]">{block.text}</blockquote>;
+    case 'paragraph':
+      return (
+        <p className="mt-5">
+          {block.text.split('\n').map((sentence, index) => (
+            <span key={index} className={cn(BODY, 'block')}>{inline(sentence)}</span>
+          ))}
+        </p>
+      );
+    case 'blanks':
+      return (
+        <dl className="mt-5 rounded-hf-l border border-[#E2DACB] bg-hf-card px-5 pb-6 pt-1">
+          {block.items.map(({ label, example }) => (
+            <div key={label} className="border-b border-dashed border-[#CCC3B2] pb-2.5 pt-5">
+              <dt className="text-[16px] font-bold leading-[1.5] text-[#1E2621]">{label}</dt>
+              <dd className="mt-1.5 break-keep text-[14px] leading-[1.6] text-[#666D64]">예) {example}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case 'paths':
+      return (
+        <ul className="mt-4 border-t border-[#CCC3B2]">
+          {block.items.map((item) => (
+            <li key={item.state} className="border-b border-[#E2DACB]"><PathRow {...item} /></li>
+          ))}
+        </ul>
+      );
+    case 'list': {
+      const List = block.ordered ? 'ol' : 'ul';
+      if (block.items.every(({ label }) => label)) {
+        return (
+          <List className="mt-5 border-t border-[#CCC3B2]">
+            {block.items.map(({ label, text }, index) => (
+              <li key={text} className="border-b border-[#E2DACB] py-3.5">
+                <span className="block break-keep text-[16px] font-bold leading-[1.6] text-[#1E2621]">{block.ordered ? `${index + 1}. ` : ''}{label}</span>
+                <span className={cn(BODY, 'mt-0.5 block leading-[1.75]')}>{inline(text)}</span>
+              </li>
+            ))}
+          </List>
+        );
+      }
+      return (
+        <List className="mt-4 flex flex-col gap-2.5">
+          {block.items.map(({ text }) => (
+            <li key={text} className={cn(BODY, 'relative pl-5 leading-[1.7] before:absolute before:left-1 before:top-[0.72em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#C9A35B]')}>
+              {inline(text)}
+            </li>
+          ))}
+        </List>
+      );
+    }
+  }
+}
+
+/** 테스트 결과에서 여는 단계별 글. step은 1부터 7까지다. */
+export function StepArticle({ step: number }: { step: number }) {
+  const step = JOURNEY_STEPS[number - 1];
+  const { blocks, references } = STEP_ARTICLES[number - 1];
+
+  return (
+    <article className="hf-page-x pb-10 pt-2 lg:mx-auto lg:max-w-[640px] lg:py-8">
+      <StepBackButton />
+      <header className="mt-2 rounded-hf-l bg-[#0B3B36] px-6 py-7 text-white">
+        <p className="text-[14px] font-bold text-[#E7C77E]">STEP {number}</p>
+        <h1 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]">{step.title}</h1>
+        <p className="mt-2 break-keep text-[16px] leading-[1.7] text-white/90 [text-wrap:balance]">{step.goal}</p>
+      </header>
+
+      <div className="mt-8">
+        {blocks.map((block, index) => (
+          <Block key={index} block={block} />
+        ))}
+      </div>
+
+      {step.columns.length > 0 ? <StepColumns numbers={step.columns} /> : null}
+
+      {references.length > 0 ? (
+        <details className="group mt-12 border-y border-[#E2DACB]">
+          <summary className={cn('flex min-h-14 cursor-pointer list-none items-center justify-between text-[14px] font-bold text-[#4A514B] [&::-webkit-details-marker]:hidden', FOCUS)}>
+            참고한 자료 {references.length}개
+            <ChevronRightIcon className="h-4 w-4 rotate-90 text-[#8D8877] group-open:-rotate-90" />
+          </summary>
+          <ol className="flex flex-col gap-2.5 pb-5">
+            {references.map((reference) => (
+              <li key={reference} className="text-[12px] leading-[1.65] text-[#666D64] [overflow-wrap:anywhere]">{reference}</li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
+
+      <p className="mt-6 break-keep text-[12px] leading-[1.7] text-[#666D64]">이해를 돕는 글이에요. 진단과 치료는 의료진과 상의해 주세요.</p>
+      <Link href="/check" className={cn('mt-6 flex min-h-12 items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary transition-colors hover:bg-[#F4EEE3]', FOCUS)}>
+        테스트로 돌아가기
+      </Link>
+    </article>
+  );
+}

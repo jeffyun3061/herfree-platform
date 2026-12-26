@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAllContents, useContentDetail } from '@/hooks/useContents';
@@ -15,7 +15,7 @@ import { findColumnNeighbors } from '@/domain/content/columnList';
 import { contentUrl, shareContent } from '@/domain/content/share';
 import { estimateReadMinutes, type Content } from '@/domain/content/types';
 import { getErrorMessage } from '@/lib/api/client';
-import { navigateBack } from '@/lib/navigateBack';
+import { canNavigateBackInApp, navigateBack } from '@/lib/navigateBack';
 
 function RoundButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -48,6 +48,7 @@ export default function ContentDetailPage() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const fromCheck = useSearchParams().get('from') === 'check';
   const contentId = Number(params.contentId);
   const { content, isLoading, error } = useContentDetail(contentId);
   const { all } = useAllContents();
@@ -73,6 +74,12 @@ export default function ContentDetailPage() {
     );
   }
 
+  const goBack = () => {
+    // 테스트의 단계별 글에서 왔으면 보던 자리로 돌아간다.
+    if (fromCheck && canNavigateBackInApp()) router.back();
+    else navigateBack(router, { pathname, fallbackHref: fromCheck ? '/check' : '/contents' });
+  };
+
   const handleShare = async () => {
     const result = await shareContent({ title: content.title, url: contentUrl(content.id, window.location.origin) });
     setShareMessage(result === 'copied' || result === 'failed' ? SHARE_MESSAGES[result] : null);
@@ -92,7 +99,7 @@ export default function ContentDetailPage() {
         </span>
         <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,37,31,.15)_0%,rgba(7,37,31,.3)_40%,rgba(7,37,31,.88)_100%)]" aria-hidden />
         <div className="absolute inset-x-4 z-20 flex justify-between" style={{ top: 'var(--hf-page-pt)' }}>
-          <RoundButton label="칼럼 목록으로 돌아가기" onClick={() => navigateBack(router, { pathname, fallbackHref: '/contents' })}>
+          <RoundButton label={fromCheck ? '보던 글로 돌아가기' : '칼럼 목록으로 돌아가기'} onClick={goBack}>
             <ChevronRightIcon className="h-5 w-5 rotate-180" />
           </RoundButton>
           <RoundButton label="칼럼 공유하기" onClick={() => void handleShare()}>

@@ -51,6 +51,7 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/journal',
   '/qna',
   '/check',
+  '/check/read',
   '/inquiry',
 ] as const;
 

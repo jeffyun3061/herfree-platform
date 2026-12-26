@@ -51,6 +51,9 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
   if (pathname.startsWith('/contents/')) {
     return '/contents';
   }
+  if (pathname === '/check/read') {
+    return '/check';
+  }
   if (pathname.startsWith('/videos/')) {
     return '/videos';
   }
