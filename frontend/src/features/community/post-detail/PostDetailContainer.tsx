@@ -14,12 +14,13 @@ import { useBoards } from '@/hooks/useBoards';
 import { useComments } from '@/hooks/useComments';
 import { usePostBookmark } from '@/hooks/usePostBookmark';
 import { usePostDetail } from '@/hooks/usePosts';
-import { isStaffOnlyBoardType, getBoardTagClass } from '@/domain/board/types';
+import { isStaffOnlyBoardType } from '@/domain/board/types';
 import {
   getCommunityBoardTabLabel,
   getMaskedBoardBackHref,
   isMaskedBoardType,
   isAnonymousConcernBoard,
+  NOTICE_LIST_PATH,
 } from '@/domain/board/privateBoard';
 import { validateCommentInput } from '@/domain/comment/types';
 import { isInquiryBoard } from '@/domain/consult/inquiry';
@@ -34,6 +35,8 @@ import {
   getPostDetailConfirmationCopy,
   type PendingPostDetailConfirmation,
 } from '@/features/community/post-detail/types';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { usePostDetailActions } from '@/features/community/post-detail/usePostDetailActions';
 
 function normalizeBoardTagLabel(boardType: string | undefined, boardName: string) {
@@ -203,7 +206,7 @@ export default function PostDetailContainer() {
   if (isLoggedIn && (errorStatus === 403 || errorStatus === 404)) {
     return (
       <div className="mx-auto max-w-[720px] px-4 py-10 sm:px-5">
-        <ErrorMessage message="이 글에 접근할 수 없습니다." />
+        <ErrorMessage message="이 글에 접근할 수 없습니다." className="!rounded-hf-m" />
         <Link className="mt-4 inline-block font-bold text-primary underline" href="/">홈으로 이동</Link>
       </div>
     );
@@ -211,7 +214,7 @@ export default function PostDetailContainer() {
   if (error || !post) {
     return (
       <div className="mx-auto max-w-app px-5 py-10">
-        <ErrorMessage message={error ? getErrorMessage(error) : '글을 찾을 수 없습니다.'} />
+        <ErrorMessage message={error ? getErrorMessage(error) : '글을 찾을 수 없습니다.'} className="!rounded-hf-m" />
       </div>
     );
   }
@@ -236,25 +239,17 @@ export default function PostDetailContainer() {
   const canWriteComments = isMaskedPost ? staffUser && isLoggedIn : isLoggedIn;
   const privateCommentHint = isMaskedPost && post.isMyPost && !staffUser;
   const boardTagLabel = normalizeBoardTagLabel(postBoard?.boardType, post.boardName);
-  const boardTagClass = getBoardTagClass(postBoard?.boardType ?? 'FREE');
   const confirmationCopy = getPostDetailConfirmationCopy(pendingConfirm);
 
   return (
     <>
       <article className="mx-auto max-w-[720px] pb-10 lg:pb-12">
-        <div className="flex items-center justify-between gap-3 px-4 pb-3.5 hf-subpage-top">
-          <button
-            type="button"
-            onClick={() => navigateBack(router, { pathname, fallbackHref: backHref })}
-            className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-[#15201D]"
-          >
-            <span className="text-[22px] font-normal leading-none text-[#6E7671]">‹</span>
-            커뮤니티
-          </button>
+        <div className="flex items-center justify-between gap-3 px-5 pb-3 hf-subpage-top">
+          <BackButton backHref={backHref} pathname={pathname} />
           {postBoard && !isMaskedPost && !isContentMasked && <button
             type="button"
             onClick={() => void handleCopyLink()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hf-card text-[#65706B] shadow-[0_10px_22px_-18px_rgba(7,37,31,.45)]"
+            className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-[#1E2621]"
             aria-label="게시글 공유"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -264,21 +259,19 @@ export default function PostDetailContainer() {
           </button>}
         </div>
         {copyMessage && (
-          <p className="mx-5 mb-3 rounded-[13px] bg-[#0B3B36] px-4 py-2 text-[12px] font-bold text-white">
+          <p className="mx-5 mb-3 rounded-hf-s bg-[#E1EFE9] px-3 py-2 text-[14px] font-bold text-[#0B3B36]">
             {copyMessage}
           </p>
         )}
         <PostDetailView
           post={post}
           boardTagLabel={boardTagLabel}
-          boardTagClass={boardTagClass}
           isMaskedPost={isMaskedPost}
           isStaffOnlyPost={isStaffOnlyPost}
           isLoggedIn={isLoggedIn}
           isStaffUser={staffUser}
           isAdminUser={isAdmin(user?.role)}
           boardType={postBoard?.boardType}
-          commentCount={commentPage.totalElements}
           bookmarked={bookmarked}
           bookmarkLoading={bookmarkLoading}
           bookmarkUpdating={bookmarkUpdating}
@@ -289,7 +282,7 @@ export default function PostDetailContainer() {
         />
 
         {showComments && (
-          <section className="px-5 pt-[18px]">
+          <section className="px-5 pt-10">
             <CommentThread
               comments={commentPage.content}
               page={page}
@@ -313,17 +306,17 @@ export default function PostDetailContainer() {
             {canWriteComments ? (
               <>
                 {isConcernPost && post.isMyPost && (
-                  <p className="mt-4 text-[12px] text-muted">글쓴이의 답변과 대댓글은 닉네임 비공개로 표시됩니다. 본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
+                  <p className="mt-4 break-keep text-[14px] leading-[1.6] text-[#5C645A]">글쓴이의 답변과 대댓글은 닉네임 비공개로 표시됩니다. 본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
                 )}
                 {isConcernPost && !post.isMyPost && (
-                  <fieldset className="mt-4">
-                    <legend className="mb-2 text-[12px] font-semibold text-[#36453B]">답변 작성자 표시</legend>
-                    <div className="flex w-full rounded-md bg-[#EDF4F0] p-1" aria-label="답변 작성자 표시">
+                  <fieldset className="mt-6">
+                    <legend className="mb-2 text-[14px] font-bold text-[#1E2621]">답변 작성자 표시</legend>
+                    <div className="flex w-full gap-2" aria-label="답변 작성자 표시">
                       {[
                         { anonymous: true, label: '익명' },
                         { anonymous: false, label: '닉네임 공개' },
                       ].map((option) => (
-                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded text-[12px] font-semibold ${commentIsAnonymous === option.anonymous ? 'bg-hf-card text-[#0B3B36] shadow-sm' : 'text-[#5C645A]'}`}>
+                        <label key={option.label} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-hf-m border text-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${commentIsAnonymous === option.anonymous ? 'border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]' : 'border-[#CCC3B2] font-medium text-[#5C645A]'}`}>
                           <input
                             type="radio"
                             name="comment-identity"
@@ -335,7 +328,7 @@ export default function PostDetailContainer() {
                         </label>
                       ))}
                     </div>
-                    <p className="mt-2 text-[12px] text-muted">본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
+                    <p className="mt-2 break-keep text-[12px] text-[#666D64]">본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
                   </fieldset>
                 )}
                 <CommentComposer
@@ -345,32 +338,33 @@ export default function PostDetailContainer() {
                   isConcernPost={isConcernPost}
                   value={commentText}
                   isSubmitting={isSubmitting}
+                  identityControl={!isMaskedPost && !isConcernPost ? (
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[14px] text-[#44534B]">
+                      <input
+                        type="checkbox"
+                        checked={commentIsAnonymous}
+                        onChange={(event) => setCommentIdentity({ postId, isAnonymous: event.target.checked })}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      익명으로 작성
+                    </label>
+                  ) : null}
                   onChange={setCommentText}
                   onCancelReply={cancelReply}
                   onSubmit={() => void handleComment()}
                 />
               </>
             ) : !isLoggedIn ? (
-              <div className="mt-5 rounded-xl border border-dashed border-[#ECE5D8] bg-[#F8F4EC] p-5 text-center">
+              <div className="mt-5 border-t border-[#E2DACB] py-5">
                 <p className="text-sm text-muted">댓글을 남기려면 로그인이 필요합니다.</p>
                 <Link href={loginHref} className="mt-3 inline-block">
-                  <Button size="sm">로그인하기</Button>
+                  <Button size="sm" className="min-h-11 !rounded-hf-m !shadow-none">로그인하기</Button>
                 </Link>
               </div>
             ) : null}
-            {!isMaskedPost && !isConcernPost && canWriteComments && (
-              <label className="mt-3 flex items-center gap-2 text-[12px] text-muted">
-                <input
-                  type="checkbox"
-                  checked={commentIsAnonymous}
-                  onChange={(event) => setCommentIdentity({ postId, isAnonymous: event.target.checked })}
-                />
-                익명으로 작성
-              </label>
-            )}
-            {commentError && <div className="mt-3"><ErrorMessage message={commentError} /></div>}
-            {mutationError && <div className="mt-3"><ErrorMessage message={mutationError} /></div>}
-            {postActions.error && <div className="mt-3"><ErrorMessage message={postActions.error} /></div>}
+            {commentError && <ErrorMessage message={commentError} className="mt-3 !rounded-hf-m" />}
+            {mutationError && <ErrorMessage message={mutationError} className="mt-3 !rounded-hf-m" />}
+            {postActions.error && <ErrorMessage message={postActions.error} className="mt-3 !rounded-hf-m" />}
           </section>
         )}
       </article>
@@ -391,6 +385,7 @@ export default function PostDetailContainer() {
       )}
       <ConfirmModal
         open={pendingConfirm !== null}
+        className={SOFT_DIALOG_CLASS}
         title={confirmationCopy.title}
         message={confirmationCopy.message}
         confirmLabel={confirmationCopy.confirmLabel}
@@ -403,25 +398,30 @@ export default function PostDetailContainer() {
   );
 }
 
-function PostDetailBackHeader({
-  backHref,
-  pathname,
-}: {
+type BackHeaderProps = {
   backHref: string;
   pathname: string;
-}) {
+};
+
+function BackButton({ backHref, pathname }: BackHeaderProps) {
   const router = useRouter();
 
   return (
-    <div className="flex items-center gap-2.5 px-4 pb-3.5 hf-subpage-top">
-      <button
-        type="button"
-        onClick={() => navigateBack(router, { pathname, fallbackHref: backHref })}
-        className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-[#15201D]"
-      >
-        <span className="text-[22px] font-normal leading-none text-[#6E7671]">‹</span>
-        커뮤니티
-      </button>
+    <button
+      type="button"
+      onClick={() => navigateBack(router, { pathname, fallbackHref: backHref })}
+      className="-ml-1 flex min-h-11 min-w-0 items-center gap-1 text-[16px] font-bold text-[#1E2621]"
+    >
+      <ChevronRightIcon className="h-5 w-5 rotate-180" />
+      {backHref === NOTICE_LIST_PATH ? '공지사항' : '커뮤니티'}
+    </button>
+  );
+}
+
+function PostDetailBackHeader(props: BackHeaderProps) {
+  return (
+    <div className="flex items-center px-5 pb-3 hf-subpage-top">
+      <BackButton {...props} />
     </div>
   );
 }

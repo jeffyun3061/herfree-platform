@@ -137,8 +137,8 @@ export function AdminNoticesSection() {
     <div className="space-y-5">
       <AdminPublishHeader
         title="공지사항 올리기"
-        description="커뮤니티 ‘공지사항’ 게시판에 노출됩니다. 일반 회원은 글쓰기할 수 없고, 운영자만 등록합니다."
-        note="고정·순서는 목록에서 ▲▼·상단 고정으로 조정합니다. 숨기기는 임시 비노출, 삭제는 복구할 수 없습니다."
+        description="공지사항 화면에 모두 보입니다. 홈과 커뮤니티에는 맨 위 공지 하나만 보입니다."
+        note="홈과 커뮤니티에 보일 공지는 목록에서 ‘상단 고정’을 켜 주세요. 순서는 ▲▼로 바꿉니다. 숨기기는 임시 비노출, 삭제는 복구할 수 없습니다."
       />
 
       <AdminSectionModeTabs mode={mode} onChange={setMode} />

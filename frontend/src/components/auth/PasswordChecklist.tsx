@@ -13,7 +13,7 @@ export function PasswordChecklist({ password }: { password: string }) {
       {items.map((item) => (
         <li
           key={item.label}
-          className={cn('flex items-center gap-1 text-[12.5px]', item.ok ? 'font-semibold text-[#2F7D5B]' : 'text-[#8A9088]')}
+          className={cn('flex items-center gap-1 text-[12px]', item.ok ? 'font-semibold text-[#2F7D5B]' : 'text-[#666D64]')}
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12.5l4.5 4.5L19 7.5" />

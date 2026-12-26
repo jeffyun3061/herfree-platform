@@ -26,7 +26,6 @@ type JournalDashboardCardProps = {
   /** 아직 못 불러왔거나 실패하면 null. 이때 숫자는 0이 아니라 '-'로 보인다. */
   summary: JournalHomeSummary | null;
   onRecordDaily: () => void;
-  onRecordRelapse: () => void;
 };
 
 type TodayStatus = { tone: JournalCardTone; title: string; detail: string };
@@ -68,7 +67,7 @@ function metricValue(value: number | null | undefined): string {
 export function JournalTodayLabel() {
   const today = todayJournalDate();
   return (
-    <p className="text-[13px] font-semibold" suppressHydrationWarning>
+    <p className="text-[14px] font-medium" suppressHydrationWarning>
       {formatJournalDateTitle(today).replace(/^\d+년 /, '')} {formatJournalWeekday(today)}요일
     </p>
   );
@@ -78,7 +77,6 @@ export function JournalDashboardCard({
   dashboard,
   summary,
   onRecordDaily,
-  onRecordRelapse,
 }: JournalDashboardCardProps) {
   const { todayRecord } = dashboard;
   const status = describeToday(todayRecord);
@@ -112,59 +110,47 @@ export function JournalDashboardCard({
           <p className="text-[12px] text-white/75">개인일지 요약 · 습관은 최근 {HOME_SUMMARY_DAYS}일</p>
           <Link
             href="/journal?tab=insights"
-            className="-my-3 -mr-2 flex min-h-11 items-center px-2 text-[12.5px] font-semibold text-[#F0C778]"
+            className="-my-3 -mr-2 flex min-h-11 items-center px-2 text-[14px] font-medium text-[#F0C778] underline-offset-4 hover:underline"
           >
-            자세히 ›
+            자세히
           </Link>
         </div>
         <JournalMetricRow metrics={metrics} />
       </div>
 
       {streak > 0 ? (
-        <p className="mt-4 text-center text-[13px] font-semibold text-[#F0C778]">
-          🔥 {streak >= HOME_SUMMARY_DAYS ? `${HOME_SUMMARY_DAYS}일 넘게` : `${streak}일`} 연속 기록 중
+        <p className="mt-4 text-[14px] font-medium text-[#F0C778]">
+          {streak >= HOME_SUMMARY_DAYS ? `${HOME_SUMMARY_DAYS}일 넘게` : `${streak}일`} 연속 기록 중
         </p>
       ) : null}
 
-      <RecordButtons
+      <RecordButton
         className="mt-4"
-        dailyLabel={todayRecord ? '오늘 기록 완료 · 수정' : '오늘 기록하기'}
-        onRecordDaily={onRecordDaily}
-        onRecordRelapse={onRecordRelapse}
+        label={todayRecord ? '오늘 기록 완료 · 수정' : '오늘 기록하기'}
+        onClick={onRecordDaily}
       />
     </JournalPhotoCard>
   );
 }
 
-function RecordButtons({
-  dailyLabel,
-  onRecordDaily,
-  onRecordRelapse,
+function RecordButton({
+  label,
+  onClick,
   className = '',
 }: {
-  dailyLabel: string;
-  onRecordDaily: () => void;
-  onRecordRelapse: () => void;
+  label: string;
+  onClick: () => void;
   className?: string;
 }) {
   return (
-    <div className={`flex gap-2 ${className}`}>
-      <button
-        type="button"
-        onClick={onRecordDaily}
-        className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-hf-page px-2 text-[15px] font-bold max-[359px]:text-[13.5px] text-primary transition-opacity hover:opacity-90"
-      >
-        <PencilIcon className="h-[17px] w-[17px] shrink-0 max-[359px]:hidden" />
-        {dailyLabel}
-      </button>
-      <button
-        type="button"
-        onClick={onRecordRelapse}
-        className="min-h-12 shrink-0 rounded-[14px] border border-white/30 px-4 text-[13.5px] max-[359px]:px-3 font-semibold text-white transition-colors hover:bg-white/10"
-      >
-        재발 기록
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m bg-hf-page text-[16px] font-bold text-primary transition-opacity hover:opacity-90 ${className}`}
+    >
+      <PencilIcon className="h-[17px] w-[17px]" />
+      {label}
+    </button>
   );
 }
 
@@ -177,14 +163,7 @@ export function JournalStartCard({ needsConsent, onStart }: { needsConsent: bool
       statusTitleAs="h2"
       statusDetail="기록이 쌓이면 무재발 일수와 재발 간격이 여기에 보여요"
     >
-      <button
-        type="button"
-        onClick={onStart}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-hf-page text-[15px] font-bold text-primary transition-opacity hover:opacity-90"
-      >
-        <PencilIcon className="h-[17px] w-[17px]" />
-        {needsConsent ? '동의하고 시작하기' : '오늘 기록하기'}
-      </button>
+      <RecordButton label={needsConsent ? '동의하고 시작하기' : '오늘 기록하기'} onClick={onStart} />
       <p className="mt-3 text-center text-[12px] text-white/75">{needsConsent ? '건강정보 이용 동의를 먼저 확인해요 · 나만 볼 수 있어요' : '개인일지는 본인 계정에서만 보여요'}
       </p>
     </JournalPhotoCard>

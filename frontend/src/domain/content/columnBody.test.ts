@@ -38,10 +38,40 @@ describe('parseColumnBody', () => {
   it('drops an empty quote marker', () => {
     expect(parseColumnBody('>\n본문')).toEqual([{ type: 'paragraph', lines: ['본문'] }]);
   });
+
+  it('reads a short numbered line on its own as a heading, but not a sentence or a numbered paragraph', () => {
+    expect(parseColumnBody('1. 전조는 생각보다 흔하다\n\n2. 그래서 병원에 갔다.\n\n3. 물 마시기\n4. 일찍 자기')).toEqual([
+      { type: 'heading', text: '1. 전조는 생각보다 흔하다' },
+      { type: 'paragraph', lines: ['2. 그래서 병원에 갔다.'] },
+      { type: 'paragraph', lines: ['3. 물 마시기', '4. 일찍 자기'] },
+    ]);
+  });
+
+  it('turns "### ", "---" and "- " lines into small headings, dividers and lists', () => {
+    expect(parseColumnBody('---\n### A사\n- 재발한 날\n- 잠잔 시간\n\n- 하나\n설명')).toEqual([
+      { type: 'divider' },
+      { type: 'subheading', text: 'A사' },
+      { type: 'list', items: ['재발한 날', '잠잔 시간'] },
+      { type: 'paragraph', lines: ['- 하나', '설명'] },
+    ]);
+  });
+
+  it('gathers numbered references under their title, even a single one, and leaves other text alone', () => {
+    expect(parseColumnBody('참고한 자료\n\n1. Sacks SL. 1984')).toEqual([{ type: 'sources', title: '참고한 자료', items: ['Sacks SL. 1984'] }]);
+    expect(parseColumnBody('참고한 자료\n\n1. 자료 A\n\n2. 자료 B\n\n맺음말')).toEqual([
+      { type: 'sources', title: '참고한 자료', items: ['자료 A', '자료 B'] },
+      { type: 'paragraph', lines: ['맺음말'] },
+    ]);
+    expect(parseColumnBody('출처\n\n기억나지 않는다')).toEqual([
+      { type: 'paragraph', lines: ['출처'] },
+      { type: 'paragraph', lines: ['기억나지 않는다'] },
+    ]);
+  });
 });
 
 describe('columnPlainText', () => {
   it('removes the markers for previews', () => {
     expect(columnPlainText('## 소제목\n> 인용\n\n본문')).toBe('소제목 인용 본문');
+    expect(columnPlainText('본문\n\n---\n\n- 하나\n- 둘\n\n참고한 자료\n\n1. Sacks SL. 1984')).toBe('본문 하나 둘');
   });
 });

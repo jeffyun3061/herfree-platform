@@ -5,8 +5,20 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { normalizeRichDocument, parseRichContent, plainRichDocument, richPlainText, safePostLink } from '@/domain/post/richContent';
 
-type Props = { value: string; richContent: string | null; label: string; placeholder: string; onChange: (plain: string, document: string) => void };
-export function CommunityRichEditor({ value, richContent, label, placeholder, onChange }: Props) {
+type Props = { value: string; richContent: string | null; label: string; placeholder: string; onChange: (plain: string, document: string) => void; variant?: 'boxed' | 'flat' };
+export const EDITOR_FRAME_CLASS = {
+  boxed: '-mx-3 rounded-[14px] bg-[#FFFCF7] px-3 py-3 ring-1 ring-[#E2D5C2] focus-within:ring-[#0B3B36]/50',
+  flat: 'border-y border-[#CCC3B2] py-4 transition-colors focus-within:border-[#0B3B36]',
+} as const;
+
+const TOOL_CLASS = {
+  boxed: { base: 'min-h-11 rounded-lg px-3 text-xs font-bold', on: 'bg-[#0B3B36] text-white', off: 'bg-[#EEF4EF] text-[#0B3B36]', plain: 'bg-[#EEF4EF]' },
+  flat: { base: 'min-h-11 rounded-hf-s border px-3 text-[14px]', on: 'border-[#0B3B36] bg-[#E1EFE9] font-bold text-[#0B3B36]', off: 'border-[#CCC3B2] font-medium text-[#1E2621]', plain: 'border-[#CCC3B2] font-medium text-[#1E2621]' },
+} as const;
+
+export function CommunityRichEditor({ value, richContent, label, placeholder, onChange, variant = 'boxed' }: Props) {
+  const tool = TOOL_CLASS[variant];
+  const toolPlain = `${tool.base} ${tool.plain}`;
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkError, setLinkError] = useState('');
@@ -56,13 +68,13 @@ export function CommunityRichEditor({ value, richContent, label, placeholder, on
   return <div>
     <div role="group" aria-label="본문 서식" className="mb-3 flex flex-wrap gap-1.5">
       {actions.map((action) => <button key={action.label} type="button" disabled={!action.enabled} aria-pressed={action.active} onMouseDown={(event) => event.preventDefault()} onClick={action.run}
-        className={`min-h-11 rounded-lg px-3 text-xs font-bold disabled:opacity-40 ${action.active ? 'bg-[#0B3B36] text-white' : 'bg-[#EEF4EF] text-[#0B3B36]'}`}>{action.label}</button>)}
-      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { setLinkUrl(editor.getAttributes('link').href ?? ''); setLinkOpen(!linkOpen); setLinkError(''); }} className="min-h-11 rounded-lg bg-[#EEF4EF] px-3 text-xs font-bold">링크</button>
-      <button type="button" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()} className="min-h-11 rounded-lg bg-[#EEF4EF] px-3 text-xs font-bold disabled:opacity-40">되돌리기</button>
-      <button type="button" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()} className="min-h-11 rounded-lg bg-[#EEF4EF] px-3 text-xs font-bold disabled:opacity-40">다시 실행</button>
+        className={`${tool.base} disabled:opacity-40 ${action.active ? tool.on : tool.off}`}>{action.label}</button>)}
+      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { setLinkUrl(editor.getAttributes('link').href ?? ''); setLinkOpen(!linkOpen); setLinkError(''); }} className={toolPlain}>링크</button>
+      <button type="button" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()} className={`${toolPlain} disabled:opacity-40`}>되돌리기</button>
+      <button type="button" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()} className={`${toolPlain} disabled:opacity-40`}>다시 실행</button>
     </div>
-    {linkOpen && <div className="mb-3 rounded-xl bg-[#EEF4EF] p-3">
-      <label className="block text-sm" htmlFor="post-link-url">링크 주소</label><input id="post-link-url" type="url" value={linkUrl} maxLength={2048} placeholder="https://…" onChange={(event) => setLinkUrl(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#E2D5C2] bg-hf-card px-3 text-sm" />
+    {linkOpen && <div className={variant === 'flat' ? 'mb-3 rounded-hf-m bg-[#E9F1EC] p-3' : 'mb-3 rounded-xl bg-[#EEF4EF] p-3'}>
+      <label className="block text-sm" htmlFor="post-link-url">링크 주소</label><input id="post-link-url" type="url" value={linkUrl} maxLength={2048} placeholder="https://…" onChange={(event) => setLinkUrl(event.target.value)} className={`mt-1 h-11 w-full border bg-hf-card px-3 ${variant === 'flat' ? 'border-[#CCC3B2] text-[16px]' : 'rounded-lg border-[#E2D5C2] text-sm'}`} />
       <p className="mt-1 text-xs">먼저 연결할 글자를 선택해 주세요.</p>
       <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold"><button type="button" className="min-h-11" onClick={() => {
         if (!safePostLink(linkUrl.trim())) { setLinkError('http 또는 https 주소를 입력해 주세요.'); return; }
@@ -72,7 +84,7 @@ export function CommunityRichEditor({ value, richContent, label, placeholder, on
       {linkError && <p role="alert" className="text-sm text-red-700">{linkError}</p>}
     </div>}
     {editor.isEmpty && <p className="mb-2 text-xs text-[#65706B]">{placeholder}</p>}
-    <div className="-mx-3 rounded-[14px] bg-[#FFFCF7] px-3 py-3 ring-1 ring-[#E2D5C2] focus-within:ring-[#0B3B36]/50"><EditorContent editor={editor} /></div>
+    <div className={EDITOR_FRAME_CLASS[variant]}><EditorContent editor={editor} /></div>
     {documentError && <p role="alert" className="mt-2 text-sm text-red-700">{documentError}</p>}
   </div>;
 }

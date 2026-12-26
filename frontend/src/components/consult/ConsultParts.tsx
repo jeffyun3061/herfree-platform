@@ -38,16 +38,18 @@ export function ConsultHeader({
   icon?: 'back' | 'close';
 }) {
   return (
-    <div className="flex items-center gap-1 px-3 pb-2" style={{ paddingTop: 'var(--hf-page-pt)' }}>
+    <div className="hf-page-top hf-page-x">
+      <div className="flex min-h-11 items-center border-b border-[#CCC3B2] pb-2">
       <button
         type="button"
         onClick={onBack}
         aria-label={backLabel}
-        className="flex h-11 w-11 items-center justify-center rounded-full text-[#1E2621] hover:bg-black/[0.04]"
+        className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#1E2621] transition-colors hover:bg-[#F4EEE3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         {icon === 'close' ? <CloseIcon className="h-5 w-5" /> : <ChevronRightIcon className="h-5 w-5 rotate-180" />}
       </button>
-      <h1 className="text-[16px] font-bold text-[#1E2621]">{title}</h1>
+      <h1 className="min-w-0 truncate text-[18px] font-bold text-[#1E2621]">{title}</h1>
+      </div>
     </div>
   );
 }
@@ -56,8 +58,8 @@ export function InquiryStatusBadge({ staffReplied, className }: { staffReplied: 
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center rounded-md px-2 py-1 text-[11px] font-bold leading-none',
-        staffReplied ? 'bg-[#E4EFE8] text-[#245A47]' : 'bg-[#F6E9D6] text-[#94571C]',
+        'shrink-0 text-[12px] font-bold leading-[1.4]',
+        staffReplied ? 'text-[#15695E]' : 'text-[#94571C]',
         className,
       )}
     >
@@ -69,11 +71,11 @@ export function InquiryStatusBadge({ staffReplied, className }: { staffReplied: 
 export function InquiryRow({ post, href }: { post: Post; href: string }) {
   const { category, title } = parseInquiryTitle(post.title);
   return (
-    <li className="border-t border-[#EFE9DD] first:border-t-0">
-      <Link href={href} className="flex min-h-[64px] items-center gap-3 px-4 py-3.5">
+    <li className="border-b border-[#E2DACB]">
+      <Link href={href} className="group flex min-h-[64px] items-center gap-3 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14.5px] font-bold text-[#1E2621]">{title}</span>
-          <span className="mt-1 block text-[12px] text-[#6B7268]">
+          <span className="block truncate text-[16px] font-bold leading-[1.45] text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline">{title}</span>
+          <span className="mt-1 block text-[12px] text-[#666D64]">
             {inquiryCategoryLabel(category, post.boardType)} · {formatMonthDay(post.createdAt)}
           </span>
         </span>

@@ -23,7 +23,7 @@ export function AdminPublishLink({ tab, label }: AdminPublishProps) {
   return (
     <Link
       href={`/admin?tab=${tab}`}
-      className="inline-flex items-center rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold text-primary hover:bg-primary/10"
+      className="inline-flex min-h-11 items-center rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary transition-colors hover:bg-primary hover:text-white"
     >
       {label}
     </Link>

@@ -13,6 +13,7 @@ type ConfirmModalProps = {
   isLoading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
+  className?: string;
 };
 
 export function ConfirmModal({
@@ -25,10 +26,11 @@ export function ConfirmModal({
   isLoading = false,
   onConfirm,
   onClose,
+  className,
 }: ConfirmModalProps) {
   return (
-    <Modal open={open} title={title} onClose={onClose}>
-      <p className="whitespace-pre-wrap text-sm leading-relaxed text-cream-foreground">{message}</p>
+    <Modal open={open} title={title} onClose={onClose} className={className}>
+      <p className="whitespace-pre-wrap break-keep text-sm leading-relaxed text-cream-foreground">{message}</p>
       <div className="mt-5 flex gap-2">
         <Button variant="secondary" fullWidth onClick={onClose} disabled={isLoading}>
           {cancelLabel}

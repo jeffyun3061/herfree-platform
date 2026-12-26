@@ -20,6 +20,8 @@ export const metadata: Metadata = {
     title: '헤르프리 | 건강일지',
     description: '익명 커뮤니티와 검증된 건강 정보로 헤르페스 이후의 일상을 함께 돌보는 공간입니다.',
   },
+  // 홈 화면에 추가했을 때 아이콘 아래에 보이는 이름과 앱처럼 열리는 설정.
+  appleWebApp: { capable: true, title: '헤르프리', statusBarStyle: 'default' },
   robots: {
     index: true,
     follow: true,

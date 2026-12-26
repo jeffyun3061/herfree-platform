@@ -12,9 +12,11 @@ import { VideoRow, VideoTopicLabel } from '@/components/video/VideoListParts';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
+import { PhraseTitle } from '@/components/ui/PhraseTitle';
 import { Button } from '@/components/ui/Button';
 import { ShareIcon } from '@/components/ui/ShareIcon';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { HomeSectionHeading } from '@/components/home/HomeSectionHeading';
 import { ReadableContent } from '@/components/content/ReadableContent';
 import { shareContent } from '@/domain/content/share';
 import { getFaqsByCategory } from '@/domain/faq/explore';
@@ -53,7 +55,7 @@ function QuestionIcon() {
 }
 
 const ACTION_BUTTON =
-  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-[#E2DACB] bg-hf-card px-3 text-[13.5px] font-semibold text-[#2B332E] transition-colors hover:bg-[#FBF7EE]';
+  'flex flex-1 items-center justify-center gap-1.5 min-h-12 rounded-hf-m border border-[#CCC3B2] px-2 text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export default function VideoDetailPage() {
   const params = useParams();
@@ -87,6 +89,8 @@ export default function VideoDetailPage() {
   const faqCategory = topic ? VIDEO_TOPIC_FAQ_CATEGORY[topic] : null;
   const faqCount = faqCategory ? getFaqsByCategory(faqCategory).length : 0;
 
+  const relatedTitle = related?.sameTopic && topic ? `${VIDEO_TOPIC_LABELS[topic]} 영상 더 보기` : '다른 영상 더 보기';
+
   const handleShare = async () => {
     const result = await shareContent({ title: video.title, url: new URL(`/videos/${video.id}`, window.location.origin).toString() });
     setShareMessage(result === 'copied' || result === 'failed' ? SHARE_MESSAGES[result] : null);
@@ -115,30 +119,30 @@ export default function VideoDetailPage() {
         </button>
       </div>
 
-      <div className="px-4">
+      <div className="hf-page-x">
         <VideoPlayerSection youtubeVideoId={video.youtubeVideoId} title={video.title} />
       </div>
 
       <p
         role="status"
-        className={shareMessage ? 'mx-4 mt-3 rounded-xl bg-[#0B3B36] px-4 py-2.5 text-center text-[12.5px] font-medium text-white' : 'sr-only'}
+        className={shareMessage ? 'mx-[var(--hf-page-px)] mt-3 break-keep rounded-hf-m bg-[#E6F1EC] px-4 py-3 text-center text-[14px] font-medium text-[#0B3B36]' : 'sr-only'}
       >
         {shareMessage}
       </p>
 
-      <div className="space-y-3 px-4 pt-4">
-        <header className="px-1">
-          <VideoTopicLabel video={video} className="mb-2" />
-          <h1 className="break-keep text-[19px] font-bold leading-[1.45] text-[#1E2621] [overflow-wrap:anywhere]">{video.title}</h1>
+      <div className="hf-page-x pt-5">
+        <header>
+          <VideoTopicLabel video={video} className="mb-1.5" />
+          <h1 className="break-keep text-[22px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] [overflow-wrap:anywhere]"><PhraseTitle title={video.title} /></h1>
         </header>
 
         {shouldShowDescription(video) ? (
-          <div className="px-1">
+          <div className="mt-3">
             <ReadableContent text={video.description ?? ''} variant="video" />
           </div>
         ) : null}
 
-        <div className="flex gap-2.5 pt-1">
+        <div className="mt-5 flex gap-2.5">
           <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className={ACTION_BUTTON}>
             <YoutubeIcon />
             유튜브에서 보기
@@ -151,27 +155,20 @@ export default function VideoDetailPage() {
           ) : null}
         </div>
 
-        <section className="flex items-center gap-3 rounded-[18px] bg-[#0B3B36] px-5 py-4 text-white" aria-label="커뮤니티에 물어보기">
+        <section className="mt-8 flex items-center gap-3 rounded-hf-l bg-[#0B3B36] py-4 pl-5 pr-3 text-white" aria-label="커뮤니티에 물어보기">
           <p className="min-w-0 flex-1">
-            <span className="block break-keep text-[15px] font-bold">영상 보고 궁금한 점, 익명으로 물어보기</span>
-            <span className="mt-0.5 block break-keep text-[12px] text-white/75">같은 경험을 한 사람들이 답해줘요</span>
+            <span className="block break-keep text-[16px] font-bold leading-[1.45]"><PhraseTitle title="영상 보고 궁금한 점, 익명으로 물어보기" /></span>
+            <span className="mt-0.5 block break-keep text-[12px] leading-[1.5] text-white/80">같은 경험을 한 사람들이 답해줘요</span>
           </p>
-          <AuthEntryLink href={askHref} className="shrink-0 rounded-[12px] bg-[#FFFDF8] px-4 py-2.5 text-[13.5px] font-bold text-[#0B3B36]">
+          <AuthEntryLink href={askHref} className="flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]">
             {hasAskBoard ? '글쓰기' : '둘러보기'}
           </AuthEntryLink>
         </section>
 
         {related && related.items.length > 0 ? (
-          <section aria-labelledby="related-videos-heading" className="pt-2">
-            <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-              <h2 id="related-videos-heading" className="text-[15px] font-bold text-[#1E2621]">
-                {related.sameTopic && topic ? `${VIDEO_TOPIC_LABELS[topic]} 영상 더 보기` : '다른 영상 더 보기'}
-              </h2>
-              <Link href="/videos" className="inline-flex min-h-9 items-center text-[12.5px] text-[#6B7268] hover:text-[#2B332E]">
-                전체 영상 <span className="ml-1" aria-hidden>›</span>
-              </Link>
-            </div>
-            <ul className="hf-card overflow-hidden">
+          <section aria-label={relatedTitle} className="mt-10">
+            <HomeSectionHeading title={relatedTitle} href="/videos" linkLabel="전체 영상 보기" />
+            <ul>
               {related.items.map((item) => (
                 <VideoRow key={item.id} video={item} />
               ))}

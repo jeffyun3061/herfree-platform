@@ -7,7 +7,7 @@ export function VideoPlayerSection({ youtubeVideoId, title }: VideoPlayerSection
   const embedSrc = `https://www.youtube-nocookie.com/embed/${youtubeVideoId}`;
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-[#E7DFD2] bg-black shadow-[0_12px_28px_-22px_rgba(7,37,31,.45)]">
+    <div className="overflow-hidden rounded-hf-l bg-black">
       <iframe
         src={embedSrc}
         title={title}

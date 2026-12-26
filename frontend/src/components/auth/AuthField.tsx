@@ -46,14 +46,14 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
   const describedBy = [noteId, helperId].filter(Boolean).join(' ') || undefined;
   const isError = note?.tone === 'error';
   const helperBlock = helper ? (
-    <div id={helperId} className="mt-1.5 break-keep text-[12px] leading-[1.5] text-[#6B7268]">
+    <div id={helperId} className="mt-1.5 break-keep text-[12px] leading-[1.5] text-[#666D64]">
       {helper}
     </div>
   ) : null;
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[13px] font-semibold text-[#3A433D]">
+      <label htmlFor={id} className="mb-2 block text-[14px] font-bold text-[#1E2621]">
         {label}
         {required ? (
           <span className="ml-0.5 text-[#C0512F]" aria-hidden>
@@ -70,13 +70,13 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           aria-invalid={isError || undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-[50px] w-full rounded-[14px] border bg-hf-card px-4 text-[15px] text-[#1E2621] outline-none transition placeholder:text-[#A6ABA0] focus:ring-2',
+            'h-[50px] w-full rounded-hf-m border bg-hf-card px-4 text-[16px] text-[#1E2621] outline-none transition placeholder:text-[#8B9088] focus:ring-2',
             ok ? 'pr-11' : '',
             isError
               ? 'border-red-400 focus:border-red-400 focus:ring-red-200'
               : ok
                 ? 'border-[#2F7D5B]/60 focus:border-[#2F7D5B] focus:ring-[#2F7D5B]/15'
-                : 'border-[#E6DECF] focus:border-[#0B3B36] focus:ring-[#0B3B36]/15',
+                : 'border-[#CCC3B2] focus:border-[#0B3B36] focus:ring-[#0B3B36]/15',
             className,
           )}
           {...props}
@@ -89,14 +89,14 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           id={noteId}
           role={note.tone === 'error' ? 'alert' : undefined}
           className={cn(
-            'mt-1.5 min-h-[19px] break-keep text-[12.5px] leading-[1.5]',
-            note.tone === 'ok' ? 'text-[#2F7D5B]' : note.tone === 'error' ? 'text-red-600' : 'text-[#6B7268]',
+            'mt-1.5 min-h-[21px] break-keep text-[14px] leading-[1.5]',
+            note.tone === 'ok' ? 'text-[#2F7D5B]' : note.tone === 'error' ? 'text-red-600' : 'text-[#5C645A]',
           )}
         >
           {note.text}
         </p>
       ) : reserveNote ? (
-        <p className="mt-1.5 min-h-[19px]" aria-hidden />
+        <p className="mt-1.5 min-h-[21px]" aria-hidden />
       ) : null}
       {helperFirst ? null : helperBlock}
     </div>
