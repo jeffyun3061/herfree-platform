@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StepBackButton, StepColumns } from '@/components/check/StepArticleParts';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { JOURNEY_STEPS, stepHref } from '@/domain/check/herfreeCheck';
 import { STEP_ARTICLES, type ArticleBlock } from '@/domain/check/stepArticle';
+import { PhraseTitle } from '@/components/ui/PhraseTitle';
 import { cn } from '@/lib/cn';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -17,17 +18,6 @@ function inline(text: string): ReactNode[] {
     if (/^STEP [1-7]$/.test(part)) return <Link key={index} href={stepHref(Number(part.slice(-1)))} className={INLINE_LINK}>{part}</Link>;
     return part;
   });
-}
-
-/** 제목이 한 줄에 안 들어가면 쉼표 뒤에서 줄을 바꾼다. */
-export function StepTitle({ title }: { title: string }) {
-  const parts = title.split(/(?<=,) /);
-  return parts.map((part, index) => (
-    <Fragment key={part}>
-      {index > 0 ? ' ' : null}
-      <span className="inline-block">{part}</span>
-    </Fragment>
-  ));
 }
 
 function PathRow({ state, label, href }: { state: string; label: string; href: string }) {
@@ -125,7 +115,7 @@ export function StepArticle({ step: number }: { step: number }) {
       <StepBackButton />
       <header className="mt-2 rounded-hf-l bg-[#0B3B36] px-6 py-7 text-white">
         <p className="text-[14px] font-bold text-[#E7C77E]">STEP {number}</p>
-        <h1 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><StepTitle title={step.title} /></h1>
+        <h1 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><PhraseTitle title={step.title} /></h1>
         <p className="mt-2 break-keep text-[16px] leading-[1.7] text-white/90 [text-wrap:balance]">{step.goal}</p>
       </header>
 

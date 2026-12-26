@@ -129,7 +129,7 @@ export function UnderlineTabs({ tabs, selectedKey, onSelect, label, itemName, di
               )}
             >
               {tab.label}
-              {tab.count === undefined ? null : <span className="ml-1 text-[12px] font-medium text-[#666D64]">{tab.count}</span>}
+              {tab.count === undefined ? null : <span className="text-[12px] font-medium text-[#666D64]">{` ${tab.count}`}</span>}
             </button>
           );
         })}
