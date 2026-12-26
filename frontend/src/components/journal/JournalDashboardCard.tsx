@@ -26,7 +26,6 @@ type JournalDashboardCardProps = {
   /** 아직 못 불러왔거나 실패하면 null. 이때 숫자는 0이 아니라 '-'로 보인다. */
   summary: JournalHomeSummary | null;
   onRecordDaily: () => void;
-  onRecordRelapse: () => void;
 };
 
 type TodayStatus = { tone: JournalCardTone; title: string; detail: string };
@@ -78,7 +77,6 @@ export function JournalDashboardCard({
   dashboard,
   summary,
   onRecordDaily,
-  onRecordRelapse,
 }: JournalDashboardCardProps) {
   const { todayRecord } = dashboard;
   const status = describeToday(todayRecord);
@@ -126,45 +124,33 @@ export function JournalDashboardCard({
         </p>
       ) : null}
 
-      <RecordButtons
+      <RecordButton
         className="mt-4"
-        dailyLabel={todayRecord ? '오늘 기록 완료 · 수정' : '오늘 기록하기'}
-        onRecordDaily={onRecordDaily}
-        onRecordRelapse={onRecordRelapse}
+        label={todayRecord ? '오늘 기록 완료 · 수정' : '오늘 기록하기'}
+        onClick={onRecordDaily}
       />
     </JournalPhotoCard>
   );
 }
 
-function RecordButtons({
-  dailyLabel,
-  onRecordDaily,
-  onRecordRelapse,
+function RecordButton({
+  label,
+  onClick,
   className = '',
 }: {
-  dailyLabel: string;
-  onRecordDaily: () => void;
-  onRecordRelapse: () => void;
+  label: string;
+  onClick: () => void;
   className?: string;
 }) {
   return (
-    <div className={`flex gap-2 ${className}`}>
-      <button
-        type="button"
-        onClick={onRecordDaily}
-        className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary max-[359px]:text-[14px] transition-opacity hover:opacity-90"
-      >
-        <PencilIcon className="h-[17px] w-[17px] shrink-0 max-[359px]:hidden" />
-        {dailyLabel}
-      </button>
-      <button
-        type="button"
-        onClick={onRecordRelapse}
-        className="min-h-12 shrink-0 rounded-hf-m border border-white/40 px-4 text-[14px] font-medium max-[359px]:px-3 text-white transition-colors hover:bg-white/10"
-      >
-        재발 기록
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m bg-hf-page text-[16px] font-bold text-primary transition-opacity hover:opacity-90 ${className}`}
+    >
+      <PencilIcon className="h-[17px] w-[17px]" />
+      {label}
+    </button>
   );
 }
 
@@ -177,14 +163,7 @@ export function JournalStartCard({ needsConsent, onStart }: { needsConsent: bool
       statusTitleAs="h2"
       statusDetail="기록이 쌓이면 무재발 일수와 재발 간격이 여기에 보여요"
     >
-      <button
-        type="button"
-        onClick={onStart}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m bg-hf-page text-[16px] font-bold text-primary transition-opacity hover:opacity-90"
-      >
-        <PencilIcon className="h-[17px] w-[17px]" />
-        {needsConsent ? '동의하고 시작하기' : '오늘 기록하기'}
-      </button>
+      <RecordButton label={needsConsent ? '동의하고 시작하기' : '오늘 기록하기'} onClick={onStart} />
       <p className="mt-3 text-center text-[12px] text-white/75">{needsConsent ? '건강정보 이용 동의를 먼저 확인해요 · 나만 볼 수 있어요' : '개인일지는 본인 계정에서만 보여요'}
       </p>
     </JournalPhotoCard>

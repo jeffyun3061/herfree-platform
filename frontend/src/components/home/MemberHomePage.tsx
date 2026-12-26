@@ -62,7 +62,6 @@ function MemberJournalCard() {
           dashboard={dashboard.data}
           summary={summary.data}
           onRecordDaily={recordDaily}
-          onRecordRelapse={() => router.push('/record?type=relapse')}
         />
       </div>
     </div>
