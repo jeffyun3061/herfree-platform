@@ -46,13 +46,13 @@ export function SignupAgreementFields({ value, onChange, error }: SignupAgreemen
     <div>
       <fieldset
         className={cn(
-          'rounded-[16px] border bg-hf-card px-4 py-1 shadow-card',
-          error ? 'border-red-300' : 'border-[#ECE5D8]',
+          'border-y',
+          error ? 'border-red-400' : 'border-[#CCC3B2]',
         )}
         aria-describedby={errorId}
       >
         <legend className="sr-only">약관 동의</legend>
-        <label className="flex min-h-[52px] items-center gap-3 border-b border-[#ECE5D8] text-[15px] font-bold text-[#15201D]">
+        <label className="flex min-h-[52px] items-center gap-3 border-b border-[#CCC3B2] text-[16px] font-bold text-[#1E2621]">
           <input
             type="checkbox"
             checked={allAgreed}
@@ -65,7 +65,7 @@ export function SignupAgreementFields({ value, onChange, error }: SignupAgreemen
           {ROWS.map((row, index) => (
             <li
               key={row.key}
-              className={cn('flex min-h-[48px] items-center gap-3', index > 0 && 'border-t border-[#F1ECE2]')}
+              className={cn('flex min-h-[48px] items-center gap-3', index > 0 && 'border-t border-[#E2DACB]')}
             >
               <label className="flex min-w-0 flex-1 items-center gap-3 py-2 text-[14px] text-[#1E2621]">
                 <input
@@ -78,8 +78,8 @@ export function SignupAgreementFields({ value, onChange, error }: SignupAgreemen
                 />
                 <span
                   className={cn(
-                    'w-7 shrink-0 text-[12.5px] font-bold',
-                    row.required ? 'text-[#0B3B36]' : 'text-[#8A9088]',
+                    'w-7 shrink-0 text-[12px] font-bold',
+                    row.required ? 'text-[#0B3B36]' : 'text-[#666D64]',
                   )}
                 >
                   {row.required ? '필수' : '선택'}
@@ -92,7 +92,7 @@ export function SignupAgreementFields({ value, onChange, error }: SignupAgreemen
                   target="_blank"
                   rel="noopener"
                   aria-label={`${row.viewLabel} (새 창)`}
-                  className="shrink-0 py-2 pl-2 text-[12.5px] text-[#6B7268] underline underline-offset-2"
+                  className="flex min-h-11 shrink-0 items-center pl-3 text-[14px] text-[#5C645A] underline underline-offset-2"
                 >
                   보기
                 </Link>
@@ -102,11 +102,11 @@ export function SignupAgreementFields({ value, onChange, error }: SignupAgreemen
         </ul>
       </fieldset>
       {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-[12.5px] text-red-600">
+        <p id={errorId} role="alert" className="mt-2 text-[14px] text-red-600">
           {error}
         </p>
       ) : null}
-      <p className="mt-2.5 flex items-start gap-1.5 break-keep text-[12px] leading-[1.55] text-[#6B7268]">
+      <p className="mt-2.5 flex items-start gap-1.5 break-keep text-[12px] leading-[1.6] text-[#666D64]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-[2px] shrink-0" aria-hidden>
           <circle cx="12" cy="12" r="9" />
           <path d="M12 11v5M12 8h.01" strokeLinecap="round" />

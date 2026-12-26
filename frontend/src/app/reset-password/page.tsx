@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthScreenShell } from '@/components/auth/AuthScreenShell';
+import { AUTH_FIELD_CLASS, AUTH_SUBMIT_CLASS, AUTH_TEXT_LINK_CLASS } from '@/components/auth/AuthScreenParts';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -60,10 +61,10 @@ function ResetPasswordForm() {
       backHref="/forgot-password"
       title="새 비밀번호 설정"
       subtitle={`${PASSWORD_HINT}로 입력하고, 이전과 다른 비밀번호를 사용해 주세요.`}
-      brandSize="md"
+      showBrand={false}
     >
       {!token && (
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="mt-6 break-keep rounded-hf-m border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] leading-[1.6] text-amber-900">
           재설정 링크가 올바르지 않습니다. 메일의 링크를 다시 확인하거나 비밀번호 찾기를 요청해 주세요.
         </div>
       )}
@@ -78,8 +79,8 @@ function ResetPasswordForm() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             maxLength={PASSWORD_MAX_LENGTH}
-            hint={<span className="text-[11px] font-normal text-[#9A9F94]">{PASSWORD_HINT}</span>}
             error={fieldErrors.newPassword}
+            className={AUTH_FIELD_CLASS}
           />
           <div className="mt-4">
             <Input
@@ -92,12 +93,13 @@ function ResetPasswordForm() {
               onChange={(e) => setNewPasswordConfirm(e.target.value)}
               maxLength={PASSWORD_MAX_LENGTH}
               error={fieldErrors.newPasswordConfirm}
+              className={AUTH_FIELD_CLASS}
             />
           </div>
 
           {error && (
             <div className="mt-4">
-              <ErrorMessage message={error} />
+              <ErrorMessage message={error} className="!rounded-hf-m" />
             </div>
           )}
 
@@ -105,14 +107,14 @@ function ResetPasswordForm() {
             type="submit"
             fullWidth
             size="lg"
-            className="mt-4"
+            className={`mt-4 ${AUTH_SUBMIT_CLASS}`}
             disabled={!token || isSubmitting}
           >
             {isSubmitting ? '변경 중…' : '비밀번호 변경'}
           </Button>
       </form>
 
-      <Link href="/forgot-password" className="mt-6 block text-center text-sm font-semibold text-primary">
+      <Link href="/forgot-password" className={`mt-4 ${AUTH_TEXT_LINK_CLASS}`}>
         재설정 링크 다시 받기
       </Link>
     </AuthScreenShell>

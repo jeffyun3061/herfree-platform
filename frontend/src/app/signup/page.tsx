@@ -18,6 +18,7 @@ import {
 } from '@/domain/auth/validate';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { AuthScreenShell } from '@/components/auth/AuthScreenShell';
+import { AUTH_SUBMIT_CLASS } from '@/components/auth/AuthScreenParts';
 import { AuthField } from '@/components/auth/AuthField';
 import { PasswordChecklist } from '@/components/auth/PasswordChecklist';
 import { SIGNUP_CONSENT_INPUT_IDS, SignupAgreementFields } from '@/components/auth/SignupAgreementFields';
@@ -263,14 +264,14 @@ function SignupForm() {
           error={fieldErrors.consent}
         />
 
-        {error && <ErrorMessage message={error} />}
+        {error && <ErrorMessage message={error} className="!rounded-hf-m" />}
 
-        <Button type="submit" fullWidth size="lg" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+        <Button type="submit" fullWidth size="lg" className={AUTH_SUBMIT_CLASS} disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
           {isSubmitting ? '가입 중…' : '가입하기'}
         </Button>
-        <p className="text-center text-[13.5px] text-[#6B7268]">
+        <p className="text-center text-[14px] text-[#5C645A]">
           이미 계정이 있나요?{' '}
-          <AuthEntryLink href={authHrefWithFrom('/login', fromParam)} className="font-bold text-[#0B3B36]">
+          <AuthEntryLink href={authHrefWithFrom('/login', fromParam)} className="inline-flex min-h-11 items-center px-1 font-bold text-[#0B3B36] underline underline-offset-4">
             로그인
           </AuthEntryLink>
         </p>

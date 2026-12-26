@@ -21,8 +21,8 @@ function positiveId(value: string | null): number | null {
 
 function GateError({ message }: { message: string }) {
   return (
-    <div className="mx-auto max-w-app space-y-4 px-5 py-10">
-      <ErrorMessage message={message} />
+    <div className="mx-auto max-w-app hf-page-x space-y-4 py-10">
+      <ErrorMessage message={message} className="!rounded-hf-m" />
       <Link href="/consult" className="inline-flex min-h-11 items-center font-bold text-primary underline">
         상담문의로 돌아가기
       </Link>

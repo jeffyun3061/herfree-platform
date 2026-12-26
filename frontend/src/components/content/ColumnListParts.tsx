@@ -18,14 +18,6 @@ export function ColumnImage({ content, className, lazy = false }: { content: Con
   );
 }
 
-export function CategoryLabel({ category, className }: { category: string; className?: string }) {
-  return (
-    <span className={cn('inline-block rounded-[6px] bg-[#E4EFE8] px-2 py-[3px] text-[11px] font-bold leading-none text-[#245A47]', className)}>
-      {category}
-    </span>
-  );
-}
-
 function columnMeta(content: Content): string {
   return `${formatDate(content.createdAt)} · ${estimateReadMinutes(content.content)}분 읽기`;
 }

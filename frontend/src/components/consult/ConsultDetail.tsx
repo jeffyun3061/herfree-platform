@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AuthImage } from '@/components/common/AuthImage';
-import { Pagination } from '@/components/common/Pagination';
+import { Pagination, PLAIN_PAGINATION_CLASS } from '@/components/common/Pagination';
 import { ReadableContent } from '@/components/content/ReadableContent';
 import {
   ConsultHeader,
@@ -29,8 +29,8 @@ import { navigateBack } from '@/lib/navigateBack';
 
 function DetailError({ message }: { message: string }) {
   return (
-    <div className="space-y-4 px-5 py-8">
-      <ErrorMessage message={message} />
+    <div className="hf-page-x space-y-4 py-6">
+      <ErrorMessage message={message} className="!rounded-hf-m" />
       <Link href="/consult" className="inline-flex min-h-11 items-center font-bold text-primary underline">
         상담문의로 돌아가기
       </Link>
@@ -92,31 +92,31 @@ function InquiryThread({ post, boardType }: { post: ThreadPost; boardType: strin
   };
 
   return (
-    <div className="space-y-3 px-4 pt-2">
-      <article className="hf-card p-5">
-        <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7268]">
+    <div className="hf-page-x pt-5">
+      <article>
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#666D64]">
           <InquiryStatusBadge staffReplied={post.staffReplied} />
           <span>
             {inquiryCategoryLabel(category, boardType)} · {formatMonthDay(post.createdAt)}
           </span>
         </div>
-        <h2 className="mt-3 break-keep text-[18px] font-bold leading-[1.45] text-[#1E2621] [overflow-wrap:anywhere]">
+        <h2 className="mt-2 break-keep text-[22px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] [overflow-wrap:anywhere]">
           {title}
         </h2>
         {post.imageUrl ? (
-          <div className="mt-3 overflow-hidden rounded-2xl border border-[#EAE3D6] bg-[#FFFCF7]">
+          <div className="mt-4 overflow-hidden rounded-hf-m border border-[#E2DACB] bg-hf-card">
             <AuthImage src={post.imageUrl} alt="문의 첨부 이미지" className="max-h-[420px] w-full object-contain" />
           </div>
         ) : null}
-        <div className="mt-3">
+        <div className="mt-4">
           <ReadableContent
             text={post.content}
             richContent={post.richContent}
             variant="community"
-            className="text-[14.5px] leading-[1.7] text-[#3A433D]"
+            className="!text-[16px] !leading-[1.8] text-[#2C342E]"
           />
         </div>
-        <div className="mt-4 flex justify-end gap-1 text-[12.5px] text-[#6B7268]">
+        <div className="mt-3 flex justify-end gap-1 text-[14px] text-[#5C645A]">
           <Link href={`/consult/write?postId=${post.id}`} className="inline-flex min-h-11 items-center px-2 font-semibold">
             수정
           </Link>
@@ -129,21 +129,21 @@ function InquiryThread({ post, boardType }: { post: ThreadPost; boardType: strin
             삭제
           </button>
         </div>
-        {deleteError ? <ErrorMessage message={deleteError} /> : null}
+        {deleteError ? <ErrorMessage message={deleteError} className="!rounded-hf-m" /> : null}
       </article>
 
-      <section aria-label="운영자 답변" className="space-y-3">
+      <section aria-label="운영자 답변" className="mt-3 border-t border-[#CCC3B2]">
         {commentsError ? (
-          <div className="rounded-[18px] bg-[#F4EFE5] p-4">
-            <ErrorMessage message={commentsError} />
-            <button type="button" onClick={() => void refetch()} className="mt-2 min-h-11 text-[13px] font-bold text-[#0B3B36]">
+          <div className="pt-4">
+            <ErrorMessage message={commentsError} className="!rounded-hf-m" />
+            <button type="button" onClick={() => void refetch()} className="mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]">
               답변 다시 불러오기
             </button>
           </div>
         ) : commentsLoading && commentPage.content.length === 0 ? (
-          <div className="h-24 animate-pulse rounded-[18px] bg-[#EDF3EE]" aria-label="답변 불러오는 중" />
+          <div className="mt-4 h-24 animate-pulse rounded-hf-m bg-[#F4EEE3]" aria-label="답변 불러오는 중" />
         ) : commentPage.content.length === 0 ? (
-          <p className="rounded-[18px] border border-dashed border-[#D9E3DB] px-4 py-5 text-center text-[13px] leading-[1.6] text-[#6B7268]">
+          <p className="border-b border-[#E2DACB] py-8 text-center text-[14px] leading-[1.7] text-[#5C645A]">
             아직 답변이 없어요.
             <br />
             운영자가 순서대로 확인하고 있어요.
@@ -151,34 +151,34 @@ function InquiryThread({ post, boardType }: { post: ThreadPost; boardType: strin
         ) : (
           // 비공개 문의 게시판은 운영자만 댓글을 달 수 있어 댓글이 곧 운영자 답변이다
           commentPage.content.map((comment) => (
-            <article key={comment.id} className="rounded-[18px] bg-[#E9F1EC] p-4">
+            <article key={comment.id} className="border-b border-[#E2DACB] py-5">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B3B36] text-[13px] font-bold text-white" aria-hidden>
                   h.
                 </span>
-                <span className="flex-1 text-[13.5px] font-bold text-[#1E2621]">헤르프리 운영자</span>
-                <span className="text-[12px] text-[#6B7268]">{formatMonthDay(comment.createdAt)}</span>
+                <span className="flex-1 text-[14px] font-bold text-[#15695E]">헤르프리 운영자</span>
+                <span className="text-[12px] text-[#666D64]">{formatMonthDay(comment.createdAt)}</span>
               </div>
-              <p className="mt-2.5 whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-[#2C342E] [overflow-wrap:anywhere]">
+              <p className="mt-3 whitespace-pre-wrap break-keep text-[16px] leading-[1.8] text-[#2C342E] [overflow-wrap:anywhere]">
                 {comment.content}
               </p>
             </article>
           ))
         )}
         {commentPage.totalPages > 1 ? (
-          <Pagination page={page} totalPages={commentPage.totalPages} onPageChange={setPage} />
+          <div className={PLAIN_PAGINATION_CLASS}><Pagination page={page} totalPages={commentPage.totalPages} onPageChange={setPage} /></div>
         ) : null}
       </section>
 
-      <div className="pt-2">
+      <div className="pt-6">
         <Link
           href={`/consult/write?followUp=${post.id}`}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border border-[#E5DDCF] bg-hf-card text-[14.5px] font-bold text-[#245A47]"
+          className="flex min-h-[52px] items-center justify-center gap-2 rounded-hf-m border border-[#CCC3B2] text-[16px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ConsultIcon name="reply" className="h-[18px] w-[18px]" />
           추가로 물어보기
         </Link>
-        <p className="mt-2 text-center text-[12px] text-[#6B7268]">새 문의로 등록되며, 이전 문의 번호가 함께 남아요.</p>
+        <p className="mt-2.5 break-keep text-center text-[12px] text-[#666D64]">새 문의로 등록되며, 이전 문의 번호가 함께 남아요.</p>
       </div>
 
       <ConfirmModal

@@ -8,8 +8,8 @@ test.describe('video list and detail', () => {
     await expect(page.getByRole('heading', { name: '추천 영상' })).toBeVisible();
     await expect(page.getByRole('group', { name: '영상 주제' })).toHaveCount(0);
     await expect(page.getByText('확진 직후라면 이 영상부터')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: /전체 영상/ })).toContainText('5개');
-    await expect(page.locator('ul.hf-card li')).toHaveCount(5);
+    await expect(page.getByRole('region', { name: '전체 영상' })).toContainText('5개');
+    await expect(page.getByRole('region', { name: '전체 영상' }).getByRole('listitem')).toHaveCount(5);
     await expect(page.getByText('YouTube', { exact: true })).toHaveCount(0);
   });
 
@@ -21,11 +21,11 @@ test.describe('video list and detail', () => {
     await expect(chips.getByRole('button', { name: '확진 초기 3' })).toBeVisible();
     await expect(chips.getByRole('button', { name: /완치 소식/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /확진 직후라면 이 영상부터/ })).toHaveAttribute('href', '/videos/1');
-    await expect(page.getByRole('heading', { name: /전체 영상/ })).toContainText('4개');
+    await expect(page.getByRole('region', { name: '전체 영상' })).toContainText('4개');
 
     await chips.getByRole('button', { name: '확진 초기 3' }).click();
     await expect(page.getByText('확진 직후라면 이 영상부터')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: /확진 초기 영상/ })).toContainText('3개');
+    await expect(page.getByRole('region', { name: '확진 초기 영상' })).toContainText('3개');
   });
 
   test('detail puts the player first, shows the title once and links FAQ, YouTube and an anonymous question', async ({ page }) => {

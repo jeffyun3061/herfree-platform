@@ -53,6 +53,9 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/check',
   '/check/read',
   '/inquiry',
+  '/notice',
+  '/terms',
+  '/privacy',
 ] as const;
 
 const HIDE_DESKTOP_HEADER_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password', '/auth', '/admin'] as const;
