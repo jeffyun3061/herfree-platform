@@ -54,6 +54,7 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/check/read',
   '/inquiry',
   '/notice',
+  '/notice/app',
   '/terms',
   '/privacy',
 ] as const;

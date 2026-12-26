@@ -72,6 +72,10 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
     return resolveNoticeBackHref();
   }
 
+  if (pathname === '/notice/app') {
+    return '/notice';
+  }
+
   if (pathname === '/terms' || pathname === '/privacy') {
     return '/mypage';
   }
