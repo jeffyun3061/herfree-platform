@@ -147,6 +147,31 @@ test('rows show staff replies and reactions, and leave zero counts out', async (
   await expect(rows.nth(1)).not.toContainText(/공감|댓글|답했어요/);
 });
 
+test('members read the Herfree answer in the list, guests only see that it exists', async ({ page }) => {
+  const posts = [{ ...post(1), staffReplied: true, commentCount: 2 }, { ...post(2, 'ANONYMOUS_QUESTION'), commentCount: 0 }];
+  const reads: string[] = [];
+  const serve = async (role?: 'USER') => {
+    await fixtures(page, [{ posts, last: true }], role);
+    await page.route('**/api/posts/*/comments**', (route) => {
+      reads.push(new URL(route.request().url()).pathname);
+      const comment = (id: number, authorNickname: string, content: string) => ({ id, postId: 1, authorNickname, content, isAnonymous: false, parentId: null, isMyComment: false, operatorReply: false, createdAt: '2026-12-20T00:00:00Z' });
+      return route.fulfill({ json: { success: true, data: { content: [comment(1, '망둥이', '저도 그래요'), comment(2, '헤르프리', '잠부터 푹 주무세요.')], totalElements: 2, totalPages: 1, number: 0, size: 100, first: true, last: true } } });
+    });
+  };
+  const row = page.locator('.community-feed-row').first();
+  await serve();
+  await page.goto('/community');
+  await expect(row).toContainText('헤르프리가 답했어요');
+  expect(reads).toEqual([]);
+
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await serve('USER');
+  await page.reload();
+  await expect(row).toContainText('잠부터 푹 주무세요.');
+  await expect(row).not.toContainText(/헤르프리가 답했어요|저도 그래요/);
+  expect(new Set(reads)).toEqual(new Set(['/api/posts/1/comments']));
+});
+
 for (const width of [320, 390]) {
   test(`the write invite never covers the list at ${width}px`, async ({ page }) => {
     await fixtures(page, [{ posts: range(1, 8), last: true }], 'USER');

@@ -21,6 +21,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
 import { useCommunityFeed } from '@/hooks/useCommunityFeed';
 import { usePostList } from '@/hooks/usePosts';
+import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 import { getErrorMessage } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 
@@ -128,6 +129,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
   // 검색 중에는 공지 수를 같은 조건으로 셀 수 없으므로 그대로 둔다.
   const hidesNotices = selectedBoardId === null && noticeBoardId !== null && keyword === '';
   const posts = hidesNotices ? feedPosts.filter((post) => post.boardType !== 'NOTICE') : feedPosts;
+  const answers = useStaffAnswers(posts, isReady && isLoggedIn);
   const noticeTotal = notice.isLoading || notice.error ? null : notice.postPage.totalElements;
   const total = feedTotal === null ? null : hidesNotices ? (noticeTotal === null ? null : Math.max(0, feedTotal - noticeTotal)) : feedTotal;
   const listError = boardsError ?? error;
@@ -264,7 +266,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                   <PostList>
                     {posts.map((post) => (
                       <li key={post.id}>
-                        <CommunityPostRow post={post} audience={audience} showBoard={selectedBoardId === null} />
+                        <CommunityPostRow post={post} audience={audience} showBoard={selectedBoardId === null} answer={answers[post.id]} />
                       </li>
                     ))}
                   </PostList>
