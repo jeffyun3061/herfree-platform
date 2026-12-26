@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { ColumnImage } from '@/components/content/ColumnListParts';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { pickStepColumns } from '@/domain/check/herfreeCheck';
@@ -12,7 +11,7 @@ import { cn } from '@/lib/cn';
 import { canNavigateBackInApp } from '@/lib/navigateBack';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const MORE_ID = 'more';
+const MORE_ID = 'more-columns';
 
 export function StepBackButton() {
   const router = useRouter();
@@ -28,20 +27,6 @@ export function StepBackButton() {
   );
 }
 
-/** 글 아래 "더 읽어보기"로 내려간다. 주소를 바꾸지 않아 뒤로 가기가 한 번 더 필요하지 않다. */
-export function MoreButton({ className, children }: { className?: string; children: ReactNode }) {
-  const show = () => {
-    const heading = document.getElementById(MORE_ID);
-    heading?.scrollIntoView({ block: 'start' });
-    heading?.focus({ preventScroll: true });
-  };
-  return (
-    <button type="button" onClick={show} className={className}>
-      {children}
-    </button>
-  );
-}
-
 /** 단계에 맞는 칼럼. 칼럼을 못 불러오면 칼럼 목록으로 가는 길만 남긴다. */
 export function StepColumns({ numbers }: { numbers: number[] }) {
   const { all, isLoading } = useAllContents();
@@ -49,7 +34,7 @@ export function StepColumns({ numbers }: { numbers: number[] }) {
 
   return (
     <section aria-labelledby={MORE_ID} className="mt-12">
-      <h2 id={MORE_ID} tabIndex={-1} className="hf-display scroll-mt-20 border-b border-[#CCC3B2] pb-3 text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621] outline-none">
+      <h2 id={MORE_ID} className="hf-display border-b border-[#CCC3B2] pb-3 text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">
         더 읽어보기
       </h2>
       {isLoading ? (

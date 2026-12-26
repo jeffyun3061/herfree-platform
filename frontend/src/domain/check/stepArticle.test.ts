@@ -1,23 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { JOURNEY_STEPS, parseStep } from '@/domain/check/herfreeCheck';
+import { JOURNEY_STEPS, stepHref } from '@/domain/check/herfreeCheck';
 import { STEP_ARTICLES, parseStepArticle } from '@/domain/check/stepArticle';
-import { FAQ_CATEGORIES } from '@/domain/faq/explore';
-
-const paths = STEP_ARTICLES.flatMap(({ blocks }, index) =>
-  blocks.flatMap((block) => (block.type === 'paths' ? block.items.map(({ href }) => ({ href, step: index + 1 })) : [])),
-);
 
 describe('stepArticle', () => {
   it('원고 표시를 화면 조각으로 나눈다', () => {
-    expect(parseStepArticle('첫 줄.\n둘째 줄\n\n## 제목\n\n**묶음**\n- 하나\n- **이름**: 설명\n\n1. 순서\n\n> 대표 문장\n\n? 할 일 | 예시\n\n-> 상태 | 갈 곳 | /check\n-> 상태 | 안내만')).toEqual([
+    expect(parseStepArticle('첫 줄.\n둘째 줄\n\n## 제목\n\n**묶음**\n- 하나\n- **이름**: 설명\n\n1. 순서\n\n> 대표 문장\n\n>> 할 말이 있어.\n>> 물어봐도 돼.\n\n? 할 일 | 예시\n? 예시 없는 칸\n\n-> 상태 | 갈 곳 | /check')).toEqual([
       { type: 'paragraph', text: '첫 줄.\n둘째 줄' },
       { type: 'heading', text: '제목' },
       { type: 'subheading', text: '묶음' },
       { type: 'list', ordered: false, items: [{ label: null, text: '하나' }, { label: '이름', text: '설명' }] },
       { type: 'list', ordered: true, items: [{ label: null, text: '순서' }] },
       { type: 'quote', text: '대표 문장' },
-      { type: 'blanks', items: [{ label: '할 일', example: '예시' }] },
-      { type: 'paths', items: [{ state: '상태', label: '갈 곳', href: '/check' }, { state: '상태', label: '안내만', href: null }] },
+      { type: 'speech', lines: ['할 말이 있어.', '물어봐도 돼.'] },
+      { type: 'blanks', items: [{ label: '할 일', example: '예시' }, { label: '예시 없는 칸', example: null }] },
+      { type: 'paths', items: [{ state: '상태', label: '갈 곳', href: '/check' }] },
     ]);
   });
 
@@ -27,7 +23,7 @@ describe('stepArticle', () => {
     ]);
   });
 
-  it('글 7편이 있고, 단계마다 기획서의 대표 문장이 한 번 들어 있다', () => {
+  it('글 7편이 있고, 단계마다 대표 문장이 한 번 들어 있다', () => {
     expect(STEP_ARTICLES).toHaveLength(JOURNEY_STEPS.length);
     STEP_ARTICLES.forEach(({ blocks }, index) => {
       expect(blocks.filter(({ type }) => type === 'quote')).toEqual([{ type: 'quote', text: JOURNEY_STEPS[index].quote }]);
@@ -39,14 +35,11 @@ describe('stepArticle', () => {
     expect(text).not.toMatch(/\*\*|__|→|"(?:text|label)":"(?:[-#>?]|\d+\.) /);
   });
 
-  it('다음 길은 있는 단계, 실제 FAQ 분류, 칼럼이 있는 글에서만 칼럼으로 이어진다', () => {
-    for (const { href, step } of paths) {
-      if (!href) continue;
-      const url = new URL(href, 'https://example.invalid');
-      if (url.pathname === '/check/read') expect(parseStep(url.searchParams.get('step') ?? '')).not.toBeNull();
-      if (url.pathname === '/qna') expect(FAQ_CATEGORIES).toContain(url.searchParams.get('category'));
-      if (href === '#more') expect(JOURNEY_STEPS[step - 1].columns.length).toBeGreaterThan(0);
-    }
-    expect(paths.length).toBeGreaterThan(0);
+  it('마지막 글을 빼고 모두 바로 다음 STEP으로 이어진다', () => {
+    STEP_ARTICLES.forEach(({ blocks }, index) => {
+      const hrefs = blocks.flatMap((block) => (block.type === 'paths' ? block.items.map(({ href }) => href) : []));
+      if (index === STEP_ARTICLES.length - 1) expect(hrefs).toEqual([]);
+      else expect(hrefs.at(-1)).toBe(stepHref(index + 2));
+    });
   });
 });

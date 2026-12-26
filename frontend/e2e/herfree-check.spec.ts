@@ -173,19 +173,15 @@ test('an article leads to the next step and back through every step read', async
   await finish(page, numbersOf(1).slice(0, 1));
   await page.getByRole('link', { name: '글 읽기' }).click();
   const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveText('지금 여기서 시작하기');
+  await expect(title).toHaveText('헤르페스, 내 인생은 끝난 걸까?');
 
-  await page.getByRole('button', { name: /아래 칼럼 먼저 읽기/ }).click();
-  await expect(page.getByRole('heading', { name: '더 읽어보기' })).toBeInViewport();
-  await expect(page).toHaveURL(/\/check\/read\?step=1$/);
-
-  await page.getByRole('link', { name: /STEP 2 제대로 알기/ }).click();
-  await expect(title).toHaveText('제대로 알기');
+  await page.getByRole('link', { name: /STEP 2 헤르페스 제대로 알기/ }).click();
+  await expect(title).toHaveText('헤르페스 제대로 알기');
   await expect(title).toBeInViewport();
   await page.getByRole('button', { name: '뒤로' }).click();
-  await expect(title).toHaveText('지금 여기서 시작하기');
-  await page.getByRole('link', { name: /7단계 중 궁금한 곳으로/ }).click();
-  await expect(page.getByRole('region', { name: '7단계 모두 보기' })).toBeInViewport();
+  await expect(title).toHaveText('헤르페스, 내 인생은 끝난 걸까?');
+  await page.getByRole('button', { name: '뒤로' }).click();
+  await expect(page.getByRole('region', { name: '지금 갈 단계' })).toContainText('STEP 1');
 });
 
 test('articles open directly, stay out of search, and unknown steps go to the check', async ({ page }) => {

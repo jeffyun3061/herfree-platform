@@ -8,20 +8,22 @@ import { STEP_7_BODY, STEP_7_REFERENCES } from '@/domain/check/steps/step7';
 
 /**
  * 테스트 결과에서만 여는 단계별 글. 칼럼 목록·검색·사이트맵에는 올리지 않는다.
- * 원고 표시 규칙: "## " 소제목, "> " 대표 문장, "- "·"1. " 목록, "**…**" 굵게,
- * "? 적을 것 | 예시" 적어 볼 칸, "-> 내 상태 | 갈 곳 | 주소" 다음 길(주소가 없으면 안내만, #more는 글 아래 칼럼).
+ * 원고 표시 규칙: "## " 소제목, "> " 대표 문장, ">> " 대화 예시, "- "·"1. " 목록, "**…**" 굵게,
+ * "? 적을 것 | 예시" 적어 볼 칸(예시는 없어도 된다), "-> 설명 | 갈 곳 | 주소" 다음 길.
  */
 export type ArticleBlock =
   | { type: 'heading' | 'subheading' | 'quote' | 'paragraph'; text: string }
+  | { type: 'speech'; lines: string[] }
   | { type: 'list'; ordered: boolean; items: { label: string | null; text: string }[] }
-  | { type: 'blanks'; items: { label: string; example: string }[] }
-  | { type: 'paths'; items: { state: string; label: string; href: string | null }[] };
+  | { type: 'blanks'; items: { label: string; example: string | null }[] }
+  | { type: 'paths'; items: { state: string; label: string; href: string }[] };
 
 export type StepArticle = { blocks: ArticleBlock[]; references: string[] };
 
 const LINES: [ArticleBlock['type'] | 'ordered', RegExp][] = [
   ['heading', /^## (.+)$/],
   ['quote', /^> (.+)$/],
+  ['speech', /^>> (.+)$/],
   ['list', /^- (.+)$/],
   ['ordered', /^\d+\. (.+)$/],
   ['blanks', /^\? (.+)$/],
@@ -49,12 +51,15 @@ export function parseStepArticle(raw: string): ArticleBlock[] {
       const item = labeled ? { label: labeled[1], text: labeled[2] } : { label: null, text };
       if (open?.type === 'list') open.items.push(item);
       else blocks.push((open = { type: 'list', ordered: kind === 'ordered', items: [item] }));
+    } else if (kind === 'speech') {
+      if (open?.type === 'speech') open.lines.push(text);
+      else blocks.push((open = { type: 'speech', lines: [text] }));
     } else if (kind === 'blanks') {
-      const item = { label: cells[0], example: cells[1] };
+      const item = { label: cells[0], example: cells[1] ?? null };
       if (open?.type === 'blanks') open.items.push(item);
       else blocks.push((open = { type: 'blanks', items: [item] }));
     } else if (kind === 'paths') {
-      const item = { state: cells[0], label: cells[1], href: cells[2] ?? null };
+      const item = { state: cells[0], label: cells[1], href: cells[2] };
       if (open?.type === 'paths') open.items.push(item);
       else blocks.push((open = { type: 'paths', items: [item] }));
     } else if (kind === 'paragraph' && open?.type === 'paragraph') {
