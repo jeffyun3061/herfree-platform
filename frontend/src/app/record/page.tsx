@@ -92,7 +92,7 @@ function RecordPageContent() {
 
   if (!healthDataConsent?.agreed) {
     return (
-      <div className="min-h-[50vh] bg-hf-page px-4 py-10">
+      <div className="min-h-[50vh] bg-hf-page px-[var(--hf-page-px)] py-10">
         {statisticsNotice}
         <HealthDataConsentGate
           isUpdating={isHealthDataConsentUpdating}
@@ -115,11 +115,11 @@ function RecordPageContent() {
   // 조회에 실패한 날짜에 빈 양식을 열면 기존 기록을 덮어쓸 수 있다.
   if (loadError || !recordLookup) {
     return (
-      <div className="min-h-[50vh] bg-hf-page px-4 py-10">
+      <div className="min-h-[50vh] bg-hf-page px-[var(--hf-page-px)] py-10">
         {statisticsNotice}
         <div className="mx-auto max-w-app space-y-3">
-          <ErrorMessage message={loadError ?? '기록을 불러오지 못했어요.'} />
-          <Button type="button" fullWidth onClick={() => void refetchRecord()}>
+          <ErrorMessage message={loadError ?? '기록을 불러오지 못했어요.'} className="!rounded-hf-m" />
+          <Button type="button" fullWidth className="min-h-12 !rounded-hf-m !shadow-none" onClick={() => void refetchRecord()}>
             다시 불러오기
           </Button>
         </div>
@@ -134,7 +134,7 @@ function RecordPageContent() {
       {statisticsNotice}
       {saveError && (
         <div className="fixed left-1/2 top-4 z-[70] w-[calc(100%-2rem)] max-w-app -translate-x-1/2">
-          <ErrorMessage message={saveError} />
+          <ErrorMessage message={saveError} className="!rounded-hf-m" />
         </div>
       )}
       <JournalRecordSheet

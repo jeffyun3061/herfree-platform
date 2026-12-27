@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CategoryLabel } from '@/components/content/ColumnListParts';
+import { PhraseTitle } from '@/components/ui/PhraseTitle';
 import { getVideoThumbnail, type Video } from '@/domain/video/types';
 import { normalizeVideoTopic, VIDEO_TOPIC_LABELS } from '@/domain/video/videoList';
 import { cn } from '@/lib/cn';
@@ -29,37 +29,43 @@ export function VideoThumb({ video, size, className }: { video: Video; size: 'sm
   );
 }
 
-export function VideoTopicLabel({ video, className }: { video: Video; className?: string }) {
+function topicLabel(video: Video): string | null {
   const topic = normalizeVideoTopic(video.topic);
-  if (!topic) return null;
-  return <CategoryLabel category={VIDEO_TOPIC_LABELS[topic]} className={className} />;
+  return topic ? VIDEO_TOPIC_LABELS[topic] : null;
+}
+
+export function VideoTopicLabel({ video, className }: { video: Video; className?: string }) {
+  const label = topicLabel(video);
+  if (!label) return null;
+  return <span className={cn('block text-[12px] font-bold leading-[1.4] text-[#8A6B2A]', className)}>{label}</span>;
 }
 
 export function VideoPinnedCard({ video }: { video: Video }) {
   return (
     <Link
       href={`/videos/${video.id}`}
-      className="flex overflow-hidden rounded-[20px] bg-[#0B3B36] text-white shadow-[0_18px_36px_-24px_rgba(7,37,31,.8)]"
+      className="group flex overflow-hidden rounded-hf-l bg-[#0B3B36] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <VideoThumb video={video} size="sm" className="w-[38%] shrink-0" />
-      <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-4">
+      <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-5">
         <span className="text-[12px] font-bold text-[#F0C778]">확진 직후라면 이 영상부터</span>
-        <span className="mt-1 line-clamp-3 break-keep text-[15px] font-bold leading-[1.4] [overflow-wrap:anywhere]">
-          {video.title}
+        <span className="mt-1.5 line-clamp-3 break-keep text-[16px] font-bold leading-[1.45] underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
+          <PhraseTitle title={video.title} />
         </span>
       </span>
     </Link>
   );
 }
 
+/** 추천 영상. 유튜브 썸네일엔 이미 글자가 있어 제목은 사진 아래에 둔다. */
 export function VideoFeaturedCard({ video }: { video: Video }) {
   return (
-    <Link href={`/videos/${video.id}`} className="hf-card block overflow-hidden">
-      <VideoThumb video={video} size="lg" className="aspect-video w-full" />
-      <span className="block px-4 pb-4 pt-3.5">
-        <VideoTopicLabel video={video} className="mb-2" />
-        <span className="block break-keep text-[16.5px] font-bold leading-[1.4] text-[#1E2621] [overflow-wrap:anywhere]">
-          {video.title}
+    <Link href={`/videos/${video.id}`} className="group block rounded-hf-l focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <VideoThumb video={video} size="lg" className="aspect-video w-full rounded-hf-l" />
+      <span className="block pt-3.5">
+        <VideoTopicLabel video={video} className="mb-1" />
+        <span className="block break-keep text-[20px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
+          <PhraseTitle title={video.title} />
         </span>
       </span>
     </Link>
@@ -68,16 +74,13 @@ export function VideoFeaturedCard({ video }: { video: Video }) {
 
 export function VideoRow({ video }: { video: Video }) {
   return (
-    <li className="border-t border-[#F2ECE1] first:border-t-0">
-      <Link
-        href={`/videos/${video.id}`}
-        className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-[#FBF7EE]"
-      >
-        <VideoThumb video={video} size="sm" className="aspect-video w-[120px] shrink-0 rounded-[10px]" />
+    <li className="border-b border-[#E2DACB]">
+      <Link href={`/videos/${video.id}`} className="group flex items-center gap-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:gap-6">
+        <VideoThumb video={video} size="sm" className="aspect-video w-[136px] shrink-0 rounded-hf-m max-[359px]:w-[112px] lg:w-[188px]" />
         <span className="min-w-0 flex-1">
-          <VideoTopicLabel video={video} className="mb-1.5" />
-          <span className="line-clamp-2 break-keep text-[14px] font-semibold leading-[1.45] text-[#1E2621] [overflow-wrap:anywhere]">
-            {video.title}
+          <VideoTopicLabel video={video} className="mb-1" />
+          <span className="line-clamp-3 break-keep text-[16px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline lg:text-[18px]">
+            <PhraseTitle title={video.title} />
           </span>
         </span>
       </Link>

@@ -51,6 +51,9 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
   if (pathname.startsWith('/contents/')) {
     return '/contents';
   }
+  if (pathname === '/check/read') {
+    return '/check';
+  }
   if (pathname.startsWith('/videos/')) {
     return '/videos';
   }
@@ -63,6 +66,14 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
   }
   if (pathname === '/inquiry/write' || pathname === '/inquiry') {
     return '/consult';
+  }
+
+  if (pathname === '/notice') {
+    return resolveNoticeBackHref();
+  }
+
+  if (pathname === '/notice/app') {
+    return '/notice';
   }
 
   if (pathname === '/terms' || pathname === '/privacy') {
@@ -83,6 +94,18 @@ export function resolveContextualBackTarget(pathname: string, search = ''): stri
 
 export function canNavigateBackInApp(): boolean {
   return readStack().length > 1;
+}
+
+/** 공지사항은 홈·커뮤니티·마이페이지에서 모두 들어온다. 온 곳으로 돌려보내고, 바로 열었으면 커뮤니티로 보낸다. */
+export function resolveNoticeBackHref(): string {
+  const from = readStack().filter((path) => path !== '/notice').at(-1);
+  return from && (['/', '/mypage'].includes(from) || /^\/community\/\d+$/.test(from)) ? from : '/community';
+}
+
+/** 주소가 바뀐 화면으로 보낸다. 옛 주소를 뒤로 가기 기록에서 지워 다시 돌아오지 않게 한다. */
+export function redirectTo(router: AppRouterInstance, href: string) {
+  popStackTo(href);
+  router.replace(href);
 }
 
 export function syncNavigationStack(pathname: string) {
@@ -143,9 +166,11 @@ export function navigateBack(
     search ?? (typeof window !== 'undefined' ? window.location.search : '');
   const fallback = fallbackHref ?? resolveContextualBackTarget(currentPath, currentSearch);
 
-  if (backHref) {
-    popStackTo(backHref);
-    router.replace(backHref);
+  // 공지 글에서 목록으로 돌아온 뒤에도 한 번에 온 곳으로 가도록 히스토리 대신 주소로 이동한다.
+  const target = backHref ?? (currentPath === '/notice' ? fallback : undefined);
+  if (target) {
+    popStackTo(target);
+    router.replace(target);
     return;
   }
 

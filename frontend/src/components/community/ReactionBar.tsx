@@ -10,8 +10,7 @@ type ReactionBarProps = {
   targetType: ReactionTargetType;
   targetId: number;
   variant?: 'default' | 'detail';
-  commentCount?: number;
-  /** detail 변형에서 공감·댓글 외 부가 반응 칩 노출 (데스크톱 보조) */
+  /** detail 변형에서 공감 외 부가 반응 칩 노출 (데스크톱 보조) */
   showSecondaryReactions?: boolean;
 };
 
@@ -33,16 +32,17 @@ function DetailReactionButton({
   return (
     <button
       type="button"
+      aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-hf-card px-3 py-[11px] text-[12.5px] text-[#6E766F] transition-colors',
-        active && isEmpathy && 'border-[#0B3B36]/25 bg-[#E7F1EC] text-[#0B3B36]',
+        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-hf-m border px-4 text-[14px] font-bold transition-colors',
+        active ? 'border-[#0B3B36] bg-[#E1EFE9] text-[#0B3B36]' : 'border-[#CCC3B2] text-[#1E2621] hover:border-[#0B3B36]',
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >
       {isEmpathy ? (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C0AE8C" strokeWidth="2" aria-hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
         </svg>
       ) : (
@@ -60,7 +60,6 @@ export function ReactionBar({
   targetType,
   targetId,
   variant = 'default',
-  commentCount = 0,
   showSecondaryReactions = variant !== 'detail',
 }: ReactionBarProps) {
   const { isLoggedIn } = useAuth();
@@ -82,25 +81,6 @@ export function ReactionBar({
             disabled={disabled}
             onClick={() => void toggle('EMPATHY')}
           />
-          <div
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-[11px] border border-[#ECE5D8] bg-hf-card px-3 py-[11px] text-[12.5px] text-[#6E766F]"
-            aria-label={`댓글 ${commentCount}개`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#9FB6AC"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden
-            >
-              <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z" />
-            </svg>
-            <span>댓글</span>
-            <span className="tabular-nums">{commentCount}</span>
-          </div>
         </div>
         {showSecondaryReactions && (
         <div className="flex flex-wrap gap-1.5">

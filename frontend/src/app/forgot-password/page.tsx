@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AuthScreenShell } from '@/components/auth/AuthScreenShell';
+import { AUTH_FIELD_CLASS, AUTH_SUBMIT_CLASS, AUTH_TEXT_LINK_CLASS } from '@/components/auth/AuthScreenParts';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -42,14 +43,10 @@ export default function ForgotPasswordPage() {
   return (
     <AuthScreenShell
       backHref="/login"
-      title="이메일로 비밀번호 재설정"
-      subtitle="가입한 이메일로 안전한 비밀번호 재설정 링크를 보내 드려요."
-      brandSize="md"
+      title="비밀번호 재설정"
+      subtitle="가입한 이메일로 재설정 링크를 보내 드려요."
+      showBrand={false}
     >
-      <p className="mt-2 text-xs leading-relaxed text-wrtn-muted">
-        보안을 위해 가입 여부는 화면에 표시하지 않습니다. 메일이 오지 않으면 스팸함과 입력한 이메일을 확인해 주세요.
-      </p>
-
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-6">
           <Input
             label="이메일"
@@ -61,15 +58,16 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
             maxLength={EMAIL_MAX_LENGTH}
             error={fieldError ?? undefined}
+            className={AUTH_FIELD_CLASS}
           />
 
           {successMessage && (
             <div
-              className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-ink"
+              className="mt-4 break-keep rounded-hf-m bg-[#E6F1EC] px-4 py-3 text-[14px] leading-[1.6] text-[#0B3B36]"
               role="status"
             >
               {successMessage}
-              <p className="mt-2 text-xs text-wrtn-muted">
+              <p className="mt-1.5 text-[12px] text-[#44534B]">
                 재설정 링크는 일정 시간이 지나면 만료됩니다. 링크가 만료되면 다시 요청해 주세요.
               </p>
             </div>
@@ -77,7 +75,7 @@ export default function ForgotPasswordPage() {
 
           {error && (
             <div className="mt-4">
-              <ErrorMessage message={error} />
+              <ErrorMessage message={error} className="!rounded-hf-m" />
             </div>
           )}
 
@@ -85,22 +83,25 @@ export default function ForgotPasswordPage() {
             type="submit"
             fullWidth
             size="lg"
-            className="mt-4"
+            className={`mt-4 ${AUTH_SUBMIT_CLASS}`}
             disabled={!email.trim() || isSubmitting}
           >
             {isSubmitting ? '요청 중…' : '재설정 링크 받기'}
           </Button>
+          <p className="mt-3 break-keep text-[12px] leading-[1.7] text-[#666D64]">
+            보안을 위해 가입 여부는 화면에 표시하지 않아요. 메일이 오지 않으면 스팸함과 입력한 이메일을 확인해 주세요.
+          </p>
       </form>
 
-      <Link href="/login" className="mt-6 block text-center text-sm font-semibold text-primary">
+      <Link href="/login" className={`mt-4 ${AUTH_TEXT_LINK_CLASS}`}>
         로그인으로 돌아가기
       </Link>
 
-      <div className="mt-6 rounded-2xl border border-[#ECE5D8] bg-[#FBF8F1] px-4 py-3">
-        <p className="text-sm font-semibold text-ink">가입 이메일이 기억나지 않나요?</p>
-        <p className="mt-1 text-xs leading-relaxed text-wrtn-muted">
-          자동 조회는 계정 노출 위험이 있어 제공하지 않습니다. 가입 경로와 예상 이메일을 정리해{' '}
-          <a href={operatorContactMailtoHref()} className="font-medium text-primary">
+      <div className="mt-6 border-t border-[#E2DACB] pt-5">
+        <p className="text-[14px] font-bold text-[#1E2621]">가입 이메일이 기억나지 않나요?</p>
+        <p className="mt-1 break-keep text-[14px] leading-[1.7] text-[#5C645A]">
+          계정 보호를 위해 이메일을 바로 알려드리지는 않아요. 가입 경로와 예상 이메일을 정리해{' '}
+          <a href={operatorContactMailtoHref()} className="font-medium text-[#15695E] underline underline-offset-2">
             {OPERATOR_CONTACT_EMAIL}
           </a>
           로 문의해 주세요.
