@@ -281,8 +281,72 @@ test('page numbers never overlap the arrows on the narrowest phone', async ({ pa
   await nav.getByRole('button', { name: '5', exact: true }).click();
   await expect(nav.getByRole('button', { name: '5', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByText('...')).toHaveCount(2);
-  const boxes = await nav.getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
-  expect(boxes).toHaveLength(9);
-  boxes.slice(1).forEach((current, index) => expect(current.left).toBeGreaterThanOrEqual(boxes[index].right - 0.1));
+  // 쪽을 바꾸면 불러오는 동안 쪽 번호가 잠깐 사라졌다 다시 나온다.
+  await expect(async () => {
+    const boxes = await nav.getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+    expect(boxes).toHaveLength(9);
+    boxes.slice(1).forEach((current, index) => expect(current.left).toBeGreaterThanOrEqual(boxes[index].right - 0.1));
+  }).toPass({ timeout: 5_000 });
   expect(await noSideScroll(page)).toBe(true);
+});
+
+test('FAQ keeps the topics beside the questions on wide screens and returns to the top of a new topic', async ({ page }) => {
+  await guestFixtures(page);
+  const topics = page.getByRole('group', { name: 'FAQ 분류' });
+  const popular = page.getByRole('region', { name: '가장 많이 찾는 질문' });
+  const ask = page.getByRole('region', { name: '직접 물어보기' });
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto('/qna');
+    await expect(popular).toBeVisible();
+    const [left, right, card] = [await box(topics), await box(popular), await box(ask)];
+    expect(left.x + left.width).toBeLessThan(right.x);
+    expect(card.x + card.width).toBeLessThan(right.x);
+    await expect(ask).toHaveCount(1);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(1200);
+  const held = (await box(topics)).y;
+  expect(held).toBeGreaterThan(64);
+  expect(held).toBeLessThan(120);
+  await topics.getByRole('button', { name: /기초정보/ }).click();
+  const heading = page.getByRole('heading', { name: '기초정보' });
+  await expect(heading).toBeInViewport();
+  const top = (await box(heading)).y;
+  expect(top).toBeGreaterThan(64);
+  expect(top).toBeLessThan(400);
+
+  // 낮은 화면에서는 옆 칸이 함께 올라가 카드 버튼까지 볼 수 있다.
+  await page.setViewportSize({ width: 1024, height: 520 });
+  await page.goto('/qna');
+  await expect(popular).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect(ask.getByRole('link', { name: '상담문의' })).toBeInViewport({ ratio: 1 });
+});
+
+test('FAQ topics scroll sideways on phones, and clearing a search brings the questions back', async ({ page }) => {
+  await guestFixtures(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/qna');
+    const topics = page.getByRole('group', { name: 'FAQ 분류' });
+    const popular = page.getByRole('region', { name: '가장 많이 찾는 질문' });
+    expect((await box(topics)).y).toBeLessThan((await box(popular)).y);
+    const next = page.getByRole('button', { name: '다음 분류 보기' });
+    expect((await box(next)).width).toBeGreaterThanOrEqual(44);
+    await next.click();
+    await expect.poll(async () => topics.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+    await topics.getByRole('button', { name: /서비스 이용/ }).click();
+    await expect(page.getByRole('heading', { name: '서비스 이용' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '이전 분류 보기' })).toBeVisible();
+    const search = page.getByRole('searchbox', { name: 'FAQ 검색' });
+    await search.fill('제왕절개');
+    await expect(page.getByRole('region', { name: '검색 결과' })).toBeVisible();
+    await page.getByRole('button', { name: '검색어 지우기' }).click();
+    await expect(search).toBeFocused();
+    await expect(popular).toBeVisible();
+    await expect(page.getByRole('region', { name: '직접 물어보기' })).toHaveCount(1);
+    expect(await noSideScroll(page)).toBe(true);
+  }
 });

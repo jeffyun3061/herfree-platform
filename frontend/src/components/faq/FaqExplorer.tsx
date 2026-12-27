@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { FaqList } from '@/components/faq/FaqList';
 import { QnaDeepLinkSync } from '@/components/faq/QnaDeepLinkSync';
-import { ShellSearchIcon } from '@/components/layout/ShellTopIcons';
+import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
 import {
   FAQ_CATEGORIES,
   FAQ_ENTRIES,
@@ -19,10 +20,10 @@ import {
 import { useAskAnonymouslyLink } from '@/hooks/useAskAnonymouslyLink';
 import { cn } from '@/lib/cn';
 
-const CHIPS = [
-  { category: null, label: '전체', count: FAQ_ENTRIES.length },
+const TABS = [
+  { key: null, label: '전체', count: FAQ_ENTRIES.length },
   ...FAQ_CATEGORIES.map((category) => ({
-    category,
+    key: category,
     label: category,
     count: getFaqsByCategory(category).length,
   })),
@@ -60,7 +61,8 @@ export function FaqExplorer() {
   const [category, setCategory] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [targetKey, setTargetKey] = useState<string | null>(null);
-  const selectedChipRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const { askLabel, askHref, relationshipHref } = useAskAnonymouslyLink();
 
   const isSearching = query.trim().length > 0;
@@ -92,12 +94,13 @@ export function FaqExplorer() {
     setTargetKey(null);
   }, [targetKey]);
 
-  useEffect(() => {
-    const chip = selectedChipRef.current;
-    const scroller = chip?.parentElement;
-    if (!chip || !scroller) return;
-    scroller.scrollLeft = chip.offsetLeft - (scroller.clientWidth - chip.clientWidth) / 2;
-  }, [category]);
+  const selectCategory = (next: string | null) => {
+    setQuery('');
+    setCategory(next);
+    // PC에서는 분류가 옆에 따라다닌다. 아래까지 내려간 뒤 고르면 새 목록의 처음부터 보여 준다.
+    const list = listRef.current;
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' });
+  };
 
   const renderShortcut = (entry: FaqEntry) => {
     const shortcut = getFaqShortcut(entry);
@@ -111,27 +114,51 @@ export function FaqExplorer() {
     return (
       <AuthEntryLink
         href={link.href}
-        className="mt-3 flex min-h-11 items-center gap-2.5 rounded-[12px] border border-[#E5DDCF] px-3.5 text-[13px] font-semibold text-primary transition-colors hover:border-primary/40"
+        className="mt-4 flex min-h-11 items-center gap-2.5 rounded-hf-m border border-[#CCC3B2] px-3.5 text-[14px] font-bold text-primary transition-colors hover:bg-[#F4EEE3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:max-w-[360px]"
       >
         <LineIcon name={link.icon} />
         <span className="flex-1">{link.label}</span>
-        <span className="text-[#9A9F94]" aria-hidden>
-          ›
-        </span>
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[#8D8877]" />
       </AuthEntryLink>
     );
   };
 
+  // 폰에서는 목록 끝, PC에서는 분류 아래 옆 칸에 둔다.
+  const renderAsk = (className: string) => (
+    <section aria-label="직접 물어보기" className={cn('rounded-hf-l bg-[#0B3B36] p-5 text-white', className)}>
+      <h2 className="break-keep text-[16px] font-bold leading-[1.5]">원하는 답이 없나요?</h2>
+      <p className="mt-0.5 break-keep text-[14px] leading-[1.6] text-white/80">익명으로 물어볼 수 있어요</p>
+      <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-1">
+        <AuthEntryLink
+          href={askHref}
+          className="flex min-h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] px-2 text-center text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        >
+          {askLabel}
+        </AuthEntryLink>
+        <Link
+          href="/consult"
+          className="flex min-h-12 items-center justify-center rounded-hf-m border border-white/40 px-2 text-[14px] font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        >
+          상담문의
+        </Link>
+      </div>
+    </section>
+  );
+
   return (
-    <>
+    <div className="hf-page-x">
       <Suspense fallback={null}>
         <QnaDeepLinkSync onFaq={openFaq} onCategory={openCategory} />
       </Suspense>
 
-      <div className="hf-page-x mt-4" role="search">
-        <label className="hf-card flex h-[50px] items-center gap-2.5 px-4 text-primary focus-within:outline focus-within:outline-2 focus-within:outline-primary">
-          <ShellSearchIcon />
+      <div className="mt-4 lg:mt-5" role="search">
+        <label className="flex items-center gap-2 rounded-hf-m border border-[#CCC3B2] bg-hf-card pl-3.5 pr-2 focus-within:border-primary">
+          <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C645A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.4-3.4" />
+          </svg>
           <input
+            ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => {
@@ -140,116 +167,78 @@ export function FaqExplorer() {
             }}
             maxLength={50}
             aria-label="FAQ 검색"
-            placeholder="궁금한 내용을 검색해 보세요 (고지, 재발, 검사)"
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-[#1E2621] outline-none placeholder:text-[13px] placeholder:text-[#7C8279]"
+            placeholder="재발 · 고지 · 검사 검색"
+            className="h-12 min-w-0 flex-1 appearance-none bg-transparent text-[16px] font-medium text-[#1E2621] outline-none placeholder:text-[#757C73] [&::-webkit-search-cancel-button]:hidden"
           />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-[#5C645A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              aria-label="검색어 지우기"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          ) : null}
         </label>
       </div>
 
-      <div className="relative mt-3.5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-hide lg:flex-wrap" role="group" aria-label="FAQ 분류">
-        {CHIPS.map((chip) => {
-          const active = chip.category === category;
-          return (
-            <button
-              key={chip.label}
-              ref={active ? selectedChipRef : undefined}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setQuery('');
-                setCategory(chip.category);
-              }}
-              className={cn('community-chip', active ? 'community-chip-active' : 'community-chip-inactive')}
-            >
-              {chip.label} <span className="font-medium opacity-70">{chip.count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="hf-page-x mt-5 flex flex-col gap-6">
-        {isSearching ? (
-          <>
-            <p className="sr-only" role="status">
-              검색 결과 {results.length}개
-            </p>
-            {results.length > 0 ? (
-              <FaqList title="검색 결과" note={`${results.length}개`} entries={results} renderShortcut={renderShortcut} />
-            ) : (
-              <div className="hf-card px-5 py-9 text-center">
-                <p className="text-[14.5px] font-bold text-[#1E2621]">맞는 질문을 찾지 못했어요</p>
-                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#5C645A]">
-                  짧은 단어로 다시 찾거나
-                  <br />
-                  아래에서 물어보세요.
-                </p>
-              </div>
-            )}
-          </>
-        ) : category ? (
-          <FaqList
-            key={category}
-            title={category}
-            note={`${getFaqsByCategory(category).length}개`}
-            entries={getFaqsByCategory(category)}
-            renderShortcut={renderShortcut}
+      <div className="mt-2 lg:mt-7 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-12">
+        {/* 이 칸이 한 화면에 다 들어올 때만 따라다닌다. 낮은 화면에서는 아래 카드가 가려진다. */}
+        <div className="lg:top-[88px] lg:[@media(min-height:760px)]:sticky">
+          <UnderlineTabs
+            tabs={TABS}
+            selectedKey={category}
+            onSelect={(key) => selectCategory(key as string | null)}
+            label="FAQ 분류"
+            itemName="분류"
+            sideOnDesktop
           />
-        ) : (
-          <>
-            <FaqList
-              title="가장 많이 찾는 질문"
-              note="확진 직후라면 여기부터"
-              entries={POPULAR_FAQS}
-              renderShortcut={renderShortcut}
-            />
-            {FAQ_CATEGORIES.map((item) => {
-              const entries = getFaqsByCategory(item);
-              // 위에 고정한 질문은 한 번만 보여준다. 개수는 분류 버튼과 같은 전체 개수다.
-              const rest = entries.filter((entry) => !isPopularFaq(entry));
-              if (rest.length === 0) return null;
-              return (
-                <FaqList
-                  key={item}
-                  title={item}
-                  note={`${entries.length}개`}
-                  entries={rest}
-                  renderShortcut={renderShortcut}
-                />
-              );
-            })}
-          </>
-        )}
+          {renderAsk('mt-6 hidden lg:block')}
+        </div>
 
-        <section className="rounded-[20px] bg-primary px-5 py-5 text-white shadow-[0_14px_30px_-18px_rgba(11,59,54,.6)]">
-          <h2 className="hf-display text-[18px] font-extrabold">원하는 답을 못 찾으셨나요?</h2>
-          <p className="mt-2 text-[13px] leading-[1.65] text-white/75">
-            비슷한 경험을 한 사람들에게 익명으로 물어보세요.
-            <br />
-            서비스 이용 문의는 상담문의로 남겨 주세요.
+        <div ref={listRef} className="mt-7 flex scroll-mt-24 flex-col gap-9 lg:mt-1">
+          {isSearching ? (
+            <>
+              <p className="sr-only" role="status">
+                검색 결과 {results.length}개
+              </p>
+              {results.length > 0 ? (
+                <FaqList title="검색 결과" note={`${results.length}개`} entries={results} renderShortcut={renderShortcut} />
+              ) : (
+                <div className="border-y border-[#E2DACB] px-5 py-10 text-center">
+                  <p className="text-[16px] font-bold text-[#1E2621]">맞는 질문을 찾지 못했어요</p>
+                  <p className="mt-1.5 text-[14px] leading-[1.6] text-[#5C645A]">짧은 단어로 다시 찾아보세요.</p>
+                </div>
+              )}
+            </>
+          ) : category ? (
+            <FaqList key={category} title={category} entries={getFaqsByCategory(category)} renderShortcut={renderShortcut} />
+          ) : (
+            <>
+              <FaqList title="가장 많이 찾는 질문" entries={POPULAR_FAQS} renderShortcut={renderShortcut} />
+              {FAQ_CATEGORIES.map((item) => {
+                // 위에 고정한 질문은 한 번만 보여준다.
+                const rest = getFaqsByCategory(item).filter((entry) => !isPopularFaq(entry));
+                if (rest.length === 0) return null;
+                return <FaqList key={item} title={item} entries={rest} renderShortcut={renderShortcut} />;
+              })}
+            </>
+          )}
+
+          {renderAsk('lg:hidden')}
+
+          <p className="break-keep text-center text-[12px] leading-[1.6] text-[#666D64]">
+            FAQ는 일반적인 정보예요. <br />
+            진단과 치료는 의료기관과 상담해 주세요.
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <AuthEntryLink
-              href={askHref}
-              className="flex min-h-12 items-center justify-center gap-1.5 rounded-[13px] bg-hf-card px-2 text-[13.5px] font-bold text-primary"
-            >
-              <LineIcon name="talk" />
-              {askLabel}
-            </AuthEntryLink>
-            <Link
-              href="/consult"
-              className="flex min-h-12 items-center justify-center rounded-[13px] border border-white/30 px-2 text-[13.5px] font-bold text-white"
-            >
-              상담문의
-            </Link>
-          </div>
-        </section>
-
-        <p className="text-center text-[12px] leading-[1.6] hf-text-muted">
-          FAQ는 일반적인 정보예요.
-          <br />
-          진단과 치료는 의료기관과 상담해 주세요.
-        </p>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
