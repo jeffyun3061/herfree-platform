@@ -36,7 +36,8 @@ function BoardLabel({ post }: { post: Post }) {
   return <span className={cn('community-feed-tag mb-1 block px-0 py-0 text-[12px] font-bold leading-[1.4]', getBoardLabelClass(post.boardType))}>{communityBoardLabel(post)}</span>;
 }
 
-/** 커뮤니티 목록 한 줄. 비회원은 자물쇠와 함께 로그인으로 보내고 본문 미리보기는 그리지 않는다. */
+/** 커뮤니티 목록 한 줄. 비회원은 로그인으로 보내고 본문 미리보기는 그리지 않는다.
+ * 커뮤니티에서는 위쪽 안내가 로그인을 말해 주므로 자물쇠는 홈(compact)에서만 보인다. */
 export function CommunityPostRow({ post, audience, showBoard = true, compact = false }: CommunityPostRowProps) {
   const isSecretStory = isSecretStoryBoardType(post.boardType);
   const canOpen = post.readable !== false || isSecretStory;
@@ -68,7 +69,7 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
           <span className={cn(titleClass, 'font-bold text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline')}>{post.title}</span>
           {isGuest ? (
             <>
-              <LockIcon className="mt-1 h-4 w-4 shrink-0 text-[#8D8877]" />
+              {compact ? <LockIcon className="mt-1 h-4 w-4 shrink-0 text-[#8D8877]" /> : null}
               <span className="sr-only">로그인 후 읽을 수 있어요</span>
             </>
           ) : null}

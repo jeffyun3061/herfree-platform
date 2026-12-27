@@ -88,8 +88,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          'SUIT Variable',
-          'SUIT',
+          'Noto Sans KR',
           'Apple SD Gothic Neo',
           'Malgun Gothic',
           '-apple-system',

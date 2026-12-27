@@ -28,26 +28,26 @@ export function AppHeader({ visible, desktopOnly = false, mobileOnly = false, cl
   const isAdmin = pathname.startsWith('/admin');
   const isSubpage = Boolean(pageHeader && pageHeader.desktopVisible !== false);
 
+  // 화면 제목 줄은 PC에서도 본문 면 안에 둔다.
   if (mobileOnly) {
-    return visible ? <MobileHeader /> : null;
-  }
-
-  if (desktopOnly) {
-    return visible ? (
-      <div className={cn('app-header', className)}>
-        <DesktopHeader />
+    return (
+      <>
+        <MobileHeader />
         {isSubpage ? (
           <TopBar
             title={pageHeader?.title ?? ''}
             showBack={pageHeader?.showBack}
             backHref={pageHeader?.backHref}
             rightSlot={pageHeader?.rightSlot}
-            className="hidden lg:flex"
+            className="hidden !static lg:flex"
           />
         ) : null}
-        {isAdmin ? <span className="sr-only">관리자 영역</span> : null}
-      </div>
-    ) : null;
+      </>
+    );
+  }
+
+  if (desktopOnly) {
+    return <DesktopHeader />;
   }
 
   return (

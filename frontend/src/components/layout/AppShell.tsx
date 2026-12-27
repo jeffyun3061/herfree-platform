@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PageHeaderProvider } from '@/contexts/PageHeaderContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useBackNavigationGuard } from '@/hooks/useBackNavigationGuard';
-import { shouldShowBottomNav, shouldShowShellHeader } from '@/lib/navigation';
+import { getDesktopLayout, shouldShowBottomNav, shouldShowDesktopHeader, shouldShowShellHeader } from '@/lib/navigation';
 import { AppNoticeToast } from '@/components/ui/AppNoticeToast';
 import { AdminMfaBoundary } from '@/components/admin/AdminMfaBoundary';
 import { isStaff } from '@/domain/user/types';
@@ -28,19 +28,21 @@ export function AppShell({ children }: AppShellProps) {
   const showNav = shouldShowBottomNav(pathname);
   const showHeader = shouldShowShellHeader(pathname) && (pathname !== '/' || isLoggedIn);
 
+  const showDesktopHeader = shouldShowDesktopHeader(pathname);
+
   const operatorCommunity = isStaff(user?.role) && (pathname === '/' ||
     ['/community', '/inquiry', '/consult'].some((root) => pathname === root || pathname.startsWith(`${root}/`)));
 
   return (
     <PageHeaderProvider>
-      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas', isAdminPage && 'admin-palette')}>
-        <AppHeader visible={showHeader} desktopOnly />
+      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas', isAdminPage && 'admin-palette', showDesktopHeader && `pc-layout pc-layout--${getDesktopLayout(pathname)}`)}>
+        <AppHeader visible={showDesktopHeader} desktopOnly />
         <div className={cn('app-phone-shell', isAdminPage && 'admin-shell', isCommunityReader && 'community-reader-shell')}>
           <AppHeader visible={showHeader} mobileOnly />
           <main
             className={cn(
               'min-h-[100dvh]',
-              'bg-hf-page',
+              'app-main bg-hf-page',
               !isCommunityReader && 'lg:min-h-[min(844px,calc(100vh-4rem))]',
               showNav && 'hf-main-with-bottom-nav',
             )}

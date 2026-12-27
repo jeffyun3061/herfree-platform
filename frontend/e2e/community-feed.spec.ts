@@ -45,7 +45,7 @@ async function fixtures(page: Page, pages: PageSpec[], role?: 'USER' | 'ADMIN') 
 const range = (from: number, count: number, boardType = 'FREE') => Array.from({ length: count }, (_, i) => post(from + i, boardType));
 
 for (const count of [3, 5, 20]) {
-  test(`guest feed with ${count} posts shows one login card after the fifth post or at the end`, async ({ page }) => {
+  test(`guest feed with ${count} posts explains login once above an unbroken list`, async ({ page }) => {
     await fixtures(page, [{ posts: range(1, count), last: true }]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/community');
@@ -55,17 +55,34 @@ for (const count of [3, 5, 20]) {
     await expect(card).toHaveCount(1);
     await expect(page.getByText('로그인 후 읽을 수 있어요')).toHaveCount(count);
     await expect(page.locator('.community-feed-list a').first()).toHaveAttribute('href', '/login?from=%2Fcommunity%2Fposts%2F1');
+    await expect(card.getByRole('link', { name: '로그인' })).toHaveAttribute('href', '/login?from=%2Fcommunity');
+    await expect(page.locator('.community-feed-list')).toHaveCount(1);
     const cardBox = await card.boundingBox();
-    const before = await rows.nth(Math.min(count, 5) - 1).boundingBox();
-    expect(cardBox!.y).toBeGreaterThan(before!.y);
-    if (count > 5) {
-      const after = await rows.nth(5).boundingBox();
-      expect(after!.y).toBeGreaterThan(cardBox!.y);
-    }
+    const firstRow = await rows.first().boundingBox();
+    expect(cardBox!.y + cardBox!.height).toBeLessThan(firstRow!.y);
     await expect(page.getByRole('button', { name: /이야기 더 보기|마지막 이야기예요/ })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test('login invite takes the same space as its placeholder on a small phone', async ({ page }) => {
+  await fixtures(page, [{ posts: range(1, 3), last: true }]);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/users/me', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/community');
+  const tabs = page.getByRole('button', { name: '전체', exact: true }).or(page.getByRole('tab', { name: '전체', exact: true }));
+  await expect(tabs).toBeVisible();
+  await expect(page.getByRole('region', { name: '회원 안내' })).toHaveCount(0);
+  const before = await tabs.boundingBox();
+  release();
+  await expect(page.getByRole('region', { name: '회원 안내' })).toBeVisible();
+  expect((await tabs.boundingBox())!.y).toBeCloseTo(before!.y, 0);
+});
 
 test('more button appends the next page and stays focused at the end', async ({ page }) => {
   const requested = await fixtures(page, [{ posts: range(1, 20), last: false }, { posts: range(21, 5), last: true }], 'USER');
