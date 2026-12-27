@@ -1,21 +1,23 @@
 import Link from 'next/link';
+import { ConsultIcon, QuestionIcon, VideoIcon } from '@/components/home/HomeIcons';
 
 const SHORTCUTS = [
-  { href: '/qna', label: 'FAQ' },
-  { href: '/videos', label: '영상' },
-  { href: '/consult', label: '상담문의' },
+  { href: '/qna', label: 'FAQ', Icon: QuestionIcon },
+  { href: '/videos', label: '영상', Icon: VideoIcon },
+  { href: '/consult', label: '상담문의', Icon: ConsultIcon },
 ] as const;
 
 export function HomeFooterLinks() {
   return (
     <div className="mt-10 lg:mx-auto lg:max-w-[520px]">
-      <nav aria-label="바로가기" className="grid grid-cols-3 divide-x divide-[#CCC3B2] overflow-hidden rounded-hf-m border border-[#CCC3B2]">
-        {SHORTCUTS.map(({ href, label }) => (
+      <nav aria-label="바로가기" className="grid grid-cols-3 gap-2.5 max-[359px]:gap-2">
+        {SHORTCUTS.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
-            className="flex h-12 items-center justify-center text-[14px] font-medium text-[#1E2621] transition-colors hover:bg-[#F1EADC] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            className="flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-hf-m border border-[#DDD4C3] text-[14px] font-medium text-[#1E2621] transition-colors hover:bg-[#F1EADC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
+            <Icon className="h-[18px] w-[18px] shrink-0 text-primary" />
             {label}
           </Link>
         ))}

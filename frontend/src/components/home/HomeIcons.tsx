@@ -45,6 +45,24 @@ export function CalendarIcon({ className = 'h-4 w-4' }: IconProps) {
   );
 }
 
+export function QuestionIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.5M12 17v.01" />
+    </svg>
+  );
+}
+
+export function VideoIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...stroke} className={className}>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M10.5 9.5l4 2.5-4 2.5z" />
+    </svg>
+  );
+}
+
 export function ConsultIcon({ className = 'h-4 w-4' }: IconProps) {
   return (
     <svg {...stroke} className={className}>

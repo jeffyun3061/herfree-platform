@@ -5,6 +5,7 @@ import { GuestJournalTryForm } from '@/components/home/GuestJournalTryForm';
 import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
+import { HomeQuestionPills } from '@/components/home/HomeQuestionPills';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { useHomeCommunityPosts } from '@/hooks/useHomeCommunityPosts';
 import { useJournalPublicHomeStats } from '@/hooks/useJournal';
@@ -27,6 +28,9 @@ export function GuestHomePage() {
               </>
             ) : null}
           </p>
+          <div className="pc-panel mt-9 lg:mt-4 lg:px-8 lg:pb-7 lg:pt-6">
+            <HomeQuestionPills />
+          </div>
         </div>
         <div className="pc-panel lg:px-8 lg:pb-8 lg:pt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <GuestJournalTryForm />
