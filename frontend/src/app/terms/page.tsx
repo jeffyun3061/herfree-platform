@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { SubpageTitleRow } from '@/components/mypage/MyPageSubpage';
 import { OPERATOR_CONTACT_EMAIL, operatorContactMailtoHref } from '@/domain/site/contact';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
+      <h2 className="text-[16px] font-bold leading-[1.5] text-[#1E2621]">{title}</h2>
       <div className="mt-2 space-y-2">{children}</div>
     </section>
   );
@@ -21,13 +21,12 @@ function BulletList({ items }: { items: string[] }) {
 
 export default function TermsPage() {
   return (
-    <>
-      <PageHeader title="이용약관" showBack mobileOnly />
-      <main className="page-container max-w-2xl py-8 lg:py-12">
-        <h1 className="hidden text-2xl font-semibold text-ink lg:block">Herpfree 이용약관</h1>
-        <p className="mt-2 text-[12px] hf-text-muted">시행일: 2026년 8월 4일 · 최종 개정일: 2026년 8월 4일</p>
+    <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-[760px]">
+      <div className="hf-page-top hf-page-x">
+        <SubpageTitleRow title="이용약관" backHref="/mypage" />
+        <p className="pt-4 text-[12px] text-[#666D64]">시행일: 2026년 8월 4일 · 최종 개정일: 2026년 8월 4일</p>
 
-        <div className="prose-policy mt-8 space-y-7 text-sm leading-relaxed text-cream-foreground">
+        <div className="prose-policy mt-8 space-y-9 break-keep text-[14px] leading-[1.75] text-[#2C342E] [overflow-wrap:break-word]">
           <Section title="제1조 (목적)">
             <p>이 약관은 Herpfree(헤르프리, 이하 “회사”)가 제공하는 익명 건강 커뮤니티, 개인일지 및 서비스 이용문의 기능의 이용 조건과 권리·의무를 정합니다.</p>
           </Section>
@@ -83,11 +82,12 @@ export default function TermsPage() {
           </Section>
         </div>
 
-        <p className="mt-8 text-xs text-muted">
-          <Link href="/privacy" className="text-primary">개인정보처리방침</Link>{' · '}
-          <Link href="/" className="text-primary">홈으로</Link>
+        <p className="mt-8 flex items-center gap-2 border-t border-[#E2DACB] pt-2 text-[14px] text-[#666D64]">
+          <Link href="/privacy" className="flex min-h-11 items-center font-medium text-[#15695E] underline-offset-4 hover:underline">개인정보처리방침</Link>
+          <span aria-hidden>·</span>
+          <Link href="/" className="flex min-h-11 items-center font-medium text-[#15695E] underline-offset-4 hover:underline">홈으로</Link>
         </p>
-      </main>
-    </>
+      </div>
+    </div>
   );
 }

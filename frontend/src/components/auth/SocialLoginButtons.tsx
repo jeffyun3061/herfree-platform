@@ -74,7 +74,7 @@ const PROVIDERS: Array<{
     loginLabel: 'Google로 계속하기',
     signupLabel: 'Google로 시작하기',
     icon: GoogleIcon,
-    className: 'border border-[#E6DECF] bg-white text-[#1E2621]',
+    className: 'border border-[#CCC3B2] bg-white text-[#1E2621]',
     configuredClassName: 'hover:bg-[#FAF7F1] active:scale-[0.99]',
   },
 ];
@@ -115,7 +115,7 @@ export function SocialLoginButtons({
             type="button"
             onClick={() => handleClick(provider, label)}
             className={cn(
-              'flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[14px] text-[14px] font-bold transition-all',
+              'flex h-[50px] w-full items-center justify-center gap-2.5 rounded-hf-m text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-bold transition-all',
               baseClassName,
               configured ? configuredClassName : 'opacity-55',
             )}
@@ -127,7 +127,7 @@ export function SocialLoginButtons({
       })}
 
       {configError ? (
-        <p role="status" className="rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-900">
+        <p role="status" className="break-words rounded-hf-m border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] leading-[1.6] text-amber-900">
           {configError}
         </p>
       ) : null}

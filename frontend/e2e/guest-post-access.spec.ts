@@ -30,7 +30,7 @@ for (const status of [401, 403, 404]) {
 test('a signed-in member still sees an access error', async ({ page }) => {
   await stubPostAccess(page, 404, true);
   await page.goto('/community/posts/37');
-  await expect(page.getByText('테스트 접근 오류')).toBeVisible();
+  await expect(page.getByText('이 글에 접근할 수 없습니다.')).toBeVisible();
   await expect(page.getByRole('heading', { name: '로그인이 필요하거나 글을 볼 수 없습니다' })).toHaveCount(0);
 });
 

@@ -2,38 +2,36 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
 import { BrandMark } from '@/components/brand/BrandMark';
-import { Button } from '@/components/ui/Button';
-import { SearchIcon } from '@/components/ui/ShellIcons';
+import { InlineTopActions } from '@/components/layout/InlineTopActions';
 import { DESKTOP_NAV_ITEMS } from '@/lib/navigation';
 import { cn } from '@/lib/cn';
 
 function isNavActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
-  if (href.startsWith('/#')) return pathname === '/';
+  if (href === '/journal' && pathname === '/record') return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function DesktopHeader() {
   const pathname = usePathname();
-  const { isLoggedIn, user } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 hidden border-b border-[#E5DDCF]/70 bg-hf-page/90 backdrop-blur-md lg:block">
-      <div className="mx-auto flex h-[4.25rem] max-w-content items-center justify-between gap-8 px-10">
-        <Link href="/" className="shrink-0" aria-label="홈">
-          <BrandMark size="md" showText={false} />
+    <header className="sticky top-0 z-40 hidden border-b border-[#DDD3C2] bg-hf-page lg:block">
+      <div className="mx-auto flex h-16 max-w-[1080px] items-center gap-10 px-6">
+        <Link href="/" className="shrink-0" aria-label="헤르프리 홈">
+          <BrandMark variant="glyph" />
         </Link>
 
-        <nav className="flex flex-1 items-center justify-center gap-8" aria-label="주요 메뉴">
+        <nav className="flex h-full flex-1 items-center gap-7" aria-label="주요 메뉴">
           {DESKTOP_NAV_ITEMS.map((item) => (
             <Link
               key={item.label}
               href={item.href}
+              aria-current={isNavActive(pathname, item.href) ? 'page' : undefined}
               className={cn(
-                'text-sm font-medium text-[#5C645A] transition-colors hover:text-[#0B3B36]',
-                isNavActive(pathname, item.href) && 'font-semibold text-[#0B3B36]',
+                'flex h-full items-center border-b-2 pt-0.5 text-[16px] transition-colors hover:text-[#0B3B36] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
+                isNavActive(pathname, item.href) ? 'border-[#0B3B36] font-bold text-[#0B3B36]' : 'border-transparent font-medium text-[#5C645A]',
               )}
             >
               {item.label}
@@ -41,30 +39,7 @@ export function DesktopHeader() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <Link
-            href="/community/search"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#5C645A] transition-colors hover:bg-[#F6F1E8] hover:text-[#0B3B36]"
-            aria-label="통합 검색"
-            title="통합 검색"
-          >
-            <SearchIcon />
-          </Link>
-          {isLoggedIn ? (
-            <Link href="/mypage" className="text-sm font-medium text-[#5C645A] hover:text-[#0B3B36]">
-              {user?.nickname}님
-            </Link>
-          ) : (
-            <>
-              <Link href="/login" className="px-2 text-sm font-medium text-[#5C645A] hover:text-[#0B3B36]">
-                로그인
-              </Link>
-              <Link href="/signup">
-                <Button size="sm">회원가입</Button>
-              </Link>
-            </>
-          )}
-        </div>
+        <InlineTopActions />
       </div>
     </header>
   );

@@ -21,12 +21,12 @@ export function GuestJournalExampleCard() {
     <JournalPhotoCard
       top={
         <div>
-          <p className="flex items-center justify-between gap-3 text-[13px] font-semibold">
+          <p className="flex items-center justify-between gap-3 text-[14px] font-medium">
             무료 · 익명
-            <span className="rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium leading-none">예시 화면</span>
+            <span className="text-[12px] text-white/90">예시 화면</span>
           </p>
-          <h1 className="hf-display mt-2 text-[27px] font-extrabold leading-[1.35]">개인 건강일지</h1>
-          <p className="mt-1 text-[13.5px] text-white/90">하루 1분 기록으로 내 재발 흐름을 봐요</p>
+          <h1 className="hf-display mt-2 text-[32px] font-bold leading-[1.3]">개인 건강일지</h1>
+          <p className="mt-1 break-keep text-[14px] leading-[1.5] text-white/90">하루 1분 기록으로 내 재발 흐름을 봐요</p>
         </div>
       }
       statusTitle="증상 없음"

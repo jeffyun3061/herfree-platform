@@ -1,7 +1,7 @@
 'use client';
 
 import { CommentItem } from '@/components/community/CommentItem';
-import { Pagination } from '@/components/common/Pagination';
+import { Pagination, PLAIN_PAGINATION_CLASS } from '@/components/common/Pagination';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { buildCommentTree, type Comment, type CommentTreeNode } from '@/domain/comment/types';
 import type { PendingPostDetailConfirmation } from '@/features/community/post-detail/types';
@@ -73,19 +73,19 @@ export function CommentThread({
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-bold text-[#15201D]">
+      <div className="flex items-baseline justify-between gap-3 border-b border-[#CCC3B2] pb-3">
+        <h2 className="text-[18px] font-bold leading-[1.4] text-[#1E2621]">
           {isMaskedPost ? '운영자 답변' : isConcernPost ? '답변' : '댓글'}
-          {isMaskedPost ? ` ${totalElements}` : ''}
+          {totalElements > 0 || isMaskedPost ? ` ${totalElements.toLocaleString('ko-KR')}` : ''}
         </h2>
         {totalPages > 1 && (
-          <span className="text-[11px] font-medium text-[#A6ABA0]">
+          <span className="text-[12px] text-[#666D64]">
             {page + 1}/{totalPages}페이지
           </span>
         )}
       </div>
       {privateCommentHint && (
-        <p className="mb-4 text-xs leading-relaxed text-muted">
+        <p className="mt-3 break-keep text-[14px] leading-[1.6] text-[#5C645A]">
           운영자 답변이 등록되면 여기에 표시됩니다. 답글은 운영자만 작성할 수 있습니다.
         </p>
       )}
@@ -102,14 +102,16 @@ export function CommentThread({
               ))}
             </ul>
           ))}
-          <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
+          <div className={PLAIN_PAGINATION_CLASS}>
+            <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
+          </div>
         </>
       ) : (
-        <div className="rounded-[16px] border border-[#E7DFD2] bg-[#FBF6EA] px-4 py-6 text-center">
-          <p className="text-[13px] font-bold text-[#1E2621]">
+        <div className="py-6">
+          <p className="text-[16px] font-bold text-[#1E2621]">
             {isMaskedPost ? '아직 운영자 답변이 없어요' : isConcernPost ? '아직 답변이 없어요' : '아직 댓글이 없어요'}
           </p>
-          <p className="mt-1 text-[12px] text-[#7A847C]">
+          <p className="mt-1 text-[14px] text-[#5C645A]">
             {isMaskedPost ? '답변이 등록되면 이곳에 표시됩니다.' : isConcernPost ? '첫 답변을 남겨 주세요.' : '첫 댓글로 따뜻한 마음을 남겨보세요.'}
           </p>
         </div>

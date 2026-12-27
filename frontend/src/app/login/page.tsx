@@ -24,7 +24,7 @@ import {
 import { safeInternalReturnPath } from '@/domain/auth/returnPath';
 import { authHrefWithFrom, loginReasonFor, loginStatusNotice } from '@/domain/auth/loginReason';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
-import { AuthNotice, AuthTrustCards } from '@/components/auth/AuthScreenParts';
+import { AUTH_FIELD_CLASS, AUTH_SUBMIT_CLASS, AuthNotice, AuthTrustCards } from '@/components/auth/AuthScreenParts';
 
 function resolveReturnUrl(from: string | null): string {
   return safeInternalReturnPath(from, '/');
@@ -111,6 +111,7 @@ function LoginForm() {
           onChange={(e) => setEmail(e.target.value)}
           maxLength={EMAIL_MAX_LENGTH}
           error={fieldErrors.email}
+          className={AUTH_FIELD_CLASS}
         />
         <Input
           label="비밀번호"
@@ -121,38 +122,39 @@ function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           maxLength={PASSWORD_MAX_LENGTH}
           error={fieldErrors.password}
+          className={AUTH_FIELD_CLASS}
         />
 
         <div className="flex items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-[13px] text-[#5C645A]">
+          <label className="flex min-h-11 items-center gap-2 text-[14px] text-[#5C645A]">
             <input
               type="checkbox"
               checked={rememberEmail}
               onChange={(e) => setRememberEmail(e.target.checked)}
-              className="h-4 w-4 accent-[#0B3B36]"
+              className="h-5 w-5 accent-[#0B3B36]"
             />
             이메일 저장
           </label>
-          <Link href="/forgot-password" className="text-[12.5px] text-[#6B7268]">
+          <Link href="/forgot-password" className="flex min-h-11 items-center text-[14px] text-[#5C645A] underline-offset-4 hover:underline">
             이메일/비밀번호 찾기
           </Link>
         </div>
 
-        {error && <ErrorMessage message={error} />}
+        {error && <ErrorMessage message={error} className="!rounded-hf-m" />}
 
-        <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
+        <Button type="submit" fullWidth size="lg" className={AUTH_SUBMIT_CLASS} disabled={isSubmitting}>
           {isSubmitting ? '로그인 중…' : '로그인'}
         </Button>
       </form>
 
       <AuthEntryLink
         href={authHrefWithFrom('/signup', fromParam)}
-        className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[14px] border border-[#E6DECF] bg-hf-card text-[14.5px] text-[#3A433D] transition-colors hover:bg-[#F6F1E7]"
+        className="mt-3 flex h-[52px] w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] text-[#44534B] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         처음이신가요?&nbsp;<strong className="font-bold text-[#0B3B36]">1분 만에 회원가입</strong>
       </AuthEntryLink>
 
-      <p className="mt-auto pt-6 text-center text-[12.5px] leading-relaxed text-[#6B7268]">
+      <p className="mt-auto pt-6 break-keep text-center text-[12px] leading-[1.7] text-[#666D64]">
         로그인하면{' '}
         <Link href="/terms" className="underline underline-offset-2">
           이용약관

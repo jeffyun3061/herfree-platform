@@ -13,6 +13,7 @@ import {
 } from '@/domain/auth/signupConsent';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { AuthScreenShell } from '@/components/auth/AuthScreenShell';
+import { AUTH_SUBMIT_CLASS, AUTH_TEXT_LINK_CLASS } from '@/components/auth/AuthScreenParts';
 import { SIGNUP_CONSENT_INPUT_IDS, SignupAgreementFields } from '@/components/auth/SignupAgreementFields';
 import {
   NICKNAME_HELPER,
@@ -95,8 +96,8 @@ function OAuthSignupForm() {
         showBrand={false}
       >
         <div className="mt-8">
-          <ErrorMessage message="소셜 가입을 이어서 진행할 수 없습니다. 다시 로그인해 주세요." />
-          <AuthEntryLink href={loginHref} className="mt-6 inline-block text-sm font-semibold text-primary">
+          <ErrorMessage message="소셜 가입을 이어서 진행할 수 없습니다. 다시 로그인해 주세요." className="!rounded-hf-m" />
+          <AuthEntryLink href={loginHref} className={`mt-3 ${AUTH_TEXT_LINK_CLASS}`}>
             로그인 화면으로
           </AuthEntryLink>
         </div>
@@ -133,8 +134,8 @@ function OAuthSignupForm() {
           error={consentError}
         />
 
-        {error && <ErrorMessage message={error} />}
-        <Button type="submit" fullWidth size="lg" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+        {error && <ErrorMessage message={error} className="!rounded-hf-m" />}
+        <Button type="submit" fullWidth size="lg" className={AUTH_SUBMIT_CLASS} disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
           {isSubmitting ? '가입 중…' : '가입하기'}
         </Button>
         </fieldset>
