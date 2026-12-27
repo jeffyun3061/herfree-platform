@@ -18,7 +18,7 @@ type JournalTabBarProps = {
 export function JournalTabBar({ active, onChange }: JournalTabBarProps) {
   return (
     <nav
-      className="mx-auto grid w-full max-w-app grid-cols-3 rounded-hf-m bg-[#EBE2D1] p-1"
+      className="mx-auto grid w-full max-w-app lg:mx-0 grid-cols-3 rounded-hf-m bg-[#EBE2D1] p-1"
       aria-label="개인일지 메뉴"
     >
       {TABS.map((tab) => (

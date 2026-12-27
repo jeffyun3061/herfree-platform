@@ -120,12 +120,16 @@ function JournalRecordDetailScreen({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 overflow-y-auto bg-hf-page"
+      className="fixed inset-0 z-50 overflow-y-auto bg-hf-page lg:bg-[#1E2621]/45 lg:py-12"
+      onClick={(event) => {
+        // PC에서만 가운데 창으로 뜬다. 화면을 꽉 채우는 폭에서는 옆 여백을 눌러도 닫지 않는다.
+        if (event.target === event.currentTarget && window.matchMedia('(min-width: 1024px)').matches) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="기록 상세"
     >
-      <div className="hf-page-top hf-page-x mx-auto w-full max-w-app pb-10">
+      <div className="hf-page-top hf-page-x mx-auto w-full max-w-app pb-10 lg:max-w-[520px] lg:rounded-hf-l lg:bg-hf-page lg:px-8 lg:pb-8 lg:pt-5">
         <header className="flex min-h-11 items-center border-b border-[#CCC3B2] pb-2">
           <button
             type="button"
@@ -284,8 +288,8 @@ export function JournalHistoryList({
   const [, monthNumber] = calendarMonth.split('-').map(Number);
 
   return (
-    <section className="mx-auto w-full max-w-app">
-      <div>
+    <section className="mx-auto w-full max-w-app lg:grid lg:max-w-none lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-x-14 lg:pt-4">
+      <div className="lg:sticky lg:top-24">
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
@@ -358,90 +362,91 @@ export function JournalHistoryList({
             </span>
           ))}
         </p>
+        {todayAction ? <div className="mt-5">{todayAction}</div> : null}
       </div>
 
-      {todayAction ? <div className="mt-5">{todayAction}</div> : null}
-
-      <div className="mt-6 flex items-center justify-between gap-3 border-b border-[#CCC3B2]">
-        <span className="text-[12px] text-[#666D64]">
-          {monthNumber}월 기록 {recordedCount}일
-        </span>
-        <div className="-mr-2 flex" role="group" aria-label="기록 필터">
-          {(
-            [
-              ['all', '전체'],
-              ['relapse', '재발만'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => onFilterChange(key)}
-              className={cn(
-                'min-h-11 min-w-11 px-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-                filter === key ? 'font-bold text-[#1E2621]' : 'text-[#666D64] hover:text-[#1E2621]',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {isLoading ? (
-        <div role="status" aria-label="기록 불러오는 중">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse border-b border-[#E2DACB] py-4">
-              <div className="h-4 w-24 rounded bg-[#EFE8DB]" />
-              <div className="mt-2 h-3.5 w-3/4 rounded bg-[#EFE8DB]" />
-            </div>
-          ))}
-        </div>
-      ) : hasError ? (
-        <div className="py-10 text-center">
-          <p className="text-[14px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
-          {onRetry ? (
-            <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
-              다시 불러오기
-            </button>
-          ) : null}
-        </div>
-      ) : listRecords.length === 0 ? (
-        <div className="py-10 text-center">
-          <p className="text-[16px] font-bold text-[#1E2621]">
-            {filter === 'relapse' ? '이 달엔 재발 기록이 없어요' : '이 달엔 아직 기록이 없어요'}
-          </p>
-          <p className="mt-1.5 text-[14px] text-[#5C645A]">달력에서 날짜를 누르면 그날 기록을 남길 수 있어요.</p>
-        </div>
-      ) : (
-        <ul>
-          {listRecords.map((record) => (
-            <li key={record.id} className="border-b border-[#E2DACB]">
+      <div>
+        <div className="mt-6 lg:mt-0 flex items-center justify-between gap-3 border-b border-[#CCC3B2]">
+          <span className="text-[12px] text-[#666D64]">
+            {monthNumber}월 기록 {recordedCount}일
+          </span>
+          <div className="-mr-2 flex" role="group" aria-label="기록 필터">
+            {(
+              [
+                ['all', '전체'],
+                ['relapse', '재발만'],
+              ] as const
+            ).map(([key, label]) => (
               <button
+                key={key}
                 type="button"
-                onClick={() => setSelectedRecordId(record.id)}
-                className="group block w-full py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                aria-pressed={filter === key}
+                onClick={() => onFilterChange(key)}
+                className={cn(
+                  'min-h-11 min-w-11 px-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                  filter === key ? 'font-bold text-[#1E2621]' : 'text-[#666D64] hover:text-[#1E2621]',
+                )}
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="flex items-baseline gap-1.5">
-                    <span className="text-[16px] font-bold text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline">{monthDayTitle(record.recordDate)}</span>
-                    <span className="text-[12px] text-[#666D64]">
-                      {formatJournalWeekday(record.recordDate)}
-                      {record.recordDate === todayIso ? ' · 오늘' : ''}
-                    </span>
-                  </span>
-                  <StatusText record={record} />
-                </span>
-                <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#5C645A]">{cardLine(record)}</span>
-                {record.memo?.trim() ? (
-                  <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#666D64]">“{record.memo.trim()}”</span>
-                ) : null}
+                {label}
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
+            ))}
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div role="status" aria-label="기록 불러오는 중">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse border-b border-[#E2DACB] py-4">
+                <div className="h-4 w-24 rounded bg-[#EFE8DB]" />
+                <div className="mt-2 h-3.5 w-3/4 rounded bg-[#EFE8DB]" />
+              </div>
+            ))}
+          </div>
+        ) : hasError ? (
+          <div className="py-10 text-center">
+            <p className="text-[14px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
+            {onRetry ? (
+              <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
+                다시 불러오기
+              </button>
+            ) : null}
+          </div>
+        ) : listRecords.length === 0 ? (
+          <div className="py-10 text-center">
+            <p className="text-[16px] font-bold text-[#1E2621]">
+              {filter === 'relapse' ? '이 달엔 재발 기록이 없어요' : '이 달엔 아직 기록이 없어요'}
+            </p>
+            <p className="mt-1.5 text-[14px] text-[#5C645A]">달력에서 날짜를 누르면 그날 기록을 남길 수 있어요.</p>
+          </div>
+        ) : (
+          <ul>
+            {listRecords.map((record) => (
+              <li key={record.id} className="border-b border-[#E2DACB]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRecordId(record.id)}
+                  className="group block w-full py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="text-[16px] font-bold text-[#1E2621] decoration-1 underline-offset-4 group-hover:underline">{monthDayTitle(record.recordDate)}</span>
+                      <span className="text-[12px] text-[#666D64]">
+                        {formatJournalWeekday(record.recordDate)}
+                        {record.recordDate === todayIso ? ' · 오늘' : ''}
+                      </span>
+                    </span>
+                    <StatusText record={record} />
+                  </span>
+                  <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#5C645A]">{cardLine(record)}</span>
+                  {record.memo?.trim() ? (
+                    <span className="mt-1 block truncate text-[14px] leading-[1.5] text-[#666D64]">“{record.memo.trim()}”</span>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {selectedRecord && (
         <JournalRecordDetailScreen

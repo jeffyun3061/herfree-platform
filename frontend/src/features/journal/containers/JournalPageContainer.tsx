@@ -54,7 +54,7 @@ function GuestJournalExample() {
   const loginFor = (tab: JournalTabId) => `/login?from=${encodeURIComponent(`/journal?tab=${tab}`)}`;
 
   return (
-    <div className="pb-[calc(var(--hf-scroll-pad-nav)+5.5rem)]">
+    <div className="pb-[calc(var(--hf-scroll-pad-nav)+5.5rem)] lg:pb-0">
       <ScreenHeader
         title="개인일지"
         titleClassName="!text-[32px] !font-bold"
@@ -67,6 +67,23 @@ function GuestJournalExample() {
       />
       <div className="hf-page-x space-y-3 pt-3">
         <JournalTabBar active="insights" onChange={(tab) => tab !== 'insights' && router.push(loginFor(tab))} />
+        <div
+          className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)] lg:static lg:mx-0 lg:w-full"
+          style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
+        >
+          <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
+            <p className="min-w-0 flex-1">
+              <span className="block text-[16px] font-bold">내 일지 무료로 시작하기</span>
+              <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>
+            </p>
+            <AuthEntryLink
+              href={`/signup?from=${encodeURIComponent('/journal')}`}
+              className="flex min-h-11 shrink-0 items-center rounded-hf-m bg-hf-card px-4 text-[14px] font-bold text-primary"
+            >
+              시작하기
+            </AuthEntryLink>
+          </div>
+        </div>
         <p className="text-[12px] text-[#666D64]">가상 기록으로 만든 예시예요. 실제 회원의 기록이 아니에요.</p>
         <JournalSummaryPanel
           example
@@ -78,23 +95,6 @@ function GuestJournalExample() {
           precursors={{ status: 'ready', data: example.precursors }}
           lifestyle={example.lifestyle}
         />
-      </div>
-      <div
-        className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)]"
-        style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
-      >
-        <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
-          <p className="min-w-0 flex-1">
-            <span className="block text-[16px] font-bold">내 일지 무료로 시작하기</span>
-            <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>
-          </p>
-          <AuthEntryLink
-            href={`/signup?from=${encodeURIComponent('/journal')}`}
-            className="flex min-h-11 shrink-0 items-center rounded-hf-m bg-hf-card px-4 text-[14px] font-bold text-primary"
-          >
-            시작하기
-          </AuthEntryLink>
-        </div>
       </div>
     </div>
   );
@@ -350,7 +350,7 @@ function JournalPageContent() {
 
   return (
     <div className="bg-hf-page pb-6 lg:pb-10">
-      <div className="mx-auto max-w-app">
+      <div className="mx-auto max-w-app lg:max-w-none">
         {!isReady ? (
           <div className="flex min-h-[40vh] items-center justify-center">
             <LoadingSpinner label="불러오는 중…" />

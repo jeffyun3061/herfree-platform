@@ -64,12 +64,12 @@ function SectionNote({ children }: { children: React.ReactNode }) {
 
 function RelapseFreeCard({ progress, lastRelapseDate, recordStreak, example }: Pick<JournalSummaryPanelProps, 'progress' | 'lastRelapseDate' | 'recordStreak' | 'example'>) {
   return (
-    <section className="overflow-hidden rounded-hf-l bg-[#07251F] text-white">
-      <div className="relative">
+    <section className="overflow-hidden rounded-hf-l bg-[#07251F] text-white lg:flex lg:flex-col">
+      <div className="relative lg:flex-1">
         <img
           src={PUBLIC_IMAGES.journalDashboardCard}
           srcSet={`${PUBLIC_IMAGES.journalDashboardCardSmall} 750w, ${PUBLIC_IMAGES.journalDashboardCard} 1125w`}
-          sizes="(min-width: 430px) 398px, 100vw"
+          sizes="(min-width: 1024px) 480px, (min-width: 430px) 398px, 100vw"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
         />
@@ -312,7 +312,7 @@ function LifestyleCard({ lifestyle, example }: Pick<JournalSummaryPanelProps, 'l
 /** 개인일지 요약 탭. 회원 기록과 비회원 예시가 같은 화면을 쓴다. */
 export function JournalSummaryPanel(props: JournalSummaryPanelProps) {
   return (
-    <div>
+    <div className="lg:grid lg:grid-cols-2 lg:gap-x-14 lg:pt-4 lg:[&>section:nth-child(2)]:pt-0">
       <RelapseFreeCard {...props} />
       <IntervalsCard {...props} />
       <PrecursorsCard {...props} />

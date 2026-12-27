@@ -60,12 +60,12 @@ export function shouldShowDesktopHeader(pathname: string): boolean {
   return !HIDE_DESKTOP_HEADER_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-export type DesktopLayout = 'panel' | 'narrow' | 'split';
+export type DesktopLayout = 'panel' | 'wide' | 'split';
 
-/** PC에서 본문을 얹는 면. narrow는 폰 폭 화면, split은 화면이 직접 목록과 옆 칸을 나눈다. */
+/** PC에서 본문을 얹는 면. wide는 넓은 한 면, split은 화면이 직접 면을 나눈다. */
 export function getDesktopLayout(pathname: string): DesktopLayout {
-  if (isCommunityListRoute(pathname)) return 'split';
-  if (pathname === '/' || ['/journal', '/record'].some((p) => pathname === p || pathname.startsWith(`${p}/`))) return 'narrow';
+  if (pathname === '/' || isCommunityListRoute(pathname)) return 'split';
+  if (pathname === '/journal') return 'wide';
   return 'panel';
 }
 

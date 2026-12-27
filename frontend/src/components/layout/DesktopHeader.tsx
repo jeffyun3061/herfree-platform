@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 
 function isNavActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
-  if (href.startsWith('/#')) return pathname === '/';
+  if (href === '/journal' && pathname === '/record') return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

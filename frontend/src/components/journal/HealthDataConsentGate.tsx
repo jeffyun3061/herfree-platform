@@ -15,7 +15,7 @@ type HealthDataConsentGateProps = {
 export function HealthDataConsentGate({ isUpdating, error, onAgree }: HealthDataConsentGateProps) {
   const [statistics, setStatistics] = useState(false);
   return (
-    <section className="mx-auto max-w-app break-keep">
+    <section className="mx-auto max-w-app break-keep lg:mx-0 lg:max-w-[600px]">
       <h2 className="hf-display text-[20px] font-bold leading-[1.4] text-[#1E2621]">개인일지 이용 동의가 필요해요</h2>
       <p className="mt-2 text-sm leading-6 text-[#5C645A]">
         개인일지에는 증상·투약·수면·스트레스·메모 등 건강 관련 정보가 저장될 수 있습니다.

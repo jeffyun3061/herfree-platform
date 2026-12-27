@@ -16,6 +16,15 @@ test.describe('column list and detail', () => {
     await expect(page.getByRole('link', { name: /#5 왜 끝없이 재발하는가\?/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /지난 칼럼/ })).toContainText('3개');
     await expect(page.locator('ul.hf-card li')).toHaveCount(3);
+    const row = page.locator('ul.hf-card li').first();
+    for (const width of [1024, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const image = (await row.locator('img').boundingBox())!;
+      const title = (await row.getByText(/^#4 /).boundingBox())!;
+      expect(image.width / image.height).toBeCloseTo(1.6, 1);
+      expect(title.x).toBeGreaterThanOrEqual(image.x + image.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
 
     await chips.getByRole('button', { name: '심리케어 2' }).click();
     await expect(page.getByRole('link', { name: /확진 직후라면 여기부터/ })).toHaveCount(0);

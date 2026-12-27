@@ -389,8 +389,13 @@ body {
       min-height: 0;
     }
 
-    .pc-layout--narrow .app-phone-shell {
-      max-width: 520px;
+    .pc-layout--wide .app-phone-shell {
+      max-width: 1032px;
+    }
+
+    .pc-layout .journal-record-screen {
+      position: static;
+      overflow: visible;
     }
 
     .pc-layout--split .app-phone-shell {
