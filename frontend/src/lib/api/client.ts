@@ -133,7 +133,10 @@ function handleUnauthorized(): void {
     path.startsWith('/notice') ||
     path.startsWith('/terms') ||
     path.startsWith('/privacy') ||
-    path.startsWith('/consult');
+    path.startsWith('/consult') ||
+    // 비밀번호를 잊어서 온 사람에게 로그인하라는 알림이 제목을 가리지 않게 한다.
+    path.startsWith('/forgot-password') ||
+    path.startsWith('/reset-password');
 
   const hadSession = getSessionUser() !== null;
   clearAuth();

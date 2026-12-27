@@ -9,6 +9,7 @@ const publicRoutes = [
   '/contents',
   '/consult',
   '/notice',
+  '/notice/app',
   '/privacy',
   '/qna',
   '/terms',

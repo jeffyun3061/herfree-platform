@@ -18,8 +18,8 @@ type CommunityPostRowProps = {
   showBoard?: boolean;
   /** 홈처럼 짧게 훑는 자리. 글자를 줄이고 닉네임을 뺀다. */
   compact?: boolean;
-  /** 헤르프리가 남긴 답변. 회원에게만 넘긴다. */
-  answer?: string;
+  /** 헤르프리가 남긴 답변. 회원에게만 넘기며, 읽는 중이면 null이다. */
+  answer?: string | null;
 };
 
 export function communityBoardLabel(post: Pick<Post, 'boardType' | 'boardName'>): string {
@@ -57,7 +57,9 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
   }
 
   const preview = isGuest || isSecretStory ? '' : (post.contentPreview ?? '').trim();
-  const waitsForReply = !post.staffReplied && (isAnonymousConcernBoard(post.boardType) || isMaskedBoardType(post.boardType));
+  const showsAnswer = !isGuest && answer !== undefined;
+  // 내 글 목록은 서버가 답변 여부를 주지 않으므로, 읽어 온 답변이 있으면 대기로 보이지 않게 한다.
+  const waitsForReply = !post.staffReplied && !showsAnswer && (isAnonymousConcernBoard(post.boardType) || isMaskedBoardType(post.boardType));
   const reactions = post.reactionCount ?? 0;
   const comments = post.commentCount ?? 0;
 
@@ -81,19 +83,20 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
             {preview}
           </p>
         ) : null}
-        {answer && !isGuest ? (
+        {showsAnswer ? (
           <div className="mt-2 flex gap-1.5 text-[14px] leading-[1.6]">
             <ReplyArrowIcon className="mt-[3px] h-4 w-4 shrink-0 text-[#15695E]" />
-            <p className="line-clamp-2 min-w-0 break-keep text-[#44534B] [overflow-wrap:anywhere]">
+            {/* 읽는 동안 두 줄 자리를 잡아 두어 아래 글이 밀리지 않게 한다. */}
+            <p className={cn('line-clamp-2 min-w-0 break-keep text-[#44534B] [overflow-wrap:anywhere]', answer === null && 'min-h-[3.2em]')}>
               <strong className="mr-1.5 font-bold text-[#15695E]">헤르프리</strong>
-              {answer}
+              {answer ?? '답변을 불러오는 중…'}
             </p>
           </div>
         ) : null}
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[1.4] text-[#666D64]">
           {compact ? null : <span className="max-w-[40%] truncate">{post.authorNickname}</span>}
           <time dateTime={post.createdAt} className="shrink-0">{formatFeedTime(post.createdAt)}</time>
-          {post.staffReplied && (isGuest || !answer) ? (
+          {post.staffReplied && !showsAnswer ? (
             <span className="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#15695E]">
               <ReplyArrowIcon className="h-4 w-4" />
               헤르프리가 답했어요

@@ -3,7 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
 import type { Post } from '@/domain/post/types';
+import { fetchComments } from '@/features/community/api';
 
+vi.mock('@/features/community/api', () => ({ fetchComments: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const post: Post = {
@@ -29,5 +31,23 @@ describe('HomeCommunitySection', () => {
     expect(screen.getByText('본문 일부')).toBeInTheDocument();
     rerender(<HomeCommunitySection audience="member" posts={[]} isLoading={false} hasError />);
     expect(screen.getByText(/불러오지 못했어요/)).toBeInTheDocument();
+  });
+
+  it('회원에게 답변을 읽는 중에는 자리를 잡고, 못 읽으면 답했다는 표시로 돌아간다', async () => {
+    vi.mocked(fetchComments).mockRejectedValue(new Error('x'));
+    render(<HomeCommunitySection audience="member" posts={[post]} isLoading={false} />);
+    expect(screen.getByText(/답변을 불러오는 중/)).toBeInTheDocument();
+    expect(screen.queryByText('헤르프리가 답했어요')).not.toBeInTheDocument();
+    expect(await screen.findByText('헤르프리가 답했어요')).toBeInTheDocument();
+    expect(screen.queryByText(/답변을 불러오는 중/)).not.toBeInTheDocument();
+  });
+
+  it('답변을 읽어 온 글에는 답변 대기를 함께 보이지 않는다', async () => {
+    const comment = { id: 1, postId: 7, authorNickname: '헤르프리', content: '천천히 해요.', isAnonymous: false, parentId: null, isMyComment: false, operatorReply: true, createdAt: post.createdAt };
+    vi.mocked(fetchComments).mockResolvedValue({ content: [comment] } as never);
+    render(<HomeCommunitySection audience="member" posts={[{ ...post, boardType: 'ANONYMOUS_QUESTION', staffReplied: false }]} isLoading={false} />);
+    expect(screen.getByText('답변 대기')).toBeInTheDocument();
+    expect(await screen.findByText('천천히 해요.')).toBeInTheDocument();
+    expect(screen.queryByText('답변 대기')).not.toBeInTheDocument();
   });
 });

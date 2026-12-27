@@ -9,6 +9,7 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyPosts, type MyPostCollection } from '@/hooks/useMyPosts';
+import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 
 type MyPostCollectionPageProps = {
   collection: MyPostCollection;
@@ -33,6 +34,7 @@ export function MyPostCollectionPage({
     collection,
     10,
   );
+  const answers = useStaffAnswers(postPage.content, isReady && isLoggedIn);
 
   if (!isReady) {
     return (
@@ -72,7 +74,7 @@ export function MyPostCollectionPage({
             <ul className="[&>li]:border-b [&>li]:border-[#E2DACB] [&>li:last-child]:border-b-0">
               {postPage.content.map((post) => (
                 <li key={post.id}>
-                  <CommunityPostRow post={post} audience="member" />
+                  <CommunityPostRow post={post} audience="member" answer={answers[post.id]} />
                 </li>
               ))}
             </ul>

@@ -5,10 +5,11 @@ import { ReactionBar } from '@/components/community/ReactionBar';
 import { ReadableContent } from '@/components/content/ReadableContent';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { ReplyArrowIcon } from '@/components/home/HomeIcons';
-import { isAnonymousConcernBoard } from '@/domain/board/privateBoard';
+import { isAnonymousConcernBoard, isNoticeBoardType } from '@/domain/board/privateBoard';
 import { getBoardLabelClass } from '@/domain/board/types';
 import { formatRelativeTime } from '@/domain/common/format';
 import { displayAuthorNickname, type PostDetail } from '@/domain/post/types';
+import { NoticeContent } from '@/features/community/post-detail/NoticeContent';
 import { PostDetailActionBar } from '@/features/community/post-detail/PostDetailActionBar';
 import type { PendingPostDetailConfirmation } from '@/features/community/post-detail/types';
 
@@ -81,12 +82,16 @@ export function PostDetailView({
         />
       )}
       <div className={isContentMasked ? 'mt-5 rounded-hf-m bg-[#F3EDE1] px-4 py-5' : 'pt-5'}>
-        <ReadableContent
-          text={post.content}
-          richContent={isContentMasked ? null : post.richContent}
-          variant="community"
-          className={isContentMasked ? 'text-[#5C645A]' : 'text-[#2C342E]'}
-        />
+        {isNoticeBoardType(boardType) && !isContentMasked && !post.richContent ? (
+          <NoticeContent content={post.content} />
+        ) : (
+          <ReadableContent
+            text={post.content}
+            richContent={isContentMasked ? null : post.richContent}
+            variant="community"
+            className={isContentMasked ? 'text-[#5C645A]' : 'text-[#2C342E]'}
+          />
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">

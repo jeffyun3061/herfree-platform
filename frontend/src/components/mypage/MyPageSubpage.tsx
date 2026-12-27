@@ -1,7 +1,7 @@
 import { BackButton } from '@/components/ui/BackButton';
 
 /** 안쪽 화면 첫 줄. 비회원 안내 화면도 같이 쓴다. */
-export function SubpageTitleRow({ title, backHref }: { title: string; backHref: string }) {
+export function SubpageTitleRow({ title, backHref }: { title: string; backHref?: string }) {
   return (
     <header className="flex min-h-11 items-center border-b border-[#CCC3B2] pb-2">
       <BackButton backHref={backHref} className="-ml-3 !h-11 !w-11 !text-[#1E2621] hover:!bg-[#F4EEE3]" />

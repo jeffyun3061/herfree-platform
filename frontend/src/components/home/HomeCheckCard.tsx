@@ -17,7 +17,7 @@ export function HomeCheckCard({ className }: { className?: string }) {
               헤르페스,
               <br className="lg:hidden" /> 언제쯤 괜찮아질까?
             </span>
-            <span className="mt-1.5 block whitespace-nowrap text-[14px] leading-[1.6] text-[#5C645A] lg:mt-0.5">마음이 힘들 때 · 3분이면 끝나요</span>
+            <span className="mt-1.5 block whitespace-nowrap text-[14px] leading-[1.6] text-[#5C645A] lg:mt-0.5">마음이 힘들 때 · 10분이면 끝나요</span>
           </span>
           <FaqPicture name="마음건강" />
         </span>
