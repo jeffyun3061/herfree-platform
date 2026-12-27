@@ -1,7 +1,7 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 
 type CommunityGuestPostPanelProps = {
@@ -10,24 +10,6 @@ type CommunityGuestPostPanelProps = {
   className?: string;
   unavailable?: boolean;
 };
-
-function LockIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5 text-primary"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
 
 export function CommunityGuestPostPanel({
   boardLabel,
@@ -45,41 +27,36 @@ export function CommunityGuestPostPanel({
 
   return (
     <section
-      className={cn(
-        'rounded-[20px] border border-[#E7DFD2] bg-[#FAF8F4] px-4 py-8 sm:px-6 sm:py-10',
-        className,
-      )}
+      className={cn('rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white', className)}
       aria-labelledby="community-guest-post-lock-title"
     >
-      <div className="mx-auto flex w-full max-w-[20rem] flex-col items-center text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-          <LockIcon />
-        </div>
+      <h2
+        id="community-guest-post-lock-title"
+        className="hf-display break-keep text-[20px] font-bold leading-[1.4] tracking-[-0.01em]"
+      >
+        {unavailable ? <>로그인이 필요하거나 <br />글을 볼 수 없습니다</> : <>{boardPhrase} <br />로그인한 회원만 볼 수 있어요</>}
+      </h2>
 
-        <h2
-          id="community-guest-post-lock-title"
-          className="mt-4 text-[15px] font-bold leading-snug text-[#15201D] break-keep"
-        >
-          {unavailable ? '로그인이 필요하거나 글을 볼 수 없습니다' : `${boardPhrase} 로그인한 회원만 볼 수 있어요`}
-        </h2>
-
-        <div className="mt-3 space-y-1.5 break-keep text-[13px] leading-relaxed text-[#65706B]">
-          {unavailable ? <p>로그인 후 다시 확인해 주세요. 삭제되었거나 권한이 없는 글은 볼 수 없습니다.</p> : <>
+      <div className="mt-2 break-keep text-[14px] leading-[1.6] text-white/80">
+        {unavailable ? (
+          <>
+            <p>로그인 후 다시 확인해 주세요.</p>
+            <p>삭제되었거나 권한이 없는 글은 볼 수 없습니다.</p>
+          </>
+        ) : (
+          <>
             <p>익명으로 안전하게 이야기를 나눌 수 있어요.</p>
             <p>로그인 후 게시판을 둘러보세요.</p>
-          </>}
-        </div>
-
-        <ButtonLink
-          href={`/login?from=${loginFrom}`}
-          fullWidth
-          size="lg"
-          className="mt-5 rounded-[14px]"
-        >
-          로그인하고 보기
-        </ButtonLink>
-
+          </>
+        )}
       </div>
+
+      <Link
+        href={`/login?from=${loginFrom}`}
+        className="mt-4 flex h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+      >
+        로그인하고 보기
+      </Link>
     </section>
   );
 }

@@ -50,11 +50,17 @@ export function isOffCommunityTabBoardType(boardType: string): boolean {
   return isInquiryBoardType(boardType) || boardType === 'EXPERT';
 }
 
-/** 커뮤니티 상단 탭 — 서비스에서 운영하는 공개 게시판만 노출한다. */
+/** 공지 전체 목록은 커뮤니티 탭이 아니라 별도 화면에서 본다. */
+export const NOTICE_LIST_PATH = '/notice';
+
+export function isNoticeBoardType(boardType: string | undefined): boolean {
+  return boardType === 'NOTICE';
+}
+
+/** 커뮤니티 상단 탭 — 회원이 이야기를 나누는 공개 게시판만 노출한다. 공지는 {@link NOTICE_LIST_PATH}에서 본다. */
 export const COMMUNITY_ALL_TAB_LABEL = '전체';
 
 export const COMMUNITY_TAB_BOARD_TYPES = [
-  { boardType: 'NOTICE', label: '공지' },
   { boardType: 'ANONYMOUS_QUESTION', label: '익명 고민' },
   { boardType: 'FREE', label: '자유게시판' },
   { boardType: 'EXPERIENCE', label: '정보공유' },
@@ -113,6 +119,7 @@ export const SECRET_STORY_BOARD_COPY = {
 };
 
 export function getMaskedBoardBackHref(boardType: string, boardId: number): string {
+  if (isNoticeBoardType(boardType)) return NOTICE_LIST_PATH;
   if (isInquiryBoardType(boardType)) return PRIVATE_BOARD_META.INQUIRY.path;
   if (isSecretConsultBoardType(boardType)) return PRIVATE_BOARD_META.PRIVATE_CONSULT.path;
   return `/community/${boardId}`;

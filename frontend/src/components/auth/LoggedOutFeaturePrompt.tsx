@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
+import { SubpageTitleRow } from '@/components/mypage/MyPageSubpage';
 
 function LockIcon() {
   return (
@@ -19,6 +20,8 @@ type LoggedOutFeaturePromptProps = {
   signupFrom: string;
   headerActions?: React.ReactNode;
   showHeaderActions?: boolean;
+  /** 안쪽 화면이면 뒤로 갈 곳. 공용 머리줄 대신 뒤로 가기 + 제목 한 줄을 보인다. */
+  backHref?: string;
 };
 
 export function LoggedOutFeaturePrompt({
@@ -28,29 +31,37 @@ export function LoggedOutFeaturePrompt({
   signupFrom,
   headerActions,
   showHeaderActions = false,
+  backHref,
 }: LoggedOutFeaturePromptProps) {
   return (
     <div className="flex min-h-[calc(100dvh-5rem)] flex-col pb-10">
-      <ScreenHeader
-        title={title}
-        subtitle={subtitle}
-        titleAs="h2"
-        actions={showHeaderActions ? (headerActions ?? undefined) : false}
-      />
+      {backHref ? (
+        <div className="hf-page-top hf-page-x">
+          <SubpageTitleRow title={title} backHref={backHref} />
+          <p className="break-keep pt-4 text-[14px] leading-[1.6] text-[#5C645A]">{subtitle}</p>
+        </div>
+      ) : (
+        <ScreenHeader
+          title={title}
+          subtitle={subtitle}
+          titleAs="h2"
+          actions={showHeaderActions ? (headerActions ?? undefined) : false}
+        />
+      )}
 
       <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-        <div className="mb-[18px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#0B3B36] shadow-[0_10px_22px_-10px_rgba(11,59,54,.6)]">
+        <div className="mb-[18px] flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#0B3B36]">
           <LockIcon />
         </div>
         <p className="text-[16px] font-bold text-[#15201D]">회원만 이용할 수 있어요</p>
-        <p className="mt-2 max-w-[280px] text-[13px] leading-[1.7] text-[#6E766F]">{body}</p>
+        <p className="mt-2 max-w-[280px] break-keep text-[14px] leading-[1.6] text-[#5C645A]">{body}</p>
         <Link
           href={`/login?from=${encodeURIComponent(signupFrom)}`}
-          className="mt-6 whitespace-nowrap rounded-[14px] bg-[#0B3B36] px-8 py-[15px] text-[14.5px] font-bold text-white shadow-[0_14px_30px_-14px_rgba(11,59,54,.6)]"
+          className="mt-6 whitespace-nowrap rounded-hf-m bg-primary px-8 py-3.5 text-[16px] font-bold text-white"
         >
           로그인하기
         </Link>
-        <Link href="/" className="mt-[18px] text-[13px] hf-text-muted">
+        <Link href="/" className="mt-2 flex min-h-11 items-center px-3 text-[14px] text-[#5C645A]">
           ← 처음으로
         </Link>
       </div>

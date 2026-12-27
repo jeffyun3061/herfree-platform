@@ -1,5 +1,11 @@
 import { cn } from '@/lib/cn';
 
+/** 로그인·가입·비밀번호 화면의 입력칸과 큰 버튼 */
+export const AUTH_FIELD_CLASS = 'min-h-[50px] !rounded-hf-m !border-[#CCC3B2] !py-3 !text-[16px] focus:!border-primary';
+export const AUTH_SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold !shadow-none';
+export const AUTH_TEXT_LINK_CLASS =
+  'flex min-h-11 items-center justify-center text-[14px] font-bold text-[#15695E] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+
 type AuthNoticeProps = {
   tone: 'green' | 'amber';
   children: React.ReactNode;
@@ -11,13 +17,13 @@ export function AuthNotice({ tone, children }: AuthNoticeProps) {
     <div
       role="status"
       className={cn(
-        'flex items-start gap-2.5 rounded-[14px] px-4 py-3 text-[13px] leading-[1.55]',
+        'flex items-start gap-2.5 rounded-hf-m px-4 py-3 text-[14px] leading-[1.6]',
         tone === 'green'
-          ? 'bg-[#E4EFE8] text-[#245A47]'
+          ? 'bg-[#E6F1EC] text-[#0B3B36]'
           : 'border border-amber-200 bg-amber-50 text-amber-900',
       )}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-[1px] shrink-0" aria-hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-[3px] shrink-0" aria-hidden>
         {tone === 'green' ? (
           <>
             <path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Z" />
@@ -64,13 +70,13 @@ const TRUST_ITEMS = [
  */
 export function AuthTrustCards({ className }: { className?: string }) {
   return (
-    <ul className={cn('grid grid-cols-2 gap-2', className)} aria-label="헤르프리 이용 안내">
+    <ul className={cn('grid grid-cols-2 divide-x divide-[#E2DACB] border-y border-[#E2DACB] py-3.5', className)} aria-label="헤르프리 이용 안내">
       {TRUST_ITEMS.map(({ icon: Icon, text }) => (
         <li
           key={text}
-          className="flex flex-col items-center gap-1.5 rounded-[14px] border border-[#ECE5D8] bg-hf-card px-2 py-3.5 text-center text-[12.5px] font-medium leading-[1.45] text-[#3A433D]"
+          className="flex items-center justify-center gap-2.5 px-2 text-[14px] font-medium leading-[1.45] text-[#2C342E]"
         >
-          <span className="text-[#0B3B36]">
+          <span className="shrink-0 text-[#15695E]">
             <Icon />
           </span>
           <span className="whitespace-pre-line">{text}</span>

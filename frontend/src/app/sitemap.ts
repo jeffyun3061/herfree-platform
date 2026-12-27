@@ -4,10 +4,12 @@ const siteUrl = 'https://www.herpfree.co.kr';
 
 const publicRoutes = [
   '/',
+  '/check',
   '/community',
   '/contents',
   '/consult',
   '/notice',
+  '/notice/app',
   '/privacy',
   '/qna',
   '/terms',

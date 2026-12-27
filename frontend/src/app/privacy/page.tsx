@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { SubpageTitleRow } from '@/components/mypage/MyPageSubpage';
 import {
   OPERATOR_CONTACT_EMAIL,
   OPERATOR_DISPLAY_NAME,
@@ -10,7 +10,7 @@ import {
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
     <section id={id} className={id ? 'scroll-mt-24' : undefined}>
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
+      <h2 className="text-[16px] font-bold leading-[1.5] text-[#1E2621]">{title}</h2>
       <div className="mt-2 space-y-2">{children}</div>
     </section>
   );
@@ -26,13 +26,12 @@ function BulletList({ items }: { items: string[] }) {
 
 export default function PrivacyPage() {
   return (
-    <>
-      <PageHeader title="개인정보처리방침" showBack mobileOnly />
-      <main className="page-container max-w-2xl py-8 lg:py-12">
-        <h1 className="hidden text-2xl font-semibold text-ink lg:block">Herpfree 개인정보처리방침</h1>
-        <p className="mt-2 text-[12px] hf-text-muted">시행일: 2026년 10월 25일 · 최종 개정일: 2026년 10월 25일</p>
+    <div className="mx-auto w-full max-w-app hf-scroll-pad-nav lg:max-w-[760px]">
+      <div className="hf-page-top hf-page-x">
+        <SubpageTitleRow title="개인정보처리방침" backHref="/mypage" />
+        <p className="pt-4 text-[12px] text-[#666D64]">시행일: 2026년 10월 25일 · 최종 개정일: 2026년 10월 25일</p>
 
-        <div className="prose-policy mt-8 space-y-7 text-sm leading-relaxed text-cream-foreground">
+        <div className="prose-policy mt-8 space-y-9 break-keep text-[14px] leading-[1.75] text-[#2C342E] [overflow-wrap:break-word]">
           <Section title="민감정보 처리 안내" id="health-data">
             <p>회원이 입력하는 병력·증상·투약·수면·스트레스 등 건강 관련 정보는 건강정보에 해당할 수 있는 민감정보로 분류하여 처리합니다. 일반 개인정보와 구분해 별도 동의를 받고 동의 이력과 정책 버전을 기록합니다. 가입 시 동의하지 않아도 커뮤니티 가입은 가능하지만 개인일지 첫 저장 전에 별도 동의가 필요합니다.</p>
             <p>개인일지 원문은 로그인한 본인 계정에서만 조회됩니다. 자유입력 메모는 AES-GCM으로 암호화하고, 구조화된 값은 DB 저장 암호화·전송 구간 보호·접근권한·감사기록으로 보호합니다. 공개 커뮤니티·광고·외부 연구·AI 학습의 원자료로 사용하지 않습니다.</p>
@@ -125,11 +124,12 @@ export default function PrivacyPage() {
           </Section>
         </div>
 
-        <p className="mt-8 text-xs text-muted">
-          <Link href="/terms" className="text-primary">이용약관</Link>{' · '}
-          <Link href="/" className="text-primary">홈으로</Link>
+        <p className="mt-8 flex items-center gap-2 border-t border-[#E2DACB] pt-2 text-[14px] text-[#666D64]">
+          <Link href="/terms" className="flex min-h-11 items-center font-medium text-[#15695E] underline-offset-4 hover:underline">이용약관</Link>
+          <span aria-hidden>·</span>
+          <Link href="/" className="flex min-h-11 items-center font-medium text-[#15695E] underline-offset-4 hover:underline">홈으로</Link>
         </p>
-      </main>
-    </>
+      </div>
+    </div>
   );
 }
