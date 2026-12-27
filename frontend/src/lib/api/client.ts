@@ -129,6 +129,7 @@ function handleUnauthorized(): void {
     path.startsWith('/contents') ||
     path.startsWith('/videos') ||
     path.startsWith('/qna') ||
+    path.startsWith('/check') ||
     path.startsWith('/notice') ||
     path.startsWith('/terms') ||
     path.startsWith('/privacy') ||

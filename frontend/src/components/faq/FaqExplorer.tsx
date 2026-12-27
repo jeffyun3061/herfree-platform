@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
+import { POPULAR_FAQ_TITLE } from '@/components/faq/FaqPicture';
 import { FaqList } from '@/components/faq/FaqList';
 import { QnaDeepLinkSync } from '@/components/faq/QnaDeepLinkSync';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
@@ -221,7 +222,7 @@ export function FaqExplorer() {
             <FaqList key={category} title={category} entries={getFaqsByCategory(category)} renderShortcut={renderShortcut} />
           ) : (
             <>
-              <FaqList title="가장 많이 찾는 질문" entries={POPULAR_FAQS} renderShortcut={renderShortcut} />
+              <FaqList title={POPULAR_FAQ_TITLE} entries={POPULAR_FAQS} renderShortcut={renderShortcut} />
               {FAQ_CATEGORIES.map((item) => {
                 // 위에 고정한 질문은 한 번만 보여준다.
                 const rest = getFaqsByCategory(item).filter((entry) => !isPopularFaq(entry));

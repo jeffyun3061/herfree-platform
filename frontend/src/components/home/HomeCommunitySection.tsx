@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CommunityPostRow, CommunityPostRowSkeleton, type CommunityAudience } from '@/components/community/CommunityPostRow';
 import { HomeSectionHeading } from '@/components/home/HomeSectionHeading';
 import type { Post } from '@/domain/post/types';
+import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 
 type HomeCommunitySectionProps = {
   audience: CommunityAudience;
@@ -14,6 +15,7 @@ type HomeCommunitySectionProps = {
 
 export function HomeCommunitySection({ audience, posts, isLoading, hasError = false }: HomeCommunitySectionProps) {
   const isGuest = audience === 'guest';
+  const answers = useStaffAnswers(posts, !isGuest);
 
   return (
     <section aria-label="커뮤니티">
@@ -30,7 +32,7 @@ export function HomeCommunitySection({ audience, posts, isLoading, hasError = fa
         <ul className="[&>li]:border-b [&>li]:border-[#E2DACB]">
           {posts.map((post) => (
             <li key={post.id}>
-              <CommunityPostRow post={post} audience={audience} compact />
+              <CommunityPostRow post={post} audience={audience} answer={answers[post.id]} compact />
             </li>
           ))}
         </ul>

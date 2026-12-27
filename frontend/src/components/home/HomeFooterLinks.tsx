@@ -23,8 +23,7 @@ export function HomeFooterLinks() {
         ))}
       </nav>
       <footer className="pb-2 pt-8 text-center">
-        <p className="hf-display text-[16px] leading-[1.7] text-[#666D64]">오늘도, 담담하게</p>
-        <p className="mt-1 text-[12px] text-[#666D64]">헤르프리 · 익명 고민과 회원 커뮤니티</p>
+        <p className="text-[12px] text-[#666D64]">헤르프리 · 익명 고민과 회원 커뮤니티</p>
       </footer>
     </div>
   );

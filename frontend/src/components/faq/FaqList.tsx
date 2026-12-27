@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FaqPicture } from '@/components/faq/FaqPicture';
 import type { FaqEntry } from '@/domain/faq/explore';
 
 type FaqListProps = {
@@ -12,9 +13,9 @@ type FaqListProps = {
 export function FaqList({ title, note, entries, renderShortcut }: FaqListProps) {
   return (
     <section aria-label={title}>
-      <div className="flex items-baseline justify-between gap-3 border-b border-[#CCC3B2] pb-2.5">
+      <div className="flex items-end justify-between gap-3 border-b border-[#CCC3B2] pb-2.5">
         <h2 className="hf-display break-keep text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">{title}</h2>
-        {note ? <span className="shrink-0 text-[12px] text-[#666D64]">{note}</span> : null}
+        {note ? <span className="shrink-0 text-[12px] text-[#666D64]">{note}</span> : <FaqPicture name={title} />}
       </div>
       {entries.map((entry) => (
         <details key={entry.key} id={`faq-${entry.key}`} className="group scroll-mt-24 border-b border-[#E2DACB]">

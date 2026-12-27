@@ -16,8 +16,10 @@ type CommunityPostRowProps = {
   audience: CommunityAudience;
   /** 한 게시판만 볼 때는 모든 줄에 같은 이름이 붙으므로 숨긴다. */
   showBoard?: boolean;
-  /** 홈처럼 제목만 훑는 자리. 글자를 줄이고 미리보기와 닉네임을 뺀다. */
+  /** 홈처럼 짧게 훑는 자리. 글자를 줄이고 닉네임을 뺀다. */
   compact?: boolean;
+  /** 헤르프리가 남긴 답변. 회원에게만 넘긴다. */
+  answer?: string;
 };
 
 export function communityBoardLabel(post: Pick<Post, 'boardType' | 'boardName'>): string {
@@ -38,7 +40,7 @@ function BoardLabel({ post }: { post: Post }) {
 
 /** 커뮤니티 목록 한 줄. 비회원은 로그인으로 보내고 본문 미리보기는 그리지 않는다.
  * 커뮤니티에서는 위쪽 안내가 로그인을 말해 주므로 자물쇠는 홈(compact)에서만 보인다. */
-export function CommunityPostRow({ post, audience, showBoard = true, compact = false }: CommunityPostRowProps) {
+export function CommunityPostRow({ post, audience, showBoard = true, compact = false, answer }: CommunityPostRowProps) {
   const isSecretStory = isSecretStoryBoardType(post.boardType);
   const canOpen = post.readable !== false || isSecretStory;
   const isGuest = audience === 'guest';
@@ -54,7 +56,7 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
     );
   }
 
-  const preview = compact || isGuest || isSecretStory ? '' : (post.contentPreview ?? '').trim();
+  const preview = isGuest || isSecretStory ? '' : (post.contentPreview ?? '').trim();
   const waitsForReply = !post.staffReplied && (isAnonymousConcernBoard(post.boardType) || isMaskedBoardType(post.boardType));
   const reactions = post.reactionCount ?? 0;
   const comments = post.commentCount ?? 0;
@@ -74,11 +76,24 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
             </>
           ) : null}
         </div>
-        {preview ? <p className="mt-1 truncate text-[14px] leading-[1.5] text-[#5C645A]">{preview}</p> : null}
+        {preview ? (
+          <p className={cn('mt-1 text-[14px] text-[#5C645A]', compact ? 'line-clamp-2 break-keep leading-[1.6] [overflow-wrap:anywhere]' : 'truncate leading-[1.5]')}>
+            {preview}
+          </p>
+        ) : null}
+        {answer && !isGuest ? (
+          <div className="mt-2 flex gap-1.5 text-[14px] leading-[1.6]">
+            <ReplyArrowIcon className="mt-[3px] h-4 w-4 shrink-0 text-[#15695E]" />
+            <p className="line-clamp-2 min-w-0 break-keep text-[#44534B] [overflow-wrap:anywhere]">
+              <strong className="mr-1.5 font-bold text-[#15695E]">헤르프리</strong>
+              {answer}
+            </p>
+          </div>
+        ) : null}
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[1.4] text-[#666D64]">
           {compact ? null : <span className="max-w-[40%] truncate">{post.authorNickname}</span>}
           <time dateTime={post.createdAt} className="shrink-0">{formatFeedTime(post.createdAt)}</time>
-          {post.staffReplied ? (
+          {post.staffReplied && (isGuest || !answer) ? (
             <span className="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#15695E]">
               <ReplyArrowIcon className="h-4 w-4" />
               헤르프리가 답했어요

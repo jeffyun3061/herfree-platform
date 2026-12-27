@@ -50,6 +50,7 @@ const HIDE_SHELL_HEADER_EXACT_PATHS = [
   '/videos',
   '/journal',
   '/qna',
+  '/check',
   '/inquiry',
 ] as const;
 
