@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LoggedOutMyPagePromptCard } from '@/components/mypage/LoggedOutMyPagePrompt';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { MyPageSection } from '@/components/mypage/MyPageMenu';
+import { MyPageSubpage } from '@/components/mypage/MyPageSubpage';
 import { Button } from '@/components/ui/Button';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { Input } from '@/components/ui/Input';
@@ -17,6 +18,9 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { getErrorMessage } from '@/lib/api/client';
 import { fetchAccountSecurity } from '@/lib/api/users';
+
+const FIELD_CLASS = 'min-h-12 !rounded-hf-m !border-[#CCC3B2] !py-3 !text-[16px] focus:!border-primary';
+const SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold !shadow-none';
 
 export default function AccountSettingsPage() {
   const router = useRouter();
@@ -118,23 +122,15 @@ export default function AccountSettingsPage() {
   };
 
   return (
-    <>
-      <PageHeader title="회원정보 수정" showBack backHref="/mypage" />
-      <main className="page-container mypage-subpage mx-auto w-full max-w-app hf-scroll-pad-nav lg:pb-12">
-        <header className="mb-5 px-0.5">
-          <h1 className="hf-display text-[24px] font-extrabold text-[#1E2621] lg:hidden">회원정보 수정</h1>
-          <p className="mt-1 text-[12.5px] leading-[1.65] text-[#7C8279]">
-            커뮤니티에 표시되는 이름과 로그인 비밀번호를 관리합니다.
-          </p>
-        </header>
-
-        <section className="mypage-menu-card px-[17px] py-[18px]">
-          <h2 className="text-[15px] font-bold text-[#15201D]">닉네임 변경</h2>
-          <p className="mt-1 text-[11.5px] leading-[1.6] text-[#8A9287]">
-            현재 닉네임은 <strong className="font-semibold text-[#4E5851]">{user?.nickname}</strong>이며, 30일에 한 번 변경할 수 있습니다.
+    <MyPageSubpage title="회원정보 수정" description="커뮤니티에 표시되는 이름과 로그인 비밀번호를 관리합니다.">
+      <div className="space-y-10 pt-7 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:space-y-0">
+        <MyPageSection title="닉네임 변경">
+          <p className="break-keep pt-4 text-[14px] leading-[1.6] text-[#5C645A] [text-wrap:pretty]">
+            현재 닉네임은 <strong className="font-bold text-[#1E2621]">{user?.nickname}</strong>이며, 30일에 한 번 변경할 수 있습니다.
           </p>
           <form onSubmit={(event) => void handleNicknameSubmit(event)} className="mt-4">
             <Input
+              className={FIELD_CLASS}
               id="account-nickname"
               label="새 닉네임"
               placeholder="새 닉네임을 입력해 주세요"
@@ -150,33 +146,33 @@ export default function AccountSettingsPage() {
               error={nicknameError ?? undefined}
             />
             {nicknameSuccess && (
-              <p className="mt-3 rounded-[12px] bg-[#EEF7F1] px-3 py-2.5 text-[12px] font-semibold text-[#167A55]" role="status">
+              <p className="mt-3 rounded-hf-m bg-[#E6F1EC] px-4 py-3 text-[14px] font-medium text-[#0B3B36]" role="status">
                 {nicknameSuccess}
               </p>
             )}
-            <Button type="submit" fullWidth className="mt-4" disabled={isUpdatingNickname}>
+            <Button type="submit" fullWidth className={`mt-4 ${SUBMIT_CLASS}`} disabled={isUpdatingNickname}>
               {isUpdatingNickname ? '변경 중…' : '닉네임 변경'}
             </Button>
           </form>
-        </section>
+        </MyPageSection>
 
-        <section className="mypage-menu-card mt-4 px-[17px] py-[18px]">
-          <h2 className="text-[15px] font-bold text-[#15201D]">비밀번호 변경</h2>
+        <MyPageSection title="비밀번호 변경">
           {securityError ? (
-            <div className="mt-3"><ErrorMessage message={securityError} /></div>
+            <div className="mt-3"><ErrorMessage message={securityError} className="!rounded-hf-m" /></div>
           ) : passwordChangeAvailable === null ? (
             <div className="mt-4"><LoadingSpinner label="계정 확인 중…" /></div>
           ) : !passwordChangeAvailable ? (
-            <p className="mt-3 rounded-[12px] bg-[#F6F1E8] px-3.5 py-3 text-[12px] leading-[1.7] text-[#687068]">
+            <p className="mt-4 break-keep rounded-hf-m bg-[#F4EEE3] px-4 py-3.5 text-[14px] leading-[1.6] text-[#44534B]">
               소셜 로그인 계정의 비밀번호는 연결된 카카오·네이버·구글 계정에서 관리해 주세요.
             </p>
           ) : (
             <>
-              <p className="mt-1 text-[11.5px] leading-[1.6] text-[#8A9287]">
+              <p className="break-keep pt-4 text-[14px] leading-[1.6] text-[#5C645A]">
                 현재 비밀번호를 확인한 뒤 {PASSWORD_HINT} 조건의 새 비밀번호로 변경합니다.
               </p>
               <form onSubmit={(event) => void handlePasswordSubmit(event)} className="mt-4 space-y-4">
                 <Input
+                  className={FIELD_CLASS}
                   id="current-password"
                   label="현재 비밀번호"
                   type="password"
@@ -188,6 +184,7 @@ export default function AccountSettingsPage() {
                   error={passwordErrors.currentPassword}
                 />
                 <Input
+                  className={FIELD_CLASS}
                   id="new-password"
                   label="새 비밀번호"
                   type="password"
@@ -196,10 +193,11 @@ export default function AccountSettingsPage() {
                   required
                   onChange={(event) => setNewPassword(event.target.value)}
                   maxLength={PASSWORD_MAX_LENGTH}
-                  hint={<span className="text-[11px] font-normal text-[#9A9F94]">{PASSWORD_HINT}</span>}
+                  hint={<span className="text-[12px] font-normal text-[#666D64]">{PASSWORD_HINT}</span>}
                   error={passwordErrors.newPassword}
                 />
                 <Input
+                  className={FIELD_CLASS}
                   id="new-password-confirm"
                   label="새 비밀번호 확인"
                   type="password"
@@ -210,15 +208,15 @@ export default function AccountSettingsPage() {
                   maxLength={PASSWORD_MAX_LENGTH}
                   error={passwordErrors.newPasswordConfirm}
                 />
-                {passwordError && <ErrorMessage message={passwordError} />}
-                <Button type="submit" fullWidth disabled={isUpdatingPassword}>
+                {passwordError && <ErrorMessage message={passwordError} className="!rounded-hf-m" />}
+                <Button type="submit" fullWidth className={SUBMIT_CLASS} disabled={isUpdatingPassword}>
                   {isUpdatingPassword ? '변경 중…' : '비밀번호 변경'}
                 </Button>
               </form>
             </>
           )}
-        </section>
-      </main>
-    </>
+        </MyPageSection>
+      </div>
+    </MyPageSubpage>
   );
 }

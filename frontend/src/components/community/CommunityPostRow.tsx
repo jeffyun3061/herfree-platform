@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { AuthEntryLink } from '@/components/auth/AuthEntryLink';
 import { LockIcon, ReplyArrowIcon } from '@/components/home/HomeIcons';
 import { getBoardLabelClass } from '@/domain/board/types';
-import { getCommunityBoardTabLabel, isAnonymousConcernBoard, isSecretStoryBoardType } from '@/domain/board/privateBoard';
+import { getCommunityBoardTabLabel, isAnonymousConcernBoard, isMaskedBoardType, isSecretStoryBoardType } from '@/domain/board/privateBoard';
 import { formatFeedTime } from '@/domain/common/format';
 import type { Post } from '@/domain/post/types';
 import { cn } from '@/lib/cn';
@@ -55,7 +55,7 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
   }
 
   const preview = compact || isGuest || isSecretStory ? '' : (post.contentPreview ?? '').trim();
-  const waitsForReply = !post.staffReplied && isAnonymousConcernBoard(post.boardType);
+  const waitsForReply = !post.staffReplied && (isAnonymousConcernBoard(post.boardType) || isMaskedBoardType(post.boardType));
   const reactions = post.reactionCount ?? 0;
   const comments = post.commentCount ?? 0;
 
