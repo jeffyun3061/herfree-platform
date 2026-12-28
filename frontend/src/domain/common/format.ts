@@ -9,6 +9,12 @@ export function formatDate(isoString: string): string {
   return `${year}.${month}.${day}`;
 }
 
+/** 서버(UTC)와 브라우저가 같은 날짜를 그리도록 한국 시간으로 고정한 날짜 */
+export function formatKstDate(isoString: string): string {
+  const kst = new Date(new Date(isoString).getTime() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().slice(0, 10).replaceAll('-', '.');
+}
+
 /** 홈 목록용 짧은 날짜 — 올해는 `12.06`, 지난해부터는 `25.12.06` */
 export function formatShortDate(isoString: string, now = new Date()): string {
   const full = formatDate(isoString);

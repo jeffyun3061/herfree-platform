@@ -15,10 +15,11 @@ export function useContentList(category?: string, size = 10) {
   return { contentPage: data ?? emptyPage<Content>(), page, setPage, isLoading, error, refetch };
 }
 
-export function useContentDetail(contentId: number) {
+export function useContentDetail(contentId: number, initialContent: Content | null = null) {
   const { data, isLoading, error } = useApiQuery(
     () => contentsApi.fetchContent(contentId),
     [contentId],
+    { initialData: initialContent },
   );
   return { content: data, isLoading, error };
 }
@@ -29,7 +30,7 @@ const ALL_CONTENTS_MAX_PAGES = 10;
 
 export type AllContents = { items: Content[]; complete: boolean };
 
-export function useAllContents() {
+export function useAllContents(initialAll: AllContents | null = null) {
   const { data, isLoading, error, refetch } = useApiQuery<AllContents>(async () => {
     const first = await contentsApi.fetchContents({ page: 0, size: ALL_CONTENTS_PAGE_SIZE });
     const pages = Math.min(first.totalPages, ALL_CONTENTS_MAX_PAGES);
@@ -43,6 +44,6 @@ export function useAllContents() {
       .flatMap((page) => page.content)
       .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
     return { items, complete: first.totalPages <= ALL_CONTENTS_MAX_PAGES };
-  }, []);
+  }, [], { initialData: initialAll });
   return { all: data, isLoading, error, refetch };
 }
