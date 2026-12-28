@@ -174,7 +174,7 @@ export function GuestJournalTryForm() {
                   <button
                     type="button"
                     onClick={addCustomProdromal}
-                    className="min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
+                    className="hf-btn hf-btn-light min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
                   >
                     추가
                   </button>
@@ -242,7 +242,7 @@ export function GuestJournalTryForm() {
         <button
           type="button"
           onClick={handleSave}
-          className="mt-5 flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light"
+          className="hf-btn hf-btn-dark mt-5 flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white hover:bg-primary-light"
         >
           로그인하고 저장하기
         </button>

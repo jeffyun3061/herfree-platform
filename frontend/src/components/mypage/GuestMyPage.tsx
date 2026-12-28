@@ -35,7 +35,7 @@ export function GuestMyPage() {
           <div className="grid grid-cols-2 gap-2 pt-1">
             <AuthEntryLink
               href={`/signup?from=${from}`}
-              className="flex min-h-12 items-center justify-center rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary transition-opacity hover:opacity-90 max-[359px]:text-[14px]"
+              className="hf-btn flex min-h-12 items-center justify-center rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary hover:opacity-90 max-[359px]:text-[14px]"
             >
               무료로 회원가입
             </AuthEntryLink>

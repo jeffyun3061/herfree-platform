@@ -149,7 +149,7 @@ function LoginForm() {
 
       <AuthEntryLink
         href={authHrefWithFrom('/signup', fromParam)}
-        className="mt-3 flex h-[52px] w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] text-[#44534B] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="hf-btn hf-btn-light mt-3 flex h-[52px] w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] text-[#44534B] hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         처음이신가요?&nbsp;<strong className="font-bold text-[#0B3B36]">1분 만에 회원가입</strong>
       </AuthEntryLink>

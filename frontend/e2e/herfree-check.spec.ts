@@ -30,6 +30,10 @@ async function guest(page: Page, columns = COLUMNS) {
 
 test('a guest can take the check without logging in and gets a place to start', async ({ page }) => {
   const sent = await guest(page);
+  const photos: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/images/check/step-')) photos.push(request.url());
+  });
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
   await page.getByRole('region', { name: '헤르페스 이해 테스트' }).getByRole('link').click();
@@ -61,8 +65,17 @@ test('a guest can take the check without logging in and gets a place to start', 
     await page.getByRole('button', { name: '잘 모르겠어요' }).click();
     await expect(page.getByRole('status')).toContainText('모를 수 있어요');
     await expect(page.getByRole('button', { name: position < TOTAL ? '다음 문제' : '결과 보기' })).toBeFocused();
+    if (position === TOTAL) {
+      // 단계 사진은 답과 상관없이 결과를 보기 전에 우리 사이트에서 일곱 장을 모두 받는다.
+      const { origin } = new URL(page.url());
+      expect(photos).toEqual([1, 2, 3, 4, 5, 6, 7].map((step) => `${origin}/images/check/step-${step}.webp`));
+    }
     await goOn(page, position);
   }
+
+  // 결과가 나온 뒤에는 사진을 더 부르지 않는다.
+  await expect(page.getByRole('region', { name: '지금 갈 단계' }).locator('img')).toHaveJSProperty('complete', true);
+  expect(photos).toHaveLength(7);
 
   // STEP 3은 틀린 것이 하나 있어서 같은 개수 중 먼저다.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('지금은 STEP 3부터 보면 돼요');
@@ -70,7 +83,11 @@ test('a guest can take the check without logging in and gets a place to start', 
   const first = page.getByRole('region', { name: '지금 갈 단계' });
   await expect(first).toContainText('이 단계 퀴즈 3개 중 3개가 헷갈렸어요.');
   await expect(page.getByRole('region', { name: '이해한 정도' })).toContainText(`${TOTAL}개 중 1개를 맞혔어요`);
-  await expect(page.getByRole('region', { name: '다시 보면 좋은 것' }).getByRole('listitem')).toHaveCount(TOTAL - 1);
+  // 다시 볼 문제는 3개만 먼저 보이고, 나머지는 펼쳐서 본다.
+  const review = page.getByRole('region', { name: '다시 보면 좋은 것' });
+  await expect(review.getByRole('listitem')).toHaveCount(3);
+  await review.getByText(`나머지 ${TOTAL - 4}개 보기`).click();
+  await expect(review.getByRole('listitem')).toHaveCount(TOTAL - 1);
   await expect(page.getByRole('link', { name: '상담전화 109' })).toHaveAttribute('href', 'tel:109');
   await expect(page).toHaveURL(/\/check$/);
   // 방문 기록에는 주소만 남고, 고른 답과 갈 단계는 나가지 않는다.

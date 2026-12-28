@@ -22,7 +22,7 @@ export function InlineTopActions({
   const iconButtonClass = `${iconButtonBase} ${inkClass}`;
   const loginClass = cn(
     'flex h-9 items-center rounded-full border px-4 text-[13px] font-semibold',
-    variant === 'onDark' ? 'border-white/40 text-white' : 'border-[#E5DDCF] bg-hf-card text-[#1E2621]',
+    variant === 'onDark' ? 'border-white/40 text-white' : 'hf-btn hf-btn-light text-[#1E2621]',
   );
 
   return (

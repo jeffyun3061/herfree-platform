@@ -16,7 +16,7 @@ export function CommunityFab({ href, className, ariaLabel = '커뮤니티 글쓰
       aria-label={ariaLabel}
       title={ariaLabel}
       className={cn(
-        'hf-frame-corner fixed bottom-[88px] right-5 z-30 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#0B3B36] text-white shadow-[0_10px_24px_-8px_rgba(11,59,54,.6)] transition-transform hover:scale-105 active:scale-95 lg:hidden',
+        'hf-btn hf-btn-dark hf-frame-corner fixed bottom-[88px] right-5 z-30 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#0B3B36] text-white hover:scale-105 lg:hidden',
         className,
       )}
     >

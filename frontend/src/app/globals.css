@@ -6,6 +6,11 @@
 @tailwind utilities;
 
 :root {
+  /* 버튼 그림자와 눌림. 홈(moon.module.css)과 다른 화면이 같이 쓴다. */
+  --hf-btn-shadow: 0 1px 2px rgb(40 34 20 / 0.1), 0 3px 10px rgb(40 34 20 / 0.09);
+  --hf-btn-shadow-dark: 0 1px 2px rgb(11 59 54 / 0.22), 0 6px 16px rgb(11 59 54 / 0.22);
+  --hf-btn-spring: cubic-bezier(0.3, 1.28, 0.45, 1);
+
   --font-display: 'AppleMyungjo', 'Batang', 'Noto Serif KR', Georgia, serif;
   /* 사용자 화면 바탕 #FAF7F0 · 카드 #FFFDF8 */
   --hf-page: 250 247 240;
@@ -995,4 +1000,33 @@ body {
 
 .hf-share-sheet {
   animation: hf-share-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 눌러서 실행하거나 이동하는 버튼. 글자 링크, 탭, 아이콘만 있는 버튼에는 쓰지 않는다. */
+.hf-btn {
+  box-shadow: var(--hf-btn-shadow);
+  transition: transform 0.38s var(--hf-btn-spring), box-shadow 0.25s, background-color 0.2s, opacity 0.2s;
+}
+.hf-btn-dark {
+  box-shadow: var(--hf-btn-shadow-dark);
+}
+/* 테두리선 대신 흰 바탕과 그림자로 띄운다. */
+.hf-btn-light {
+  border-color: transparent;
+  background-color: #fff;
+}
+.hf-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+.hf-btn:is(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf-btn,
+  .hf-btn:active {
+    transform: none;
+    transition: none;
+  }
 }

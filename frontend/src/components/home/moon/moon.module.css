@@ -10,11 +10,11 @@
   --green: #0b3b36;
   --leaf: #1b6656;
   --moon: #ffcf5e;
-  --spring: cubic-bezier(0.3, 1.28, 0.45, 1);
+  --spring: var(--hf-btn-spring);
   --slide: cubic-bezier(0.32, 1.06, 0.42, 1);
-  --s1: 0 1px 2px rgb(40 34 20 / 0.1), 0 3px 10px rgb(40 34 20 / 0.09);
+  --s1: var(--hf-btn-shadow);
   --s2: 0 2px 4px rgb(40 34 20 / 0.06), 0 10px 26px rgb(40 34 20 / 0.11);
-  --sg: 0 1px 2px rgb(11 59 54 / 0.22), 0 6px 16px rgb(11 59 54 / 0.22);
+  --sg: var(--hf-btn-shadow-dark);
   position: relative;
   margin-bottom: calc(-1 * var(--hf-bottom-nav-shell-pad));
   background: var(--page);
@@ -497,6 +497,10 @@
   transform: scale(0.97);
   transition-duration: 0.1s;
 }
+.cta:disabled {
+  box-shadow: none;
+  transform: none;
+}
 .green {
   background: var(--green);
   box-shadow: var(--sg);
@@ -786,50 +790,61 @@
 
 /* 테스트 한 줄과 공지 */
 .check {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 330px;
+  padding: 26px 22px 22px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #cdbb8d;
+  box-shadow: var(--s2);
+  color: #1c2c27;
 }
-.check > svg {
-  flex: none;
-  width: 36px;
-  height: 36px;
-}
-.check > div {
-  flex: 1;
-  min-width: 0;
+/* 카드보다 크게 깔고 위를 맞춰서 글자가 밝은 하늘 위에 놓이게 한다. */
+.check > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 450px;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 .check h2 {
-  font-size: 17px;
-  letter-spacing: -0.045em;
-  line-height: 1.4;
+  font-size: 28px;
+  line-height: 1.35;
+}
+.check h2 span {
+  display: block;
 }
 .check p {
-  margin-top: 2px;
-  color: var(--sub);
-  font-size: 14px;
-  line-height: 1.5;
+  margin-top: 8px;
+  font-weight: 500;
 }
-.check h2 span,
 .check p span {
   display: inline-block;
 }
-.check a {
-  display: grid;
-  place-items: center;
-  height: 46px;
-  padding: 0 12px;
-  border-radius: 12px;
-  background: var(--green);
-  box-shadow: var(--sg);
-  color: #f6f7ea;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 0.38s var(--spring), box-shadow 0.25s;
+@media (max-width: 359px) {
+  .check p {
+    font-size: 14px;
+  }
 }
-.check a:active {
-  transform: scale(0.94);
+.check .cta {
+  grid-auto-flow: column;
+  gap: 6px;
+  width: auto;
+  height: 50px;
+  margin-top: auto;
+  padding: 0 18px 0 22px;
+}
+.check .cta svg {
+  width: 20px;
+  height: 20px;
 }
 .notice {
   display: block;
@@ -868,7 +883,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.notice time {
+.notice small {
   display: block;
   margin-top: 7px;
   color: var(--sub);

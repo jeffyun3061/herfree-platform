@@ -55,7 +55,7 @@ function QuestionIcon() {
 }
 
 const ACTION_BUTTON =
-  'flex flex-1 items-center justify-center gap-1.5 min-h-12 rounded-hf-m border border-[#CCC3B2] px-2 text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+  'hf-btn hf-btn-light flex flex-1 items-center justify-center gap-1.5 min-h-12 rounded-hf-m border border-[#CCC3B2] px-2 text-[14px] font-bold text-[#1E2621] hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export default function VideoDetailPage() {
   const params = useParams();
@@ -160,7 +160,7 @@ export default function VideoDetailPage() {
             <span className="block break-keep text-[16px] font-bold leading-[1.45]"><PhraseTitle title="영상 보고 궁금한 점, 익명으로 물어보기" /></span>
             <span className="mt-0.5 block break-keep text-[12px] leading-[1.5] text-white/80">같은 경험을 한 사람들이 답해줘요</span>
           </p>
-          <AuthEntryLink href={askHref} className="flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]">
+          <AuthEntryLink href={askHref} className="hf-btn flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]">
             {hasAskBoard ? '글쓰기' : '둘러보기'}
           </AuthEntryLink>
         </section>

@@ -15,7 +15,7 @@ export function HomeFooterLinks() {
           <Link
             key={href}
             href={href}
-            className="flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-hf-m border border-[#DDD4C3] text-[14px] font-medium text-[#1E2621] transition-colors hover:bg-[#F1EADC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="hf-btn hf-btn-light flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-hf-m border border-[#DDD4C3] text-[14px] font-medium text-[#1E2621] hover:bg-[#F1EADC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Icon className="h-[18px] w-[18px] shrink-0 text-primary" />
             {label}

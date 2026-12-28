@@ -30,7 +30,7 @@ type CommunityFeedProps = {
 };
 
 const INVITE_ACTION_CLASS =
-  'flex h-11 shrink-0 items-center justify-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]';
+  'hf-btn flex h-11 shrink-0 items-center justify-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]';
 
 /** 회원에게는 글쓰기, 비회원에게는 로그인을 권하는 안내. 폰에서는 제목 아래 한 줄, PC에서는 옆 칸(stacked)에 한 번만 보인다. */
 function InviteBar({ label, title, note, stacked = false, children }: { label: string; title: string; note: string; stacked?: boolean; children: React.ReactNode }) {
@@ -248,7 +248,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                   <div className="py-2">
                     <ErrorMessage message={getErrorMessage(listError)} />
                     {error ? (
-                      <button type="button" onClick={loadMore} className="mt-2 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-semibold text-[#44534B]">
+                      <button type="button" onClick={loadMore} className="hf-btn hf-btn-light mt-2 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-semibold text-[#44534B]">
                         다시 불러오기
                       </button>
                     ) : null}
@@ -282,7 +282,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                       type="button"
                       onClick={loadMore}
                       aria-disabled={isLast || isLoadingMore}
-                      className="flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:border-[#E2DACB] aria-disabled:font-medium aria-disabled:text-[#6B7269] aria-disabled:hover:bg-transparent"
+                      className="hf-btn hf-btn-light flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default aria-disabled:border-[#E2DACB] aria-disabled:font-medium aria-disabled:text-[#6B7269] aria-disabled:hover:bg-transparent"
                     >
                       {moreError ? '불러오지 못했어요 · 다시 시도' : isLoadingMore ? '불러오는 중…' : isLast ? '마지막 이야기예요' : '이야기 더 보기'}
                     </button>

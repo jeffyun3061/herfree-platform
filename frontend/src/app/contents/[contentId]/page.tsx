@@ -129,7 +129,7 @@ export default function ContentDetailPage() {
             <span className="block text-[16px] font-bold leading-[1.45]">내 몸의 신호, 기록으로 찾아보기</span>
             <span className="mt-0.5 block text-[12px] leading-[1.5] text-white/80">하루 1분이면 충분해요</span>
           </p>
-          <Link href="/journal" className="flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]">
+          <Link href="/journal" className="hf-btn flex h-11 shrink-0 items-center rounded-hf-m bg-[#FFFDF8] px-4 text-[14px] font-bold text-[#0B3B36] hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]">
             일지 쓰기
           </Link>
         </section>

@@ -250,7 +250,7 @@ export function JournalRecordForm({
                   <button
                     type="button"
                     onClick={addCustomProdrome}
-                    className="min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
+                    className="hf-btn hf-btn-light min-h-11 shrink-0 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
                   >
                     추가
                   </button>
@@ -303,7 +303,7 @@ export function JournalRecordForm({
             type="button"
             disabled={isSubmitting}
             onClick={() => void handleSave()}
-            className="flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+            className="hf-btn hf-btn-dark flex h-[52px] w-full items-center justify-center rounded-hf-m bg-primary text-[16px] font-bold text-white hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
           >
             {isSubmitting ? '저장 중...' : isEditMode ? '수정 저장하기' : '기록 저장하기'}
           </button>

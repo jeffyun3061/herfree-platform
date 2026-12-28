@@ -67,7 +67,7 @@ function ContentsPageContent() {
             ) : error ? (
               <div>
                 <ErrorMessage message={error} className="!rounded-hf-m" />
-                <button type="button" onClick={() => void refetch()} className="mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]">
+                <button type="button" onClick={() => void refetch()} className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]">
                   다시 불러오기
                 </button>
               </div>
@@ -94,7 +94,7 @@ function ContentsPageContent() {
                       <button
                         type="button"
                         onClick={() => setVisibleRows((count) => count + ROWS_STEP)}
-                        className="mt-4 flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        className="hf-btn hf-btn-light mt-4 flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         칼럼 더 보기
                       </button>

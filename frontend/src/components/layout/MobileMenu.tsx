@@ -164,7 +164,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <Link
                   href="/signup"
                   onClick={onClose}
-                  className="flex flex-1 items-center justify-center rounded-[12px] bg-[#F3EDE3] py-3 text-[13.5px] font-bold text-[#0B3B36]"
+                  className="hf-btn flex flex-1 items-center justify-center rounded-[12px] bg-[#F3EDE3] py-3 text-[13.5px] font-bold text-[#0B3B36]"
                 >
                   회원가입
                 </Link>

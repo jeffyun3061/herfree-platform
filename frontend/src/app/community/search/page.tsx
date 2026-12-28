@@ -110,7 +110,7 @@ function GuestCommunitySearchLock({ loginFrom }: { loginFrom: string }) {
       <p className="mt-2 text-[14px] leading-[1.6] text-white/80">칼럼·FAQ는 계속 검색할 수 있어요.</p>
       <Link
         href={`/login?from=${loginFrom}`}
-        className="mt-4 flex h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
+        className="hf-btn mt-4 flex h-12 items-center justify-center rounded-hf-m bg-[#FFFDF8] text-[14px] font-bold text-[#0B3B36] hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFDF8]"
       >
         로그인하고 검색하기
       </Link>
@@ -245,7 +245,7 @@ export default function CommunitySearchPage() {
                   key={item}
                   type="button"
                   onClick={() => setKeyword(item)}
-                  className="h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-medium text-[#1E2621] transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className="hf-btn hf-btn-light h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-medium text-[#1E2621] hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {item}
                 </button>

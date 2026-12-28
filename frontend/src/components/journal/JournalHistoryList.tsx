@@ -183,7 +183,7 @@ function JournalRecordDetailScreen({
             onClose();
             onEdit(record);
           }}
-          className="mt-2 h-[52px] w-full rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hf-btn hf-btn-dark mt-2 h-[52px] w-full rounded-hf-m bg-primary text-[16px] font-bold text-white hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           수정하기
         </button>
@@ -402,7 +402,7 @@ export function JournalHistoryList({
           <div className="py-10 text-center">
             <p className="text-[14px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
             {onRetry ? (
-              <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
+              <button type="button" onClick={onRetry} className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
                 다시 불러오기
               </button>
             ) : null}

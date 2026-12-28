@@ -8,48 +8,39 @@ import { ColumnImage } from '@/components/content/ColumnListParts';
 import { RoundArrow } from '@/components/home/moon/MoonControls';
 import { buildPublicPath } from '@/domain/assets/static';
 import { COMMUNITY_TAB_BOARD_TYPES, isAnonymousConcernBoard, isMaskedBoardType, isSecretStoryBoardType } from '@/domain/board/privateBoard';
-import { formatDate, formatFeedTime } from '@/domain/common/format';
+import { formatFeedTime } from '@/domain/common/format';
 import { DAILY_QUOTES } from '@/domain/home/dailyQuotes';
 import type { Post } from '@/domain/post/types';
 import { getVideoThumbnail } from '@/domain/video/types';
 import { useBoards } from '@/hooks/useBoards';
 import { useContentList } from '@/hooks/useContents';
 import { useHomeCommunityPosts } from '@/hooks/useHomeCommunityPosts';
-import { usePostList } from '@/hooks/usePosts';
 import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 import { useVideos } from '@/hooks/useVideos';
+import { APP_GUIDE_PATH } from '@/domain/guide/appGuide';
 import { cn } from '@/lib/cn';
 import styles from './moon.module.css';
 
 const RAIL_COUNT = 6;
 const RAIL_GAP = 14;
 
-/** 테스트 한 줄과 공지 하나. */
+/** 테스트 카드와 앱처럼 쓰는 법 안내. 공지 자리는 늘 앱 안내가 차지하고, 다른 공지는 메뉴의 공지사항에서 본다. */
 export function MoonCheckAndNotice() {
-  const { boards } = useBoards();
-  const noticeBoardId = boards.find((board) => board.boardType === 'NOTICE')?.id ?? null;
-  const { postPage } = usePostList(noticeBoardId, 1, '', 'createdAt,desc', undefined, { enabled: noticeBoardId !== null });
-  const notice = postPage.content?.[0];
-
   return (
     <div className={cn(styles.section, styles.checkNotice)}>
       <section aria-label="헤르페스 이해 테스트" className={styles.check}>
-        <svg viewBox="0 0 48 48" aria-hidden>
-          <path fill="#f4927f" d="M24 42S5 31 5 17.500C5 11 9.800 6.500 15.300 6.500c3.600 0 6.800 1.900 8.700 5 1.900-3.100 5.100-5 8.700-5C38.200 6.500 43 11 43 17.500 43 31 24 42 24 42z" />
-          <path fill="none" stroke="#ffd9d0" strokeWidth="3" strokeLinecap="round" d="M11.500 17.500c0-2.700 1.500-4.500 3.700-5" />
-        </svg>
-        <div>
-          <h2><span>헤르페스,&nbsp;</span><span>언제쯤 괜찮아질까?</span></h2>
-          <p><span>마음이 힘들 때&nbsp;</span><span>10분이면 끝나요</span></p>
-        </div>
-        <Link href="/check">테스트 해보기</Link>
-      </section>
-      {notice ? (
-        <Link href={`/community/posts/${notice.id}`} aria-label={`공지 ${notice.title}`} className={styles.notice}>
-          <span><em>공지</em><b>{notice.title}</b></span>
-          <time dateTime={notice.createdAt}>{formatDate(notice.createdAt)}</time>
+        <img src={buildPublicPath('images/home/check-hills.webp')} alt="" loading="lazy" width={960} height={960} />
+        <h2><span>헤르페스,</span> <span>언제쯤 괜찮아질까?</span></h2>
+        <p><span>검색할수록 불안했다면,</span> <span>10분만 풀어봐요</span></p>
+        <Link href="/check" className={styles.cta}>
+          테스트 해보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>
         </Link>
-      ) : null}
+      </section>
+      <Link href={APP_GUIDE_PATH} className={styles.notice}>
+        <span><em>공지</em><b>헤르프리를 앱처럼 쓰는 법</b></span>
+        <small>휴대폰 홈 화면에 추가하면 바로 열려요</small>
+      </Link>
     </div>
   );
 }

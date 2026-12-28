@@ -17,7 +17,7 @@ export function CheckShare() {
 
   return (
     <div className="mt-6">
-      <button type="button" onClick={share} className={cn('flex min-h-[52px] w-full items-center justify-center gap-2 rounded-hf-m bg-primary px-4 text-[16px] font-bold text-white transition-colors hover:bg-primary-light', FOCUS)}>
+      <button type="button" onClick={share} className={cn('hf-btn hf-btn-dark flex min-h-[52px] w-full items-center justify-center gap-2 rounded-hf-m bg-primary px-4 text-[16px] font-bold text-white hover:bg-primary-light', FOCUS)}>
         <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5H5.5A1.5 1.5 0 0 0 4 13v6a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-6a1.5 1.5 0 0 0-1.5-1.5H18" />
         </svg>

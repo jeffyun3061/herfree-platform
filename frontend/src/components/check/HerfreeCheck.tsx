@@ -2,8 +2,9 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { CheckResult } from '@/components/check/CheckResult';
+import { stepPhoto } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
-import { CHECK_ANSWERS, CHECK_QUESTIONS, CHECK_SOURCES, type CheckAnswer } from '@/domain/check/herfreeCheck';
+import { CHECK_ANSWERS, CHECK_QUESTIONS, CHECK_SOURCES, JOURNEY_STEPS, type CheckAnswer } from '@/domain/check/herfreeCheck';
 import { cn } from '@/lib/cn';
 
 const TOTAL = CHECK_QUESTIONS.length;
@@ -47,6 +48,16 @@ export function HerfreeCheck() {
   useEffect(() => {
     const timer = window.setTimeout(() => window.history.replaceState(null, '', window.location.href));
     return () => window.clearTimeout(timer);
+  }, []);
+
+  // 결과가 나온 뒤에 사진을 부르면 어느 단계가 나왔는지 접속 기록에 남는다. 답과 상관없이 일곱 장을 처음에 모두 받아 둔다.
+  const photosRef = useRef<HTMLImageElement[]>([]);
+  useEffect(() => {
+    photosRef.current = JOURNEY_STEPS.map((_, index) => {
+      const photo = new Image();
+      photo.src = stepPhoto(index + 1);
+      return photo;
+    });
   }, []);
 
   // 다음 문제로 넘어가면 화면 맨 위와 새 문제에서 다시 시작한다.
@@ -115,7 +126,7 @@ export function HerfreeCheck() {
             className={cn(
               OPTION,
               'min-h-[104px] flex-col gap-2',
-              !picked && 'border-[#CCC3B2] bg-hf-card hover:bg-[#F4EEE3]',
+              !picked && 'hf-btn hf-btn-light border-[#CCC3B2] bg-hf-card hover:bg-[#F4EEE3]',
               picked && key === correct.key && 'cursor-default border-primary bg-[#E3EFEA] !text-[#0B3B36]',
               picked && key !== correct.key && cn('cursor-default bg-hf-card !text-[#5C645A]', picked === key ? 'border-[#8D8877]' : 'border-[#E2DACB]'),
             )}
@@ -126,7 +137,7 @@ export function HerfreeCheck() {
         ))}
       </div>
       {picked ? null : (
-        <button type="button" onClick={() => choose(UNSURE.key)} className={cn(OPTION, 'mt-2.5 min-h-14 w-full border-[#CCC3B2] bg-hf-card hover:bg-[#F4EEE3]')}>
+        <button type="button" onClick={() => choose(UNSURE.key)} className={cn(OPTION, 'hf-btn hf-btn-light mt-2.5 min-h-14 w-full border-[#CCC3B2] bg-hf-card hover:bg-[#F4EEE3]')}>
           {UNSURE.label}
         </button>
       )}
@@ -163,7 +174,7 @@ export function HerfreeCheck() {
         ) : null}
       </div>
       {picked ? (
-        <button ref={nextRef} type="button" onClick={() => move(position + 1)} className={cn('mt-4 flex min-h-14 w-full scroll-mb-28 items-center justify-center rounded-hf-m bg-primary px-4 text-[16px] font-bold text-white transition-opacity hover:opacity-90', FOCUS)}>
+        <button ref={nextRef} type="button" onClick={() => move(position + 1)} className={cn('hf-btn hf-btn-dark mt-4 flex min-h-14 w-full scroll-mb-28 items-center justify-center rounded-hf-m bg-primary px-4 text-[16px] font-bold text-white hover:opacity-90', FOCUS)}>
           {position + 1 < TOTAL ? '다음 문제' : '결과 보기'}
         </button>
       ) : null}

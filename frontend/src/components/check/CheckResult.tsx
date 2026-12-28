@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import type { RefObject } from 'react';
 import { CheckShare } from '@/components/check/CheckShare';
+import { StepPhotoCard, StepThumb } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
+import { PhraseTitle } from '@/components/ui/PhraseTitle';
 import { CHECK_LEVELS, CHECK_QUESTIONS, JOURNEY_STEPS, getCheckResult, stepHref, type CheckAnswer, type CheckQuestion } from '@/domain/check/herfreeCheck';
 import { cn } from '@/lib/cn';
 
@@ -24,6 +26,8 @@ function FactList({ questions }: { questions: CheckQuestion[] }) {
 }
 
 const QUIZ_PER_STEP = CHECK_QUESTIONS.length / JOURNEY_STEPS.length;
+/** 다시 볼 문제는 이만큼만 먼저 보여 주고 나머지는 접어 둔다. */
+const REVIEW_OPEN = 3;
 const ROW = cn('flex min-h-14 items-center gap-4 py-3.5 transition-colors hover:bg-[#F4EEE3]', FOCUS);
 
 type CheckResultProps = {
@@ -36,6 +40,8 @@ type CheckResultProps = {
 export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) {
   const { known, review, level, first, next } = getCheckResult(answers);
   const step = JOURNEY_STEPS[first.step - 1];
+  // 지금 갈 단계의 문제를 먼저 보여준다.
+  const reviewFirst = [...review.filter((question) => question.step === first.step), ...review.filter((question) => question.step !== first.step)];
 
   return (
     <div className="hf-page-x flex flex-col gap-11 pb-8 pt-4 lg:mx-auto lg:max-w-[640px] lg:py-10">
@@ -49,16 +55,15 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
             ? `이 단계 퀴즈 ${QUIZ_PER_STEP}개 중 ${first.count}개가 헷갈렸어요.`
             : '퀴즈를 모두 맞혔어요. 다른 단계에 더 마음이 가면 아래에서 골라도 돼요.'}
         </p>
-        <div className="mt-5 rounded-hf-l bg-[#0B3B36] p-6 text-white">
-          <p className="text-[14px] font-bold text-[#E7C77E]">STEP {first.step}</p>
-          <h2 className="mt-1 break-keep text-[20px] font-bold leading-[1.5]">{step.title}</h2>
-          <p className="mt-2 break-keep text-[16px] leading-[1.7] text-white/90 [text-wrap:balance]">{step.goal}</p>
-          <p className="mt-4 break-keep border-t border-white/20 pt-4 text-[14px] leading-[1.7] text-white/90">“{step.quote}”</p>
-          <Link href={stepHref(first.step)} className={cn('mt-5 flex min-h-12 items-center justify-center gap-1 rounded-hf-m bg-[#FFFDF8] px-4 text-[16px] font-bold text-[#0B3B36] transition-opacity hover:opacity-90', FOCUS)}>
+        <StepPhotoCard step={first.step} className="mt-5 min-h-[300px] items-start pb-[22px] pt-6">
+          <p className="text-[14px] font-bold text-[#FFE3A1]">STEP {first.step}</p>
+          <h2 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><PhraseTitle title={step.title} /></h2>
+          <p className="mb-6 mt-2 break-keep text-[16px] leading-[1.7] [text-wrap:balance]">{step.goal}</p>
+          <Link href={stepHref(first.step)} className={cn('hf-btn mt-auto flex h-[50px] items-center gap-1.5 rounded-[14px] bg-[#FFCF5E] pl-[22px] pr-[18px] text-[16px] font-bold text-[#2A2205]', FOCUS, 'focus-visible:outline-white')}>
             글 읽기
-            <ChevronRightIcon className="h-4 w-4" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-5 w-5"><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>
           </Link>
-        </div>
+        </StepPhotoCard>
       </section>
 
       {next.length > 0 ? (
@@ -68,6 +73,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
             {next.map(({ step: number, count }) => (
               <li key={number} className="border-b border-[#E2DACB]">
                 <Link href={stepHref(number)} className={ROW}>
+                  <StepThumb step={number} />
                   <span className="min-w-0 flex-1 break-keep">
                     <span className="block text-[14px] font-bold text-[#8A6B2A]">STEP {number}</span>
                     <span className="mt-0.5 block text-[18px] font-bold leading-[1.5] text-[#1E2621]">{JOURNEY_STEPS[number - 1].title}</span>
@@ -112,8 +118,18 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
 
       {review.length > 0 ? (
         <section aria-label="다시 보면 좋은 것">
-          <h2 className={cn(TITLE, 'border-b border-[#CCC3B2] pb-3')}>다시 보면 좋은 것</h2>
-          <FactList questions={review} />
+          <h2 className={cn(TITLE, 'border-b border-[#CCC3B2] pb-3')}>다시 보면 좋은 것 {review.length}개</h2>
+          <FactList questions={reviewFirst.slice(0, REVIEW_OPEN)} />
+          {review.length > REVIEW_OPEN ? (
+            <details className="group">
+              <summary className={cn('hf-btn hf-btn-light mt-4 flex min-h-12 cursor-pointer list-none items-center justify-center gap-1.5 rounded-hf-m text-[16px] font-bold text-primary [&::-webkit-details-marker]:hidden', FOCUS)}>
+                <span className="group-open:hidden">나머지 {review.length - REVIEW_OPEN}개 보기</span>
+                <span className="hidden group-open:inline">접기</span>
+                <ChevronRightIcon className="h-4 w-4 rotate-90 group-open:-rotate-90" />
+              </summary>
+              <FactList questions={reviewFirst.slice(REVIEW_OPEN)} />
+            </details>
+          ) : null}
         </section>
       ) : null}
 
@@ -135,9 +151,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
           {JOURNEY_STEPS.map((item, index) => (
             <li key={item.title} className="border-b border-[#E2DACB]">
               <Link href={stepHref(index + 1)} className={ROW}>
-                <span aria-hidden className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[14px] font-bold', index + 1 === first.step ? 'bg-primary text-white' : 'bg-[#F3ECDD] text-[#8A6B2A]')}>
-                  {index + 1}
-                </span>
+                <StepThumb step={index + 1} />
                 <span className="min-w-0 flex-1">
                   <span className="block break-keep text-[16px] font-bold leading-[1.5] text-[#1E2621]">{item.title}</span>
                   <span className="mt-0.5 block break-keep text-[14px] leading-[1.6] text-[#5C645A] [text-wrap:balance]">{item.goal}</span>
@@ -150,7 +164,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
       </section>
 
       <div>
-        <button type="button" onClick={onRestart} className={cn('flex min-h-12 w-full items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary transition-colors hover:bg-[#F4EEE3]', FOCUS)}>
+        <button type="button" onClick={onRestart} className={cn('hf-btn hf-btn-light flex min-h-12 w-full items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary hover:bg-[#F4EEE3]', FOCUS)}>
           다시 해보기
         </button>
         <p className="mt-5 break-keep text-center text-[12px] leading-[1.7] text-[#666D64] [text-wrap:balance]">
