@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MoonImage } from '@/components/home/moon/MoonImage';
+import { MoonImage, moonRed } from '@/components/home/moon/MoonImage';
 import { monthDay } from '@/components/home/moon/MoonRecordCard';
 import { RecordFacts } from '@/components/home/moon/RecordFacts';
 import { buildJournalMonthCalendar } from '@/domain/journal/calendar';
@@ -54,10 +54,12 @@ export function MoonCalendar({ month, today, records, hint, focusDate = null, jo
         {(month ? buildJournalMonthCalendar(month) : []).map(({ date }, index) => {
           if (!date) return <span key={`blank-${index}`} />;
           const day = Number(date.slice(8));
-          if (byDate.has(date)) {
+          const record = byDate.get(date);
+          if (record) {
+            const symptom = record.hadSymptoms ? `, 증상 ${record.severity ? `5 중 ${record.severity}` : '있었어요'}` : '';
             return (
-              <button key={date} type="button" aria-label={`${monthDay(date)} 기록 보기`} aria-pressed={selected?.recordDate === date} onClick={() => setPicked(date)}>
-                <MoonImage date={date} small />
+              <button key={date} type="button" aria-label={`${monthDay(date)} 기록 보기${symptom}`} aria-pressed={selected?.recordDate === date} onClick={() => setPicked(date)}>
+                <MoonImage date={date} red={moonRed(record)} small />
                 {day}
               </button>
             );
@@ -70,9 +72,15 @@ export function MoonCalendar({ month, today, records, hint, focusDate = null, jo
           );
         })}
       </div>
+      <p className={styles.redGuide}>
+        <span aria-hidden>
+          {[1, 2, 3, 4, 5].map((red) => <MoonImage key={red} date={null} red={red} small />)}
+        </span>
+        증상이 있던 날은 붉게 빛나요
+      </p>
       {selected ? (
         <div className={styles.day} aria-live="polite">
-          <MoonImage key={selected.recordDate} date={selected.recordDate} />
+          <MoonImage key={selected.recordDate} date={selected.recordDate} red={moonRed(selected)} />
           <div className="min-w-0">
             <h3>{monthDay(selected.recordDate)}</h3>
             <p>{selected.memo || '메모 없이 적었어요.'}</p>

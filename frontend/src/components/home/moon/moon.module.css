@@ -64,11 +64,58 @@
   height: 100%;
   border-radius: 50%;
 }
-.moon .shade {
-  inset: -0.6%;
-  width: 101.2%;
-  max-width: none;
-  height: 101.2%;
+
+/* 증상이 있던 날은 달 둘레로 붉은빛이 번진다. 점수가 클수록 넓고 진하다. */
+.moon {
+  isolation: isolate;
+}
+.red {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--glow, 226 73 47)) 52%, rgb(var(--glow, 226 73 47) / 0.5) 72%, rgb(var(--glow, 226 73 47) / 0.16) 88%, transparent);
+}
+.red[data-red='1'] {
+  inset: -18%;
+  opacity: 0.66;
+}
+.red[data-red='2'] {
+  inset: -25%;
+  opacity: 0.74;
+}
+.red[data-red='3'] {
+  inset: -32%;
+  opacity: 0.82;
+}
+.red[data-red='4'] {
+  inset: -40%;
+  opacity: 0.9;
+}
+.red[data-red='5'] {
+  inset: -50%;
+  opacity: 1;
+}
+/* 초록 바탕에서는 옅은 빛도 보이게 더 밝은 붉은색을 쓴다. */
+.day,
+.days [aria-pressed='true'] {
+  --glow: 255 112 82;
+}
+.days [aria-pressed='true'] .red[data-red='1'],
+.day .red[data-red='1'] {
+  opacity: 0.8;
+}
+/* 큰 달은 빛이 카드 밖이나 글자까지 번지지 않게 좁힌다. */
+.day .red[data-red='3'],
+.done .red[data-red='3'] {
+  inset: -25%;
+}
+.day .red[data-red='4'],
+.done .red[data-red='4'] {
+  inset: -27%;
+}
+.day .red[data-red='5'],
+.done .red[data-red='5'] {
+  inset: -29%;
 }
 
 /* 첫 화면 */
@@ -565,6 +612,9 @@
   margin: 0 auto 12px;
   animation: rise 0.6s var(--spring);
 }
+.done > .moon:has(.red) {
+  margin: 22px auto 32px;
+}
 .done h2 {
   font-size: 24px;
 }
@@ -730,6 +780,17 @@
   width: 40px;
   height: 40px;
 }
+/* 번지는 빛은 옆 칸의 달보다 아래에 깔고, 고른 칸의 빛은 그 칸 안에만 둔다. */
+.days {
+  isolation: isolate;
+}
+.days .moon {
+  isolation: auto;
+}
+.days [aria-pressed='true'] {
+  overflow: hidden;
+  isolation: isolate;
+}
 .days button {
   transition: transform 0.38s var(--spring), background-color 0.25s, color 0.2s;
 }
@@ -741,6 +802,23 @@
   box-shadow: var(--sg);
   color: #fff;
 }
+.redGuide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.redGuide > span {
+  display: flex;
+  gap: 11px;
+  margin-right: 4px;
+}
+.redGuide .moon {
+  width: 14px;
+}
 .today {
   color: #7a5c0c;
   font-weight: 600;
@@ -751,18 +829,19 @@
 }
 .day {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
-  gap: 0 18px;
+  gap: 0 30px;
   margin-top: 18px;
-  padding: 22px 22px 12px;
+  padding: 28px 24px 12px 30px;
   border-radius: 22px;
   background: var(--green);
   box-shadow: 0 2px 6px rgb(11 51 46 / 0.14), 0 14px 32px rgb(11 51 46 / 0.2);
   color: #f6f7ea;
 }
 .day > .moon {
-  width: 104px;
+  width: 96px;
+  margin-bottom: 14px;
   animation: rise 0.5s var(--spring);
 }
 .day h3 {

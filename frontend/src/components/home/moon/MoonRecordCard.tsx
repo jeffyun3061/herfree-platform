@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MoonImage } from '@/components/home/moon/MoonImage';
+import { MoonImage, moonRed } from '@/components/home/moon/MoonImage';
 import { ChipGroup, Fold, LineIcon, SlidingOptions, SwitchRow } from '@/components/home/moon/MoonControls';
 import { RecordFacts } from '@/components/home/moon/RecordFacts';
 import { todayJournalDate } from '@/domain/journal/calendar';
@@ -179,7 +179,7 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
         </div>
       ) : ready && showsSummary && original ? (
         <div className={styles.done}>
-          <MoonImage date={date} small />
+          <MoonImage date={date} red={moonRed(original)} small />
           <h2 ref={summaryRef} tabIndex={-1} className="outline-none">
             {justSaved ? (date === todayJournalDate() ? '오늘 달이 떴어요' : `${monthDay(date)} 달이 떴어요`) : `${monthDay(date)}에 적었어요`}
           </h2>

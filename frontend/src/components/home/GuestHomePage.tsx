@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MoonCalendar } from '@/components/home/moon/MoonCalendar';
 import { MoonHome } from '@/components/home/moon/MoonHome';
 import { formatJournalMonthTitle, todayJournalDate } from '@/domain/journal/calendar';
-import { buildExampleMonth } from '@/domain/journal/moonExample';
+import { buildExampleMonth, EXAMPLE_SYMPTOM_FREE_DAYS } from '@/domain/journal/moonExample';
 
 /** isChecking: 로그인했는지 아직 모르는 첫 순간. 회원이 비회원용 저장 버튼을 누르지 않게 잠시 막는다. */
 export function GuestHomePage({ isChecking = false }: { isChecking?: boolean }) {
@@ -18,7 +18,7 @@ export function GuestHomePage({ isChecking = false }: { isChecking?: boolean }) 
       audience="guest"
       today={today}
       title={<>하루를 적으면<br />달이 하나 떠요</>}
-      stat={<><span>증상 없이</span><strong>23일째</strong></>}
+      stat={<><span>증상 없이</span><strong>{EXAMPLE_SYMPTOM_FREE_DAYS}일째</strong></>}
       cardMode={isChecking ? 'waiting' : 'guest'}
       calendar={
         <MoonCalendar
