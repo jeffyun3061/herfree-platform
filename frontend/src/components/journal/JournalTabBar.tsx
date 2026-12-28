@@ -30,7 +30,7 @@ export function JournalTabBar({ active, onChange }: JournalTabBarProps) {
           className={cn(
             'min-h-11 rounded-hf-s text-[14px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
             active === tab.id
-              ? 'bg-primary font-bold text-white'
+              ? 'hf-lift-s bg-primary font-bold text-white'
               : 'text-[#5C645A] hover:text-[#1E2621]',
           )}
         >

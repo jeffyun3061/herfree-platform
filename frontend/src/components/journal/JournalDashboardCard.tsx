@@ -146,7 +146,7 @@ function RecordButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m bg-hf-page text-[16px] font-bold text-primary transition-opacity hover:opacity-90 ${className}`}
+      className={`hf-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m bg-hf-page text-[16px] font-bold text-primary hover:opacity-90 ${className}`}
     >
       <PencilIcon className="h-[17px] w-[17px]" />
       {label}

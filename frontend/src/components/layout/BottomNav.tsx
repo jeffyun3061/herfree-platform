@@ -58,7 +58,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="hf-bottom-nav fixed bottom-3 left-1/2 z-40 w-[min(calc(100vw-2rem),374px)] -translate-x-1/2 rounded-[20px] bg-[rgba(7,22,18,.9)] px-1.5 pb-[var(--hf-bottom-nav-inner-pad)] pt-2 shadow-[0_14px_30px_-18px_rgba(7,37,31,.62)] backdrop-blur-[14px] lg:hidden"
+      className="hf-bottom-nav z-40 bg-white"
       aria-label="하단 메뉴"
     >
       <ul className="flex items-center justify-around">
@@ -75,9 +75,10 @@ export function BottomNav() {
             <li key={item.label} className="flex flex-1 justify-center">
               <Link
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[9.5px] transition-colors',
-                  active ? 'font-semibold text-white' : 'font-medium text-white/55',
+                  'flex min-h-[52px] w-full flex-col items-center justify-center gap-1 text-[12px] transition-transform duration-300 active:scale-90 motion-reduce:transition-none',
+                  active ? 'font-semibold text-primary' : 'font-medium text-[#5C5D52]',
                 )}
               >
                 <NavIcon href={item.href} />

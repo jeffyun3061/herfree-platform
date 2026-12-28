@@ -8,8 +8,9 @@ const MAX_AGE_MS = 30 * 60 * 1000;
 
 let held: { draft: JournalTryDraft; savedAt: number } | null = null;
 
-export function holdJournalTryDraft(draft: JournalTryDraft): void {
-  held = hasTryDraftInput(draft) ? { draft, savedAt: Date.now() } : null;
+/** keepEmpty: 아무것도 고르지 않았어도 넘긴다. 기록 화면이 기본값을 대신 고르지 않고 직접 묻게 하려는 것이다. */
+export function holdJournalTryDraft(draft: JournalTryDraft, { keepEmpty = false } = {}): void {
+  held = keepEmpty || hasTryDraftInput(draft) ? { draft, savedAt: Date.now() } : null;
 }
 
 export function peekJournalTryDraft(recordDate: string): JournalTryDraft | null {

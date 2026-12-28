@@ -22,7 +22,7 @@ export function BottomSheet({ open, onClose, title, children, className }: Botto
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
+    <div className="hf-sheet fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <button
         type="button"
         className="absolute inset-0 bg-black/40"

@@ -13,14 +13,14 @@ function isHomePost(post: Post): boolean {
 }
 
 /** 홈에 보여줄 최신 글. 서버가 공지를 맨 앞에 주므로 공지를 빼고 모자라면 다음 쪽까지 읽는다. */
-export function useHomeCommunityPosts(count = 6) {
+export function useHomeCommunityPosts(count = 6, boardId?: number) {
   return useApiQuery<Post[]>(async () => {
     const posts: Post[] = [];
     for (let page = 0; page < MAX_PAGES && posts.length < count; page += 1) {
-      const pageData = await postsApi.fetchPosts(undefined, page, PAGE_SIZE);
+      const pageData = await postsApi.fetchPosts(boardId, page, PAGE_SIZE);
       posts.push(...pageData.content.filter(isHomePost));
       if (page + 1 >= pageData.totalPages) break;
     }
     return posts.slice(0, count);
-  }, [count]);
+  }, [count, boardId]);
 }

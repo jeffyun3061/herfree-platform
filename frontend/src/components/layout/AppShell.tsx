@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PageHeaderProvider } from '@/contexts/PageHeaderContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useBackNavigationGuard } from '@/hooks/useBackNavigationGuard';
-import { getDesktopLayout, shouldShowBottomNav, shouldShowDesktopHeader, shouldShowShellHeader } from '@/lib/navigation';
+import { shouldShowBottomNav, shouldShowShellHeader } from '@/lib/navigation';
 import { AppNoticeToast } from '@/components/ui/AppNoticeToast';
 import { AdminMfaBoundary } from '@/components/admin/AdminMfaBoundary';
 import { isStaff } from '@/domain/user/types';
@@ -19,24 +19,22 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
-  const { isLoggedIn, user } = useAuth();
+  const { user } = useAuth();
   useBackNavigationGuard();
   const isAdminPage = pathname.startsWith('/admin');
   const isCommunityReader = pathname === '/community/write' || pathname.startsWith('/community/write/') || pathname.startsWith('/community/posts/');
   const isCommunityPage = pathname === '/community' || pathname.startsWith('/community/');
   const usesReadingPalette = isCommunityPage || pathname.startsWith('/contents/');
   const showNav = shouldShowBottomNav(pathname);
-  const showHeader = shouldShowShellHeader(pathname) && (pathname !== '/' || isLoggedIn);
-
-  const showDesktopHeader = shouldShowDesktopHeader(pathname);
+  // 홈은 달 그림 위에 제 머리를 그린다.
+  const showHeader = shouldShowShellHeader(pathname) && pathname !== '/';
 
   const operatorCommunity = isStaff(user?.role) && (pathname === '/' ||
     ['/community', '/inquiry', '/consult'].some((root) => pathname === root || pathname.startsWith(`${root}/`)));
 
   return (
     <PageHeaderProvider>
-      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas', isAdminPage && 'admin-palette', showDesktopHeader && `pc-layout pc-layout--${getDesktopLayout(pathname)}`)}>
-        <AppHeader visible={showDesktopHeader} desktopOnly />
+      <div className={cn('app-canvas', usesReadingPalette && 'reading-canvas', isAdminPage ? 'admin-palette' : 'phone-canvas')}>
         <div className={cn('app-phone-shell', isAdminPage && 'admin-shell', isCommunityReader && 'community-reader-shell')}>
           <AppHeader visible={showHeader} mobileOnly />
           <main
@@ -50,8 +48,8 @@ export function AppShell({ children }: AppShellProps) {
             {operatorCommunity ? <AdminMfaBoundary>{children}</AdminMfaBoundary> : children}
           </main>
           {showHeader && !showNav && <SiteFooter />}
+          {showNav && <BottomNav />}
         </div>
-        {showNav && <BottomNav />}
         <AppNoticeToast />
       </div>
     </PageHeaderProvider>

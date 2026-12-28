@@ -43,7 +43,7 @@ export function JournalPhotoCard({
   return (
     <section
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-hf-l bg-[#07251F] text-white lg:flex lg:flex-col',
+        'w-full min-w-0 overflow-hidden hf-lift rounded-hf-l bg-[#07251F] text-white lg:flex lg:flex-col',
         className,
       )}
     >

@@ -118,7 +118,7 @@ export function GuestActivityPulse({ posts, isLoading }: GuestActivityPulseProps
           </p>
           <Link
             href="/login?from=/community"
-            className="rounded-[12px] bg-[#0B3B36] px-6 py-3 text-[13.5px] font-bold text-white"
+            className="hf-btn hf-btn-dark rounded-[12px] bg-[#0B3B36] px-6 py-3 text-[13.5px] font-bold text-white"
           >
             로그인하기
           </Link>

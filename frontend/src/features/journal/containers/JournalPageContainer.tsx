@@ -69,16 +69,16 @@ function GuestJournalExample() {
         <JournalTabBar active="insights" onChange={(tab) => tab !== 'insights' && router.push(loginFor(tab))} />
         <div
           className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)] lg:static lg:mx-0 lg:w-full"
-          style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
+          style={{ bottom: 'calc(var(--hf-bottom-nav-h) + 0.75rem)' }}
         >
-          <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
+          <div className="flex items-center gap-3 hf-lift rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
             <p className="min-w-0 flex-1">
               <span className="block text-[16px] font-bold">내 일지 무료로 시작하기</span>
               <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>
             </p>
             <AuthEntryLink
               href={`/signup?from=${encodeURIComponent('/journal')}`}
-              className="flex min-h-11 shrink-0 items-center rounded-hf-m bg-hf-card px-4 text-[14px] font-bold text-primary"
+              className="hf-btn hf-btn-light flex min-h-11 shrink-0 items-center rounded-hf-m bg-hf-card px-4 text-[14px] font-bold text-primary"
             >
               시작하기
             </AuthEntryLink>
@@ -109,7 +109,7 @@ function TodayRecordTab({ onSaved }: { onSaved: () => Promise<void> }) {
     return (
       <div className="py-10 text-center">
         <ErrorMessage message={lookup.error} />
-        <button type="button" onClick={() => void lookup.refetch()} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
+        <button type="button" onClick={() => void lookup.refetch()} className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
           다시 불러오기
         </button>
       </div>
@@ -168,7 +168,7 @@ function SummaryTab({ enabled }: { enabled: boolean }) {
         <button
           type="button"
           onClick={() => void Promise.all([dashboard.refetch(), summary.refetch()])}
-          className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
+          className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary"
         >
           다시 불러오기
         </button>
@@ -313,7 +313,7 @@ function MemberJournal() {
                   <button
                     type="button"
                     onClick={() => router.push('/record')}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m border border-primary text-[16px] font-bold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="hf-btn hf-btn-light flex min-h-12 w-full items-center justify-center gap-2 rounded-hf-m border border-primary text-[16px] font-bold text-primary hover:bg-[#F6F1E8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <PencilIcon className="h-[17px] w-[17px]" />
                     {hasTodayRecord ? '오늘 기록 수정' : '오늘 기록하기'}

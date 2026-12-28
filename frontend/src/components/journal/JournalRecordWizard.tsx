@@ -202,7 +202,7 @@ export function JournalRecordWizard({
   const canProceedFromCondition = form.mood != null || stressScale > 0 || Boolean(form.memo?.trim());
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-canvas">
+    <div className="hf-in-frame fixed inset-0 z-50 flex flex-col bg-canvas">
       <div className="sticky top-0 z-10 bg-canvas px-4 pb-3 pt-4">
         <div className="mb-3 flex items-center justify-between">
           <button
@@ -510,7 +510,7 @@ export function JournalRecordWizard({
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border/60 bg-hf-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="hf-in-frame fixed inset-x-0 bottom-0 z-10 border-t border-border/60 bg-hf-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         {currentStepId === STEP_SYMPTOM ? (
           <Button fullWidth size="lg" className="rounded-pill bg-primary" onClick={goNext}>
             다음

@@ -6,6 +6,12 @@
 @tailwind utilities;
 
 :root {
+  /* 버튼 그림자와 눌림. 홈(moon.module.css)과 다른 화면이 같이 쓴다. */
+  --hf-btn-shadow: 0 1px 2px rgb(40 34 20 / 0.1), 0 3px 10px rgb(40 34 20 / 0.09);
+  --hf-card-shadow: 0 2px 4px rgb(40 34 20 / 0.06), 0 10px 26px rgb(40 34 20 / 0.11);
+  --hf-btn-shadow-dark: 0 1px 2px rgb(11 59 54 / 0.22), 0 6px 16px rgb(11 59 54 / 0.22);
+  --hf-btn-spring: cubic-bezier(0.3, 1.28, 0.45, 1);
+
   --font-display: 'AppleMyungjo', 'Batang', 'Noto Serif KR', Georgia, serif;
   /* 사용자 화면 바탕 #FAF7F0 · 카드 #FFFDF8 */
   --hf-page: 250 247 240;
@@ -60,8 +66,10 @@
   /* Shell layout — safe-area + nav (기존 px 값과 동일, 한곳에서 관리) */
   --hf-mobile-header-h: 2.75rem; /* 44px — MobileHeader h-11 */
   --hf-subpage-top: calc(var(--hf-page-pt) + var(--hf-mobile-header-h));
-  --hf-bottom-nav-shell-pad: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-  --hf-bottom-nav-inner-pad: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  --hf-bottom-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px));
+  /* 아래 메뉴에 가려지는 높이. PC 테두리 화면에서는 메뉴가 제 자리를 차지해 0이다. */
+  --hf-bottom-nav-shell-pad: var(--hf-bottom-nav-h);
+  --hf-frame-w: 480px;
   --hf-scroll-pad-nav: 6rem; /* 96px — pb-24 / pb-[96px] */
   --hf-scroll-pad-nav-tight: 5rem; /* 80px — pb-20 */
   --hf-scroll-pad-nav-home: 7rem; /* 112px — pb-28 */
@@ -94,19 +102,26 @@ body {
 }
 
 /* html까지 숨기면 body가 따로 스크롤 영역이 되어 상단 메뉴 고정과 창 뒤 스크롤 잠금이 듣지 않는다. */
-@media (min-width: 1024px) {
+@media (min-width: 701px) {
   html {
     overflow-x: visible;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: auto;
   }
 }
 
+/* Small form text makes iOS Safari zoom the entire page on focus. */
 @media (max-width: 1023px) {
-  /* Small form text makes iOS Safari zoom the entire page on focus. */
   input:not([type]),
   input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='time'], [type='datetime-local']),
   textarea,
   select {
+    font-size: 16px;
+  }
+}
+/* 사용자 화면은 PC에서도 폰과 같은 글자 크기를 쓴다. */
+@media (min-width: 1024px) {
+  :where(.phone-canvas) input:is(:not([type]), [type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='time'], [type='datetime-local']),
+  :where(.phone-canvas) :is(textarea, select) {
     font-size: 16px;
   }
 }
@@ -273,6 +288,8 @@ body {
     outline: none;
   }
 
+  /* Match the Tiptap editor in previews and published posts. */
+  .hf-community-body.hf-community-rich { white-space: break-spaces; }
   .hf-community-rich p { margin: 0; min-height: 1.8em; }
   .hf-community-rich h2 { margin: 1rem 0 .5rem; font-size: 1.3em; font-weight: 800; line-height: 1.6; }
   .hf-community-rich h3 { margin: .8rem 0 .4rem; font-size: 1.12em; font-weight: 700; line-height: 1.7; }
@@ -287,13 +304,11 @@ body {
   .hf-rich-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); }
 
   @media (min-width: 1024px) {
-    .hf-community-body { font-size: 17px; }
-    .hf-screen-header-block,
-    .hf-screen-header,
-    .hf-page-top {
+    :where(.admin-palette) .hf-screen-header-block,
+    :where(.admin-palette) .hf-screen-header,
+    :where(.admin-palette) .hf-page-top {
       padding-top: var(--hf-page-pt-lg);
     }
-
   }
 
   .hf-menu-panel {
@@ -336,84 +351,80 @@ body {
     @apply relative mx-auto min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-hf-page shadow-none;
   }
 
-  /* Community reading and writing use the browser viewport on large screens. */
-  .reading-canvas {
-    background: radial-gradient(130% 90% at 50% -10%, #f7f3ea 0%, #eee8da 72%, #e8dfcf 100%);
+  .hf-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--hf-bottom-nav-h);
+    padding: 6px 8px env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #ece6da;
+    box-shadow: 0 -4px 18px rgb(40 34 20 / 0.06);
   }
 
-  .reading-canvas .app-phone-shell {
-    @apply bg-hf-page;
-  }
-
-  .app-phone-shell.community-reader-shell {
-    @apply lg:my-0 lg:min-h-[100dvh] lg:max-w-none lg:overflow-visible lg:rounded-none lg:shadow-none;
-  }
-
-  /* PC: 바탕을 한 톤 낮추고 본문을 밝은 면에 올려 구역을 나눈다. 폰 화면에는 영향이 없다. */
-  @media (min-width: 1024px) {
-    .pc-layout {
-      --hf-scroll-pad-nav: 2.5rem;
-      --hf-scroll-pad-nav-tight: 2.5rem;
-      --hf-scroll-pad-nav-home: 2.5rem;
+  /* PC: 흰 바탕 가운데에 폰 화면을 테두리로 두른다. 모든 사용자 화면이 똑같다. 관리자 화면에는 걸리지 않는다. */
+  @media (min-width: 701px) {
+    .phone-canvas {
       --hf-bottom-nav-shell-pad: 0px;
-      overflow-x: clip;
-      padding-bottom: 3rem;
-      background: #f0e9dd;
+      overflow: visible;
+      padding: 24px 0;
+      background: #fff;
     }
 
-    .pc-layout .hf-inner-top {
-      display: none;
-    }
-
-    .pc-layout .app-phone-shell,
-    .pc-layout .pc-panel {
+    .phone-canvas .app-phone-shell {
+      display: flex;
+      flex-direction: column;
+      width: var(--hf-frame-w);
+      max-width: none;
+      min-height: calc(100dvh - 48px);
       overflow: clip;
       border: 1px solid #ddd3c2;
-      border-radius: var(--hf-radius-l);
-      background-color: rgb(var(--hf-page));
+      border-radius: 32px;
+      box-shadow: 0 12px 40px rgb(40 34 20 / 0.08);
     }
 
-    .pc-layout .app-phone-shell {
-      width: calc(100% - 3rem);
-      max-width: 800px;
-      min-height: calc(100dvh - 9rem);
-      margin: 1.5rem auto 0;
-    }
-
-    .pc-layout .app-phone-shell,
-    .pc-layout .community-screen.pc-panel {
-      padding-inline: 0.75rem;
-    }
-
-    .pc-layout .app-main {
+    .phone-canvas .app-main {
+      flex: 1 0 auto;
       min-height: 0;
     }
 
-    .pc-layout--wide .app-phone-shell {
-      max-width: 1032px;
+    /* 테두리 위아래 여백만큼 한 화면 높이를 줄여, 짧은 화면이 괜히 스크롤되지 않게 한다. */
+    .phone-canvas .min-h-\[100dvh\] {
+      min-height: calc(100dvh - 50px);
     }
 
-    .pc-layout .journal-record-screen {
+    .phone-canvas .hf-bottom-nav {
+      position: sticky;
+      inset: auto 0 0;
+      flex: none;
+    }
+
+    .phone-canvas .hf-in-frame {
+      right: auto;
+      left: calc(50% - var(--hf-frame-w) / 2);
+      width: var(--hf-frame-w);
+    }
+
+    /* 창은 화면 가운데, 테두리보다 살짝 좁게 띄운다. 뒤 배경은 창 전체를 어둡게 한다. */
+    .phone-canvas .hf-sheet {
+      align-items: center;
+    }
+
+    .phone-canvas .hf-sheet > :last-child {
+      max-width: calc(var(--hf-frame-w) - 32px);
+      border-radius: 24px;
+    }
+
+    .phone-canvas .hf-frame-corner {
+      right: calc(50% - var(--hf-frame-w) / 2 + 20px);
+    }
+
+    .phone-canvas .journal-record-screen {
       position: static;
       overflow: visible;
     }
 
-    .pc-layout--split .app-phone-shell {
-      max-width: 1032px;
-      min-height: 0;
-      padding-inline: 0;
-      overflow: visible;
-      border: 0;
-      border-radius: 0;
-      background: none;
-    }
-
-    .pc-layout--split .app-main {
-      background: none;
-    }
-
-    .pc-layout .hf-subpage-top {
-      padding-top: 1.25rem;
+    /* 폰에서 기록 화면이 머리와 아래 메뉴를 덮는 것과 똑같이 보이게 한다. */
+    .phone-canvas:has(.journal-record-screen) :is(.hf-mobile-header, .hf-bottom-nav) {
+      display: none;
     }
   }
 
@@ -992,4 +1003,41 @@ body {
 
 .hf-share-sheet {
   animation: hf-share-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 바탕에서 띄우는 칸. 카드에는 hf-lift, 고른 탭이나 한 줄짜리 칸에는 hf-lift-s를 쓴다. */
+.hf-lift {
+  box-shadow: var(--hf-card-shadow);
+}
+.hf-lift-s {
+  box-shadow: var(--hf-btn-shadow);
+}
+
+/* 눌러서 실행하거나 이동하는 버튼. 글자 링크와 탭에는 쓰지 않는다. */
+.hf-btn {
+  box-shadow: var(--hf-btn-shadow);
+  transition: transform 0.38s var(--hf-btn-spring), box-shadow 0.25s, background-color 0.2s, opacity 0.2s;
+}
+.hf-btn-dark {
+  box-shadow: var(--hf-btn-shadow-dark);
+}
+/* 테두리선 대신 흰 바탕과 그림자로 띄운다. */
+.hf-btn-light {
+  border-color: transparent;
+  background-color: #fff;
+}
+.hf-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+.hf-btn:is(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf-btn,
+  .hf-btn:active {
+    transform: none;
+    transition: none;
+  }
 }
