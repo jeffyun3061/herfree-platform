@@ -156,7 +156,7 @@ export function buildRelapseProgress(input: {
   }
 
   const base = {
-    title: `무재발 ${relapseFreeDays}일째`,
+    title: `${relapseFreeDays}일째 평온함`,
     startLabel: `지난 재발 ${formatMonthDayKo(lastRelapseDate)}`,
   };
   if (past == null) return { ...base, note: null, percent: null, endLabel: null };

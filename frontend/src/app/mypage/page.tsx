@@ -77,7 +77,7 @@ export default function MyPage() {
   const activityCount = (value: number | undefined) => (activityLoading || activityError ? null : (value ?? null));
 
   const stats = [
-    { label: '무재발', unit: '일', value: relapseFree },
+    { label: '평온함', unit: '일', value: relapseFree },
     { label: '기록한 날', unit: '일', value: recordedDays },
     { label: '남긴 글', unit: '개', value: posts },
   ];
