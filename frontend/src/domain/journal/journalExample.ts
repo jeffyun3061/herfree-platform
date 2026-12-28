@@ -15,7 +15,7 @@ export function buildJournalExample(today: string) {
   const [, month, day] = lastStart.split('-').map(Number);
 
   const progress: RelapseProgress = {
-    title: `무재발 ${EXAMPLE_FREE_DAYS}일째`,
+    title: `${EXAMPLE_FREE_DAYS}일째 평온함`,
     note: '내 최장 기록 41일',
     percent: Math.round((EXAMPLE_FREE_DAYS / 41) * 100),
     startLabel: `지난 재발 ${month}월 ${day}일`,

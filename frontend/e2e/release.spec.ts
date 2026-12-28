@@ -186,10 +186,10 @@ test.describe('release smoke', () => {
 
   test('guest home explains the journal first and sends saving and reading to login', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { level: 1, name: '개인 건강일지' })).toBeVisible();
-    await page.getByRole('button', { name: '과로', exact: true }).click();
-    await expect(page.getByRole('button', { name: '과로', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('link', { name: '로그인하고 글 읽기' })).toHaveAttribute('href', /^\/login\?from=/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('하루를 적으면달이 하나 떠요');
+    await page.getByRole('button', { name: '먹었어요', exact: true }).click();
+    await expect(page.getByRole('button', { name: '먹었어요', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: '가입하고 이어 읽기' })).toHaveAttribute('href', '/signup?from=%2Fcommunity');
     await page.getByRole('button', { name: '로그인하고 저장하기' }).click();
     await expect(page).toHaveURL(/\/login\?from=%2Frecord%3Fdate%3D/);
   });

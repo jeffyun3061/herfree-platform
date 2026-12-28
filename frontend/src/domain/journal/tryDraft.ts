@@ -10,6 +10,8 @@ export type JournalTryDraft = {
   supplementTaken: boolean | null;
   stressLevel: StressLevel | null;
   prodromalSymptoms: string[];
+  /** '증상이 있었어요'를 켰는지. 자세한 내용을 고르지 않아도 기록 화면으로 이어진다. */
+  hadSymptoms?: boolean;
   severity: number | null;
   triggers: string[];
   memo: string;
@@ -34,6 +36,7 @@ export function hasTryDraftInput(draft: JournalTryDraft): boolean {
     draft.supplementTaken != null ||
     draft.stressLevel != null ||
     draft.prodromalSymptoms.length > 0 ||
+    draft.hadSymptoms === true ||
     draft.severity != null ||
     draft.triggers.length > 0 ||
     draft.memo.trim() !== ''
@@ -41,15 +44,16 @@ export function hasTryDraftInput(draft: JournalTryDraft): boolean {
 }
 
 export function applyTryDraft(form: JournalRecordInput, draft: JournalTryDraft): JournalRecordInput {
-  const hadSymptoms = draft.severity != null || draft.triggers.length > 0;
+  const hadSymptoms = draft.hadSymptoms === true || draft.severity != null || draft.triggers.length > 0;
   return {
     ...form,
     sleepHours: draft.sleepHours ?? form.sleepHours,
-    supplementTaken: draft.supplementTaken ?? form.supplementTaken,
-    stressLevel: draft.stressLevel ?? form.stressLevel,
+    // 고르지 않은 답은 기본값으로 채우지 않는다. 기록 화면에서 다시 고르게 한다.
+    supplementTaken: draft.supplementTaken ?? undefined,
+    stressLevel: draft.stressLevel,
     prodromalSymptoms: draft.prodromalSymptoms,
     hadSymptoms,
-    severity: hadSymptoms ? (draft.severity ?? 3) : null,
+    severity: hadSymptoms ? draft.severity : null,
     triggers: draft.triggers,
     memo: draft.memo.trim() || null,
   };

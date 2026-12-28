@@ -69,7 +69,7 @@ describe('무재발 진행바', () => {
     expect(
       buildRelapseProgress({ relapseFreeDays: 23, lastRelapseDate: '2026-11-16', hasSymptomsToday: false, relapse }),
     ).toEqual({
-      title: '무재발 23일째', note: '내 최장 기록 41일', percent: 56,
+      title: '23일째 평온함', note: '내 최장 기록 41일', percent: 56,
       startLabel: '지난 재발 11월 16일', endLabel: '최장 기록까지 18일',
     });
   });

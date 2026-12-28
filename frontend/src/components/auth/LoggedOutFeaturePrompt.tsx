@@ -57,7 +57,7 @@ export function LoggedOutFeaturePrompt({
         <p className="mt-2 max-w-[280px] break-keep text-[14px] leading-[1.6] text-[#5C645A]">{body}</p>
         <Link
           href={`/login?from=${encodeURIComponent(signupFrom)}`}
-          className="mt-6 whitespace-nowrap rounded-hf-m bg-primary px-8 py-3.5 text-[16px] font-bold text-white"
+          className="hf-btn hf-btn-dark mt-6 whitespace-nowrap rounded-hf-m bg-primary px-8 py-3.5 text-[16px] font-bold text-white"
         >
           로그인하기
         </Link>

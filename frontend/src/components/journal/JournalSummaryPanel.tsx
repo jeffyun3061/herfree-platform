@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { JournalIcon } from '@/components/journal/JournalIcon';
-import { PUBLIC_IMAGES, type JournalIconName } from '@/domain/assets/static';
+import { MoonCardBackdrop } from '@/components/journal/MoonCardBackdrop';
+import { type JournalIconName } from '@/domain/assets/static';
 import { formatMonthDayKo, type RelapseEpisode, type RelapseProgress } from '@/domain/journal/homeSummary';
 import {
   buildRelapseIntervals,
@@ -42,11 +43,11 @@ function ExampleTag({ show, dark = false }: { show?: boolean; dark?: boolean }) 
   return <span className={cn('shrink-0 text-[12px] font-bold', dark ? 'text-[#F0C778]' : 'text-[#8A6420]')}>예시</span>;
 }
 
-/** 상자 대신 제목 아래 선으로 구역을 나눈다. */
+/** 홈의 기록 카드처럼 그림자로 띄운 흰 카드. */
 function SummarySection({ title, aside, example, children }: { title: string; aside?: React.ReactNode; example?: boolean; children: React.ReactNode }) {
   return (
-    <section className="pt-9">
-      <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#CCC3B2] pb-2.5">
+    <section className="hf-lift min-w-0 rounded-hf-l bg-white p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">{title}</h2>
         <span className="flex shrink-0 items-center gap-2 text-right text-[12px] text-[#666D64]">
           {aside}
@@ -64,28 +65,17 @@ function SectionNote({ children }: { children: React.ReactNode }) {
 
 function RelapseFreeCard({ progress, lastRelapseDate, recordStreak, example }: Pick<JournalSummaryPanelProps, 'progress' | 'lastRelapseDate' | 'recordStreak' | 'example'>) {
   return (
-    <section className="overflow-hidden rounded-hf-l bg-[#07251F] text-white lg:flex lg:flex-col">
+    <section className="hf-lift overflow-hidden rounded-hf-l bg-[#0B3B36] text-white lg:flex lg:flex-col">
       <div className="relative lg:flex-1">
-        <img
-          src={PUBLIC_IMAGES.journalDashboardCard}
-          srcSet={`${PUBLIC_IMAGES.journalDashboardCardSmall} 750w, ${PUBLIC_IMAGES.journalDashboardCard} 1125w`}
-          sizes="(min-width: 1024px) 480px, (min-width: 430px) 398px, 100vw"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
-        />
-        <div
-          className="absolute inset-x-0 -bottom-px top-0"
-          style={{ background: 'linear-gradient(180deg, rgba(7,37,31,.66) 0%, rgba(7,37,31,.6) 50%, #07251F 100%)' }}
-          aria-hidden
-        />
-        <div className="relative px-5 pb-4 pt-[18px]">
-          <div className="flex items-center justify-between gap-2">
+        <MoonCardBackdrop className="-right-9 -top-[76px] w-[172px]" />
+        <div className="relative px-5 pb-4 pt-5">
+          <div className="flex items-center gap-2">
             <p className="text-[14px] font-medium text-white/90">
               {lastRelapseDate ? `마지막 재발 ${formatMonthDayKo(lastRelapseDate)} 이후` : '재발 기록 전'}
             </p>
             <ExampleTag show={example} dark />
           </div>
-          <h2 className="hf-display mt-1.5 text-[28px] font-bold leading-[1.3]">{progress.title}</h2>
+          <h2 className="hf-display mt-1.5 [text-shadow:0_0_10px_rgba(7,37,31,0.75)] text-[28px] font-bold leading-[1.3]">{progress.title}</h2>
         </div>
       </div>
       <div className="px-5 pb-4 pt-1">
@@ -136,7 +126,7 @@ function SegmentTabs<T extends string>({
           onClick={() => onChange(option.id)}
           className={cn(
             'min-h-11 rounded-hf-s text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-            value === option.id ? 'bg-hf-card font-bold text-primary' : 'text-[#5C645A] hover:text-[#1E2621]',
+            value === option.id ? 'hf-lift-s bg-white font-bold text-primary' : 'text-[#5C645A] hover:text-[#1E2621]',
           )}
         >
           {option.label}
@@ -250,7 +240,7 @@ function PrecursorsCard({ precursors, example }: Pick<JournalSummaryPanelProps, 
               </li>
             ))}
           </ul>
-          <p className="mt-4 rounded-hf-m bg-[#F6EDD8] px-4 py-3 text-[14px] leading-[1.6] text-[#6B5220]">
+          <p className="mt-5 break-keep text-[14px] font-medium leading-[1.6] text-[#1E2621] [text-wrap:balance]">
             분석한 재발 {ready.analyzed}번 중 {top.count}번에 {withSubjectParticle(top.label)} 기록됐어요.
           </p>
         </>
@@ -312,7 +302,7 @@ function LifestyleCard({ lifestyle, example }: Pick<JournalSummaryPanelProps, 'l
 /** 개인일지 요약 탭. 회원 기록과 비회원 예시가 같은 화면을 쓴다. */
 export function JournalSummaryPanel(props: JournalSummaryPanelProps) {
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-x-14 lg:pt-4 lg:[&>section:nth-child(2)]:pt-0">
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:pt-4">
       <RelapseFreeCard {...props} />
       <IntervalsCard {...props} />
       <PrecursorsCard {...props} />

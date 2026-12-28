@@ -23,6 +23,7 @@ import {
 } from '@/lib/auth-storage';
 import { clearAppNotice } from '@/lib/app-notice';
 import { forceUnlockBodyScroll } from '@/lib/body-scroll-lock';
+import { clearJournalTryDraft } from '@/lib/journalTryDraft';
 
 /** 가입은 끝났고 자동 로그인만 실패했을 때 useAuth().signup이 던지는 오류 코드. */
 export const SIGNUP_LOGIN_FAILED = 'SIGNUP_LOGIN_FAILED';
@@ -208,6 +209,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [establishSession]);
 
   const logout = useCallback(async () => {
+    // 같은 기기를 쓰는 다음 사람에게 앞사람이 고른 건강 정보가 넘어가지 않게 한다.
+    clearJournalTryDraft();
     ++restoreGenRef.current;
     clearAuth();
     setUser(null);
@@ -227,6 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const withdraw = useCallback(async () => {
     await usersApi.withdraw();
+    clearJournalTryDraft();
     ++restoreGenRef.current;
     clearAuth();
     setUser(null);
@@ -241,6 +245,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
     await usersApi.changePassword({ currentPassword, newPassword });
+    clearJournalTryDraft();
     ++restoreGenRef.current;
     clearAuth();
     setUser(null);

@@ -40,7 +40,7 @@ test.describe('상담문의', () => {
     // 하단 메뉴는 폰·태블릿 폭에서만 보인다.
     const viewport = page.viewportSize()!;
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('navigation', { name: '하단 메뉴' }).getByRole('link', { name: '마이페이지' })).toHaveClass(/text-white(?!\/)/);
+    await expect(page.getByRole('navigation', { name: '하단 메뉴' }).getByRole('link', { name: '마이페이지' })).toHaveAttribute('aria-current', 'page');
     await page.setViewportSize(viewport);
     await page.screenshot({ path: info.outputPath('consult-member.png'), fullPage: true });
   });

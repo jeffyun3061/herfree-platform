@@ -76,7 +76,7 @@ export function CommentComposer({
           type="button"
           disabled={isSubmitting || !value.trim()}
           onClick={onSubmit}
-          className="min-h-12 shrink-0 !rounded-hf-m !px-6 !font-bold !shadow-none"
+          className="min-h-12 shrink-0 !rounded-hf-m !px-6 !font-bold"
         >
           {replyTarget ? '답글 등록' : isMaskedPost || isConcernPost ? '답변 등록' : '댓글 등록'}
         </Button>

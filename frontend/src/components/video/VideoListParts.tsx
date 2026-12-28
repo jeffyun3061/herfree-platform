@@ -44,7 +44,7 @@ export function VideoPinnedCard({ video }: { video: Video }) {
   return (
     <Link
       href={`/videos/${video.id}`}
-      className="group flex overflow-hidden rounded-hf-l bg-[#0B3B36] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="group flex overflow-hidden hf-lift rounded-hf-l bg-[#0B3B36] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <VideoThumb video={video} size="sm" className="w-[38%] shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-5">
@@ -61,7 +61,7 @@ export function VideoPinnedCard({ video }: { video: Video }) {
 export function VideoFeaturedCard({ video }: { video: Video }) {
   return (
     <Link href={`/videos/${video.id}`} className="group block rounded-hf-l focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-      <VideoThumb video={video} size="lg" className="aspect-video w-full rounded-hf-l" />
+      <VideoThumb video={video} size="lg" className="hf-lift aspect-video w-full rounded-hf-l" />
       <span className="block pt-3.5">
         <VideoTopicLabel video={video} className="mb-1" />
         <span className="block break-keep text-[20px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
@@ -76,7 +76,7 @@ export function VideoRow({ video }: { video: Video }) {
   return (
     <li className="border-b border-[#E2DACB]">
       <Link href={`/videos/${video.id}`} className="group flex items-center gap-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:gap-6">
-        <VideoThumb video={video} size="sm" className="aspect-video w-[136px] shrink-0 rounded-hf-m max-[359px]:w-[112px] lg:w-[188px]" />
+        <VideoThumb video={video} size="sm" className="hf-lift-s aspect-video w-[136px] shrink-0 rounded-hf-m max-[359px]:w-[112px] lg:w-[188px]" />
         <span className="min-w-0 flex-1">
           <VideoTopicLabel video={video} className="mb-1" />
           <span className="line-clamp-3 break-keep text-[16px] font-bold leading-[1.45] tracking-[-0.01em] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline lg:text-[18px]">

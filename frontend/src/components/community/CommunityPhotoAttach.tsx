@@ -88,7 +88,7 @@ export function CommunityPhotoAttach({
                 type="button"
                 disabled={disabled || isUploading}
                 onClick={() => inputRef.current?.click()}
-                className="min-h-11 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] disabled:opacity-50"
+                className="hf-btn hf-btn-light min-h-11 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] disabled:opacity-50"
               >
                 {isUploading ? '업로드 중…' : '다른 사진'}
               </button>
@@ -107,7 +107,7 @@ export function CommunityPhotoAttach({
             type="button"
             disabled={disabled || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center min-h-11 gap-1.5 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36] disabled:opacity-50"
+            className="hf-btn hf-btn-light inline-flex items-center min-h-11 gap-1.5 rounded-hf-s border border-[#CCC3B2] px-3 text-[14px] font-medium text-[#1E2621] hover:border-[#0B3B36] disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -150,7 +150,7 @@ export function CommunityPhotoAttach({
               type="button"
               disabled={disabled || isUploading}
               onClick={() => inputRef.current?.click()}
-              className="rounded-lg border border-wrtn-border px-3 py-2 text-xs font-medium text-ink hover:bg-wrtn-bg disabled:opacity-50"
+              className="hf-btn hf-btn-light rounded-lg border border-wrtn-border px-3 py-2 text-xs font-medium text-ink hover:bg-wrtn-bg disabled:opacity-50"
             >
               {isUploading ? '업로드 중…' : '다른 사진 선택'}
             </button>

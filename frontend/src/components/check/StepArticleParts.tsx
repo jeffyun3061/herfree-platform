@@ -44,7 +44,7 @@ export function StepColumns({ numbers }: { numbers: number[] }) {
         {columns.map((column) => (
           <li key={column.id} className="border-b border-[#E2DACB]">
             <Link href={`/contents/${column.id}?from=check`} className={cn('flex items-center gap-4 py-3.5 transition-colors hover:bg-[#F4EEE3]', FOCUS)}>
-              <span className="aspect-[4/3] w-[104px] shrink-0 overflow-hidden rounded-hf-m max-[359px]:w-[88px]">
+              <span className="aspect-[4/3] w-[104px] shrink-0 hf-lift-s overflow-hidden rounded-hf-m max-[359px]:w-[88px]">
                 <ColumnImage content={column} lazy />
               </span>
               <span className="min-w-0 flex-1">
