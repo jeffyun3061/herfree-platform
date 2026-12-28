@@ -105,7 +105,7 @@ body {
 @media (min-width: 701px) {
   html {
     overflow-x: visible;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: auto;
   }
 }
 
