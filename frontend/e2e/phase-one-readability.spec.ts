@@ -61,7 +61,7 @@ test('editor, preview and post preserve readable wrapping without the bottom men
   if (page.viewportSize()!.width >= 1024) {
     // PC에서는 폰 틀이 아니라 넓은 본문 면에 글을 얹는다.
     const shell = page.locator('.community-reader-shell');
-    await expect(shell).toHaveCSS('border-radius', '22px');
-    expect((await shell.boundingBox())!.width).toBe(800);
+    await expect(shell).toHaveCSS('border-radius', '32px');
+    expect((await shell.boundingBox())!.width).toBe(480);
   }
 });

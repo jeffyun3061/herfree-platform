@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PUBLIC_IMAGES } from '@/domain/assets/static';
-import { formatDate } from '@/domain/common/format';
+import { formatKstDate } from '@/domain/common/format';
 import { columnPlainText } from '@/domain/content/columnBody';
 import { isNewColumn } from '@/domain/content/columnList';
 import { CONTENT_THUMB_GRADIENTS, estimateReadMinutes, type Content } from '@/domain/content/types';
@@ -19,7 +19,7 @@ export function ColumnImage({ content, className, lazy = false }: { content: Con
 }
 
 function columnMeta(content: Content): string {
-  return `${formatDate(content.createdAt)} · ${estimateReadMinutes(content.content)}분 읽기`;
+  return `${formatKstDate(content.createdAt)} · ${estimateReadMinutes(content.content)}분 읽기`;
 }
 
 /** 처음 온 사람에게 먼저 권하는 고정 칼럼. */
@@ -27,7 +27,7 @@ export function ColumnPinnedCard({ content }: { content: Content }) {
   return (
     <Link
       href={`/contents/${content.id}`}
-      className="group flex overflow-hidden rounded-hf-l bg-[#0B3B36] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="group flex overflow-hidden hf-lift rounded-hf-l bg-[#0B3B36] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <span className="w-[34%] shrink-0">
         <ColumnImage content={content} />
@@ -47,7 +47,7 @@ export function ColumnFeaturedCard({ content, isLatest }: { content: Content; is
   return (
     <Link
       href={`/contents/${content.id}`}
-      className="group relative flex aspect-square items-end overflow-hidden rounded-hf-l bg-[#2B3A34] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-[#FFFDF8] sm:aspect-[16/10] lg:aspect-[2/1]"
+      className="group relative flex aspect-square items-end overflow-hidden hf-lift rounded-hf-l bg-[#2B3A34] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-[#FFFDF8] sm:aspect-[16/10] lg:aspect-[2/1]"
     >
       <span className="absolute inset-0">
         <ColumnImage content={content} />
@@ -73,7 +73,7 @@ export function ColumnRow({ content, label }: { content: Content; label?: string
         href={`/contents/${content.id}`}
         className="group flex items-center gap-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:gap-6 lg:py-5"
       >
-        <span className="aspect-[4/3] w-[112px] shrink-0 overflow-hidden rounded-hf-m max-[359px]:w-[92px] lg:w-[188px]">
+        <span className="hf-lift-s aspect-[4/3] w-[112px] shrink-0 overflow-hidden rounded-hf-m max-[359px]:w-[92px] lg:w-[188px]">
           <ColumnImage content={content} lazy />
         </span>
         <span className="min-w-0 flex-1">

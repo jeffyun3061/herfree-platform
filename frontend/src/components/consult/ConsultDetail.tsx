@@ -135,7 +135,7 @@ function InquiryThread({ post, boardType }: { post: ThreadPost; boardType: strin
         {commentsError ? (
           <div className="pt-4">
             <ErrorMessage message={commentsError} className="!rounded-hf-m" />
-            <button type="button" onClick={() => void refetch()} className="mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]">
+            <button type="button" onClick={() => void refetch()} className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]">
               답변 다시 불러오기
             </button>
           </div>
@@ -172,7 +172,7 @@ function InquiryThread({ post, boardType }: { post: ThreadPost; boardType: strin
       <div className="pt-6">
         <Link
           href={`/consult/write?followUp=${post.id}`}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-hf-m border border-[#CCC3B2] text-[16px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hf-btn hf-btn-light flex min-h-[52px] items-center justify-center gap-2 rounded-hf-m border border-[#CCC3B2] text-[16px] font-bold text-[#1E2621] hover:bg-[#F3EDE1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ConsultIcon name="reply" className="h-[18px] w-[18px]" />
           추가로 물어보기

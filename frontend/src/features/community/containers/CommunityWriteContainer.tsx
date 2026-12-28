@@ -556,7 +556,7 @@ function WritePostForm() {
 
         <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex items-center gap-2 border-t border-[#E2DACB] bg-hf-page px-5 pt-2 lg:mx-0 lg:px-0 pb-[max(.5rem,env(safe-area-inset-bottom))]">
           {draftKey && !isMaskedWrite && <Button type="button" variant="ghost" size="sm" className="min-h-12 shrink-0 !rounded-hf-m !px-3 !text-[#1E2621]" onClick={saveDraft} disabled={saving}>임시저장</Button>}
-          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-12 flex-1 !rounded-hf-m !font-bold !shadow-none">{bottomSubmitLabel}</Button>
+          <Button type="submit" disabled={saving || boardId <= 0} className="min-h-12 flex-1 !rounded-hf-m !font-bold">{bottomSubmitLabel}</Button>
         </div>
       </form>
 

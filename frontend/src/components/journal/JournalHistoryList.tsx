@@ -120,11 +120,7 @@ function JournalRecordDetailScreen({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 overflow-y-auto bg-hf-page lg:bg-[#1E2621]/45 lg:py-12"
-      onClick={(event) => {
-        // PC에서만 가운데 창으로 뜬다. 화면을 꽉 채우는 폭에서는 옆 여백을 눌러도 닫지 않는다.
-        if (event.target === event.currentTarget && window.matchMedia('(min-width: 1024px)').matches) onClose();
-      }}
+      className="hf-in-frame fixed inset-0 z-50 overflow-y-auto bg-hf-page"
       role="dialog"
       aria-modal="true"
       aria-label="기록 상세"
@@ -187,7 +183,7 @@ function JournalRecordDetailScreen({
             onClose();
             onEdit(record);
           }}
-          className="mt-2 h-[52px] w-full rounded-hf-m bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hf-btn hf-btn-dark mt-2 h-[52px] w-full rounded-hf-m bg-primary text-[16px] font-bold text-white hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           수정하기
         </button>
@@ -406,7 +402,7 @@ export function JournalHistoryList({
           <div className="py-10 text-center">
             <p className="text-[14px] text-[#5C645A]">기록을 불러오지 못했어요.</p>
             {onRetry ? (
-              <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
+              <button type="button" onClick={onRetry} className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-primary px-4 text-[14px] font-bold text-primary">
                 다시 불러오기
               </button>
             ) : null}

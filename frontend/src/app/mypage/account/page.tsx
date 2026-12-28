@@ -20,7 +20,7 @@ import { getErrorMessage } from '@/lib/api/client';
 import { fetchAccountSecurity } from '@/lib/api/users';
 
 const FIELD_CLASS = 'min-h-12 !rounded-hf-m !border-[#CCC3B2] !py-3 !text-[16px] focus:!border-primary';
-const SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold !shadow-none';
+const SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold';
 
 export default function AccountSettingsPage() {
   const router = useRouter();

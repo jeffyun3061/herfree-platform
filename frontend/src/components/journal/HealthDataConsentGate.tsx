@@ -57,7 +57,7 @@ export function HealthDataConsentGate({ isUpdating, error, onAgree }: HealthData
       <Button
         type="button"
         fullWidth
-        className="mt-5 min-h-[52px] !rounded-hf-m !text-[16px] !font-bold !shadow-none"
+        className="mt-5 min-h-[52px] !rounded-hf-m !text-[16px] !font-bold"
         disabled={isUpdating}
         onClick={() => void onAgree(statistics).catch(() => undefined)}
       >

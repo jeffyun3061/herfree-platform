@@ -15,12 +15,15 @@ type QueryState<T> = {
 export function useApiQuery<T>(
   fetcher: () => Promise<T>,
   deps: ReadonlyArray<unknown>,
-  options: { enabled?: boolean } = {},
+  options: { enabled?: boolean; initialData?: T | null } = {},
 ) {
   const enabled = options.enabled ?? true;
+  // 서버가 미리 읽어 준 값이 있으면 첫 요청은 건너뛴다. 의존성이 바뀌면 다시 읽는다.
+  const initialData = options.initialData ?? null;
+  const skipFirstRef = useRef(initialData !== null);
   const [state, setState] = useState<QueryState<T>>({
-    data: null,
-    isLoading: enabled,
+    data: initialData,
+    isLoading: enabled && initialData === null,
     error: null,
     errorStatus: null,
   });
@@ -47,6 +50,10 @@ export function useApiQuery<T>(
 
   useEffect(() => {
     if (!enabled) return;
+    if (skipFirstRef.current) {
+      skipFirstRef.current = false;
+      return;
+    }
     void execute();
     // deps는 호출부에서 결정하므로 spread로 전달받는다
     // eslint-disable-next-line react-hooks/exhaustive-deps

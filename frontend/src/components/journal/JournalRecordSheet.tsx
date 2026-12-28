@@ -40,8 +40,8 @@ export function JournalRecordSheet({
 }: JournalRecordSheetProps) {
   useEffect(() => {
     if (!open) return;
-    // PC(1024px 이상)에서는 덮는 화면이 아니라 본문 안에 놓이므로 페이지가 그대로 스크롤되어야 한다.
-    const wide = window.matchMedia?.('(min-width: 1024px)');
+    // PC(701px 이상)에서는 덮는 화면이 아니라 본문 안에 놓이므로 페이지가 그대로 스크롤되어야 한다.
+    const wide = window.matchMedia?.('(min-width: 701px)');
     let locked = false;
     const sync = () => {
       const cover = !wide?.matches;

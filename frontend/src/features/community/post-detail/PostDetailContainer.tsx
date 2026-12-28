@@ -358,7 +358,7 @@ export default function PostDetailContainer() {
               <div className="mt-5 border-t border-[#E2DACB] py-5">
                 <p className="text-sm text-muted">댓글을 남기려면 로그인이 필요합니다.</p>
                 <Link href={loginHref} className="mt-3 inline-block">
-                  <Button size="sm" className="min-h-11 !rounded-hf-m !shadow-none">로그인하기</Button>
+                  <Button size="sm" className="min-h-11 !rounded-hf-m">로그인하기</Button>
                 </Link>
               </div>
             ) : null}

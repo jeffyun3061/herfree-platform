@@ -11,7 +11,7 @@ export function NoticeContent({ content }: { content: string }) {
         <Link
           key={index}
           href={part.href}
-          className="flex min-h-12 items-center justify-between gap-3 rounded-hf-m bg-[#0B3B36] px-4 py-3 text-[16px] font-bold leading-[1.4] text-white hover:bg-[#15695E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="hf-btn hf-btn-dark flex min-h-12 items-center justify-between gap-3 rounded-hf-m bg-[#0B3B36] px-4 py-3 text-[16px] font-bold leading-[1.4] text-white hover:bg-[#15695E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span className="min-w-0 break-keep [overflow-wrap:anywhere]">{part.label}</span>
           <ChevronRightIcon className="h-4 w-4 shrink-0" />

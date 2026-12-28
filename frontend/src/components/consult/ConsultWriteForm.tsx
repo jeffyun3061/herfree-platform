@@ -161,7 +161,7 @@ export function ConsultWriteForm(props: ConsultWriteFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-hf-m bg-[#0B3B36] text-[16px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="hf-btn hf-btn-dark flex min-h-[52px] w-full items-center justify-center rounded-hf-m bg-[#0B3B36] text-[16px] font-bold text-white hover:opacity-90 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {isSubmitting ? '저장 중…' : editing ? '수정하기' : '문의 등록하기'}
           </button>

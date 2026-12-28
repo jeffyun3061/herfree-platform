@@ -17,11 +17,11 @@ export function NoticeListLink() {
 
 /** 주요 공지 한 줄과 전체보기. 공지가 없으면 자리를 차지하지 않는다. */
 export function CommunityNoticeLine({ post, isLoading }: { post: Post | null; isLoading: boolean }) {
-  if (isLoading) return <div className="h-11 animate-pulse border-b border-[#E8E0D2]" aria-hidden />;
+  if (isLoading) return <div className="mt-3 h-11 animate-pulse rounded-hf-m bg-[#F3ECDD]" aria-hidden />;
   if (!post) return null;
 
   return (
-    <div className="flex items-center gap-2 border-b border-[#E8E0D2] text-[14px] text-[#1E2621]">
+    <div className="mt-3 flex items-center gap-2 hf-lift-s rounded-hf-m bg-[#F3ECDD] px-3.5 text-[14px] text-[#1E2621]">
       <Link
         href={`/community/posts/${post.id}`}
         className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
