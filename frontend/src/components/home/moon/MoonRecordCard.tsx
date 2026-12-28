@@ -1,15 +1,21 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { MoonImage, moonRed } from '@/components/home/moon/MoonImage';
 import { ChipGroup, Fold, LineIcon, SlidingOptions, SwitchRow } from '@/components/home/moon/MoonControls';
 import { RecordFacts } from '@/components/home/moon/RecordFacts';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { SOFT_DIALOG_CLASS } from '@/components/ui/Modal';
 import { todayJournalDate } from '@/domain/journal/calendar';
 import {
   DEFAULT_SLEEP_HOURS,
+  addCustomProdromal,
   findHomeRecordProblem,
+  hasHomeRecordChanges,
   homeFormFromRecord,
+  lacksProdromalFeeling,
   recordSleepHours,
   toHomeRecordInput,
   toTryDraft,
@@ -36,6 +42,7 @@ const STRESS_OPTIONS: Array<{ value: StressLevel; label: string }> = [
 const SEVERITY_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value, label: String(value), spoken: `심한 정도 ${value}` }));
 const PROBLEM_TEXT = {
   supplement: '영양제를 먹었는지 골라 주세요.',
+  prodromal: '어떤 느낌이었는지 골라 주세요.',
   severity: '증상이 얼마나 심했는지 골라 주세요.',
 } as const;
 
@@ -79,17 +86,29 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
   const summaryRef = useRef<HTMLHeadingElement>(null);
 
   const found = lookup.data;
-  useEffect(() => {
-    if (!isMember || !found) return;
-    setOriginal(found.record);
-    setForm(homeFormFromRecord(found.record));
-    setLoadedDate(found.date);
-    setShowsSummary(found.record !== null);
+  const openRecord = useCallback((next: { date: string; record: JournalRecord | null }) => {
+    setOriginal(next.record);
+    setForm(homeFormFromRecord(next.record));
+    setLoadedDate(next.date);
+    setShowsSummary(next.record !== null);
     setJustSaved(false);
     setMessage(null);
     setCustomText(null);
     setExpanded(false);
-  }, [found, isMember]);
+  }, []);
+
+  // 날짜를 바꿔 새 답이 왔을 때만 연다. 적던 내용은 말없이 지우지 않는다.
+  const arrived = isMember && !lookup.isLoading && found?.date === date && loadedDate !== date ? found : null;
+  const isDirty = hasHomeRecordChanges(form, original) || Boolean(customText?.trim());
+  const canCarry = isDirty && original === null && arrived?.record === null;
+  const mustAsk = arrived !== null && isDirty && !canCarry;
+  useEffect(() => {
+    if (!arrived || mustAsk) return;
+    if (!canCarry) return openRecord(arrived);
+    setLoadedDate(arrived.date);
+    setMessage(null);
+  }, [arrived, canCarry, mustAsk, openRecord]);
+  const goBack = useCallback(() => loadedDate && onDateChange(loadedDate), [loadedDate, onDateChange]);
 
   const failed = isMember && !lookup.isLoading && lookup.error !== null;
   // 고른 날짜의 기록을 확인하기 전에는 저장하지 못하게 막는다. 모르고 덮어쓰는 일을 피한다.
@@ -104,29 +123,37 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
 
   const sleepHours = form.sleepHours ?? recordSleepHours(original) ?? DEFAULT_SLEEP_HOURS;
   const customProdromal = form.prodromalSymptoms.filter((value) => !JOURNAL_DETAIL_PRODROMAL_VALUES.has(value));
-  const addCustom = () => {
-    const value = customText?.trim();
-    if (value && !form.prodromalSymptoms.includes(value)) update({ prodromalSymptoms: [...form.prodromalSymptoms, value] });
+  /** 직접 입력 칸에 쓰던 글자까지 넣은 값. 확인·저장·로그인 넘김이 모두 이 값을 쓴다. */
+  const takeForm = () => {
+    const whole = addCustomProdromal(form, customText);
+    setForm(whole);
     setCustomText(null);
+    return whole;
+  };
+  const addCustom = () => {
+    takeForm();
+    setMessage(null);
   };
 
   const submit = async () => {
     if (!ready || isSubmitting) return;
+    const whole = takeForm();
+    // 비회원에게는 전조증상만 먼저 묻는다. 나머지 빈칸은 이어지는 기록 화면이 묻는다.
+    const problem = isMember ? findHomeRecordProblem(whole) : lacksProdromalFeeling(whole) ? 'prodromal' : null;
+    if (problem) {
+      if (problem !== 'supplement') setExpanded(true);
+      setMessage(PROBLEM_TEXT[problem]);
+      return;
+    }
     if (!isMember) {
-      holdJournalTryDraft(toTryDraft(date, form), { keepEmpty: true });
+      holdJournalTryDraft(toTryDraft(date, whole), { keepEmpty: true });
       const target = `/record?date=${date}`;
       router.push(mode === 'consent' ? target : `/login?from=${encodeURIComponent(target)}`);
       return;
     }
-    const problem = findHomeRecordProblem(form);
-    if (problem) {
-      if (problem === 'severity') setExpanded(true);
-      setMessage(PROBLEM_TEXT[problem]);
-      return;
-    }
     setMessage(null);
     try {
-      const record = await save(toHomeRecordInput(date, form, original));
+      const record = await save(toHomeRecordInput(date, whole, original));
       setOriginal(record);
       setForm(homeFormFromRecord(record));
       setJustSaved(true);
@@ -189,7 +216,7 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
         </div>
       ) : (
         <>
-          <fieldset className={styles.fields} disabled={(isMember && !ready) || isSubmitting}>
+          <fieldset className={styles.fields} disabled={mode === 'waiting' || (isMember && !ready) || isSubmitting}>
             <div className={styles.row}>
               <b>잠</b>
               <input
@@ -223,7 +250,10 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
               <SwitchRow
                 label="전조증상이 있었어요"
                 on={form.hasProdromal}
-                onChange={(hasProdromal) => update({ hasProdromal, prodromalSymptoms: hasProdromal ? form.prodromalSymptoms : [] })}
+                onChange={(hasProdromal) => {
+                  update({ hasProdromal, prodromalSymptoms: hasProdromal ? form.prodromalSymptoms : [] });
+                  if (!hasProdromal) setCustomText(null);
+                }}
               />
               <Fold open={form.hasProdromal}>
                 <div className={styles.inner}>
@@ -308,6 +338,21 @@ export function MoonRecordCard({ mode, date, onDateChange, onProgress, onSaved }
           </p>
         </>
       )}
+
+      {/* 첫 화면 칸 안에 두면 아래 구간에 가려져서 문서 맨 위에 띄운다. */}
+      {mustAsk ? createPortal(
+        <ConfirmModal
+          open
+          className={SOFT_DIALOG_CLASS}
+          title={original ? '고친 내용이 있어요' : `${monthDay(date)}에는 이미 기록이 있어요`}
+          message={`${monthDay(date)}로 옮기면 아직 저장하지 않은 내용은 지워져요.`}
+          cancelLabel="돌아가기"
+          confirmLabel="지우고 옮기기"
+          onConfirm={() => openRecord(arrived)}
+          onClose={goBack}
+        />,
+        document.body,
+      ) : null}
     </div>
   );
 }
