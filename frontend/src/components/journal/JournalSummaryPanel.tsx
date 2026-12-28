@@ -43,11 +43,11 @@ function ExampleTag({ show, dark = false }: { show?: boolean; dark?: boolean }) 
   return <span className={cn('shrink-0 text-[12px] font-bold', dark ? 'text-[#F0C778]' : 'text-[#8A6420]')}>예시</span>;
 }
 
-/** 상자 대신 제목 아래 선으로 구역을 나눈다. */
+/** 홈의 기록 카드처럼 그림자로 띄운 흰 카드. */
 function SummarySection({ title, aside, example, children }: { title: string; aside?: React.ReactNode; example?: boolean; children: React.ReactNode }) {
   return (
-    <section className="pt-9">
-      <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#CCC3B2] pb-2.5">
+    <section className="hf-lift min-w-0 rounded-hf-l bg-white p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]">{title}</h2>
         <span className="flex shrink-0 items-center gap-2 text-right text-[12px] text-[#666D64]">
           {aside}
@@ -65,7 +65,7 @@ function SectionNote({ children }: { children: React.ReactNode }) {
 
 function RelapseFreeCard({ progress, lastRelapseDate, recordStreak, example }: Pick<JournalSummaryPanelProps, 'progress' | 'lastRelapseDate' | 'recordStreak' | 'example'>) {
   return (
-    <section className="overflow-hidden rounded-hf-l bg-[#0B3B36] text-white lg:flex lg:flex-col">
+    <section className="hf-lift overflow-hidden rounded-hf-l bg-[#0B3B36] text-white lg:flex lg:flex-col">
       <div className="relative lg:flex-1">
         <MoonCardBackdrop className="-right-9 -top-[76px] w-[172px]" />
         <div className="relative px-5 pb-4 pt-5">
@@ -126,7 +126,7 @@ function SegmentTabs<T extends string>({
           onClick={() => onChange(option.id)}
           className={cn(
             'min-h-11 rounded-hf-s text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-            value === option.id ? 'bg-hf-card font-bold text-primary' : 'text-[#5C645A] hover:text-[#1E2621]',
+            value === option.id ? 'hf-lift-s bg-white font-bold text-primary' : 'text-[#5C645A] hover:text-[#1E2621]',
           )}
         >
           {option.label}
@@ -240,7 +240,7 @@ function PrecursorsCard({ precursors, example }: Pick<JournalSummaryPanelProps, 
               </li>
             ))}
           </ul>
-          <p className="mt-4 rounded-hf-m bg-[#F6EDD8] px-4 py-3 text-[14px] leading-[1.6] text-[#6B5220]">
+          <p className="mt-5 break-keep text-[14px] font-medium leading-[1.6] text-[#1E2621] [text-wrap:balance]">
             분석한 재발 {ready.analyzed}번 중 {top.count}번에 {withSubjectParticle(top.label)} 기록됐어요.
           </p>
         </>
@@ -302,7 +302,7 @@ function LifestyleCard({ lifestyle, example }: Pick<JournalSummaryPanelProps, 'l
 /** 개인일지 요약 탭. 회원 기록과 비회원 예시가 같은 화면을 쓴다. */
 export function JournalSummaryPanel(props: JournalSummaryPanelProps) {
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-x-14 lg:pt-4 lg:[&>section:nth-child(2)]:pt-0">
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:pt-4">
       <RelapseFreeCard {...props} />
       <IntervalsCard {...props} />
       <PrecursorsCard {...props} />

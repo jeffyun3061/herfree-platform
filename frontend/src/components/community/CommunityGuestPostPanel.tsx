@@ -27,7 +27,7 @@ export function CommunityGuestPostPanel({
 
   return (
     <section
-      className={cn('rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white', className)}
+      className={cn('hf-lift rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white', className)}
       aria-labelledby="community-guest-post-lock-title"
     >
       <h2

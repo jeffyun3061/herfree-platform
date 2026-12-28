@@ -143,7 +143,7 @@ export function HerfreeCheck() {
       )}
       <div ref={factRef} role="status" className="scroll-mt-4 lg:scroll-mt-20">
         {picked ? (
-          <div className="mt-2.5 rounded-hf-l bg-[#F3ECDD] p-5">
+          <div className="hf-lift mt-2.5 rounded-hf-l bg-[#F3ECDD] p-5">
             <p className="text-[16px] font-bold leading-[1.5] text-[#15695E]">
               {picked === correct.key ? '맞았어요' : `${picked === UNSURE.key ? '모를 수 있어요' : '많이들 헷갈려요'}. 정답은 ‘${correct.label}’`}
             </p>

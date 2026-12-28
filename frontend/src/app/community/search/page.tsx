@@ -102,7 +102,7 @@ function ResultGroup({ title, results, query }: { title: string; results: Search
 
 function GuestCommunitySearchLock({ loginFrom }: { loginFrom: string }) {
   return (
-    <section aria-label="회원 안내" className="rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white">
+    <section aria-label="회원 안내" className="hf-lift rounded-hf-l bg-[#0B3B36] px-5 pb-5 pt-6 text-white">
       <h2 className="hf-display break-keep text-[20px] font-bold leading-[1.4] tracking-[-0.01em]">
         커뮤니티 검색은 <br />
         회원 전용이에요

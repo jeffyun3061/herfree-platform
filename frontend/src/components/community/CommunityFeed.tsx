@@ -35,7 +35,7 @@ const INVITE_ACTION_CLASS =
 /** 회원에게는 글쓰기, 비회원에게는 로그인을 권하는 안내. 폰에서는 제목 아래 한 줄, PC에서는 옆 칸(stacked)에 한 번만 보인다. */
 function InviteBar({ label, title, note, stacked = false, children }: { label: string; title: string; note: string; stacked?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={label} className={cn('rounded-hf-l bg-[#0B3B36] text-white', stacked ? 'flex flex-col gap-4 p-5' : 'mt-3 flex min-h-[68px] items-center justify-between gap-3 py-3 pl-5 pr-3 lg:hidden')}>
+    <section aria-label={label} className={cn('hf-lift rounded-hf-l bg-[#0B3B36] text-white', stacked ? 'flex flex-col gap-4 p-5' : 'relative z-[1] mt-3 flex min-h-[68px] items-center justify-between gap-3 py-3 pl-5 pr-3 lg:hidden')}>
       <p className="min-w-0 break-keep">
         <strong className="block text-[16px] font-bold leading-[1.4]">{title}</strong>
         <span className="block text-[12px] leading-[1.5] text-white/80">{note}</span>
@@ -47,7 +47,7 @@ function InviteBar({ label, title, note, stacked = false, children }: { label: s
 
 function PostList({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="community-feed-list !px-0 [&>li]:border-b [&>li]:border-[#E2DACB]">
+    <ul className="community-feed-list !px-0 [&>li+li]:border-t [&>li+li]:border-[#E2DACB]">
       {children}
     </ul>
   );
@@ -189,7 +189,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
           {isSecretStoryBoard && <SecretStoryBoardBanner className="mt-4" />}
 
           {isPublicConcernFeed && (
-            <div className="flex min-h-11 items-center justify-between gap-3 border-b border-[#E8E0D2] text-[14px] text-[#44534B]">
+            <div className="flex min-h-11 items-center justify-between gap-3 text-[14px] text-[#44534B]">
               <p className="min-w-0 break-keep py-2 leading-[1.5]">제목은 비회원에게도 보일 수 있어요</p>
               {isGuest ? (
                 <AuthEntryLink
@@ -214,7 +214,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
           ) : null}
 
           {isGuestSearch ? (
-            <p className="mt-3 border-t border-[#CCC3B2] px-5 py-8 text-center text-[14px] leading-[1.6] text-[#5C645A]">검색은 로그인 후 할 수 있어요.</p>
+            <p className="mt-3 px-5 py-8 text-center text-[14px] leading-[1.6] text-[#5C645A]">검색은 로그인 후 할 수 있어요.</p>
           ) : (
             <>
               <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
@@ -234,8 +234,8 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                 )}
               </div>
 
-              {/* 굵은 윗선은 목록이 시작되는 곳에 한 번만 쓴다. */}
-              <div className="border-t border-[#CCC3B2]">
+              {/* 가로줄은 게시판 탭 밑과 글 사이에만 쓴다. */}
+              <div>
                 {(isLoading || !isReady || isBoardPending || isNoticeBoard) && !listError ? (
                   <div role="status" aria-label="커뮤니티 글 불러오는 중">
                     {[0, 1, 2, 3].map((key) => (
@@ -256,7 +256,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
                 ) : null}
 
                 {showList && posts.length === 0 && (feedPosts.length === 0 || isLast) ? (
-                  <div className="border-b border-[#E2DACB] px-5 py-10 text-center">
+                  <div className="px-5 py-10 text-center">
                     <p className="text-[16px] font-bold text-[#1E2621]">
                       {keyword ? '검색 결과가 없어요' : isPublicConcernFeed ? '아직 등록된 고민이 없어요' : '아직 글이 없어요'}
                     </p>

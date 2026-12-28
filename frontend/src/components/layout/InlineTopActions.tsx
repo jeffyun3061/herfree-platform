@@ -7,7 +7,7 @@ import { ShellMenuIcon, ShellSearchIcon, ShellUserIcon } from '@/components/layo
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/cn';
 
-const iconButtonBase = 'flex h-8 w-8 items-center justify-center';
+const iconButtonBase = 'flex h-9 w-9 items-center justify-center';
 
 export function InlineTopActions({
   className = '',
@@ -19,7 +19,7 @@ export function InlineTopActions({
   const [menuOpen, setMenuOpen] = useState(false);
   const { isLoggedIn, isReady } = useAuth();
   const inkClass = variant === 'onDark' ? 'text-white' : 'text-[#3C443E]';
-  const iconButtonClass = `${iconButtonBase} ${inkClass}`;
+  const iconButtonClass = cn(iconButtonBase, inkClass, variant === 'default' && 'hf-btn hf-btn-light rounded-full');
   const loginClass = cn(
     'flex h-9 items-center rounded-full border px-4 text-[13px] font-semibold',
     variant === 'onDark' ? 'border-white/40 text-white' : 'hf-btn hf-btn-light text-[#1E2621]',
@@ -27,7 +27,7 @@ export function InlineTopActions({
 
   return (
     <>
-      <div className={`flex h-9 shrink-0 items-center gap-3 ${inkClass} ${className}`}>
+      <div className={`flex h-9 shrink-0 items-center gap-2 ${inkClass} ${className}`}>
         {!isReady ? (
           <>
             <Link href="/community/search" aria-label="통합 검색" title="통합 검색" className={iconButtonClass}>

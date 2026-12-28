@@ -102,7 +102,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
         <CheckShare />
       </section>
 
-      <section aria-label="언제쯤 괜찮아질까" className="rounded-hf-l bg-[#F3ECDD] p-5">
+      <section aria-label="언제쯤 괜찮아질까" className="hf-lift rounded-hf-l bg-[#F3ECDD] p-5">
         <h2 className={TITLE}>언제쯤 괜찮아질까?</h2>
         <p className="mt-2 break-keep text-[16px] leading-[1.75] text-[#1E2621]">
           재발은 보통 첫해에 가장 잦고, 많은 분이 시간이 지나면서 줄어요. 마음이 편해지는 때는 사람마다 달라요. 서두르지 않아도 괜찮아요.

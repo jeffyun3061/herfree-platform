@@ -71,7 +71,7 @@ function GuestJournalExample() {
           className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)] lg:static lg:mx-0 lg:w-full"
           style={{ bottom: 'calc(var(--hf-bottom-nav-h) + 0.75rem)' }}
         >
-          <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
+          <div className="flex items-center gap-3 hf-lift rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
             <p className="min-w-0 flex-1">
               <span className="block text-[16px] font-bold">내 일지 무료로 시작하기</span>
               <span className="mt-0.5 block text-[12px] text-white/75">익명 가입 · 나만 볼 수 있어요</span>

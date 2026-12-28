@@ -155,7 +155,7 @@ export default function VideoDetailPage() {
           ) : null}
         </div>
 
-        <section className="mt-8 flex items-center gap-3 rounded-hf-l bg-[#0B3B36] py-4 pl-5 pr-3 text-white" aria-label="커뮤니티에 물어보기">
+        <section className="mt-8 flex items-center gap-3 hf-lift rounded-hf-l bg-[#0B3B36] py-4 pl-5 pr-3 text-white" aria-label="커뮤니티에 물어보기">
           <p className="min-w-0 flex-1">
             <span className="block break-keep text-[16px] font-bold leading-[1.45]"><PhraseTitle title="영상 보고 궁금한 점, 익명으로 물어보기" /></span>
             <span className="mt-0.5 block break-keep text-[12px] leading-[1.5] text-white/80">같은 경험을 한 사람들이 답해줘요</span>

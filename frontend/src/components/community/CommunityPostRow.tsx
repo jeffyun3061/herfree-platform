@@ -116,7 +116,7 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
 
 export function CommunityPostRowSkeleton() {
   return (
-    <div className="animate-pulse border-b border-[#E2DACB] py-4">
+    <div className="animate-pulse border-t border-[#E2DACB] first:border-t-0 py-4">
       <div className="h-3 w-10 rounded bg-[#EFE8DB]" />
       <div className="mt-2 h-5 w-4/5 rounded bg-[#EFE8DB]" />
       <div className="mt-3 h-3 w-28 rounded bg-[#F4EEE3]" />

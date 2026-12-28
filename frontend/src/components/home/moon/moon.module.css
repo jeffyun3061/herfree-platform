@@ -1,7 +1,6 @@
 /* 달 테마 홈. 값은 진이 확정한 시안(M_달테마)에서 옮겼다. 모든 누름은 살짝 작아졌다 돌아온다. */
 .home {
   --page: #fefdfb;
-  --band: #f8f5ee;
   --well: #f6f2ea;
   --well2: #ece5d9;
   --ink: #1e2621;
@@ -13,7 +12,7 @@
   --spring: var(--hf-btn-spring);
   --slide: cubic-bezier(0.32, 1.06, 0.42, 1);
   --s1: var(--hf-btn-shadow);
-  --s2: 0 2px 4px rgb(40 34 20 / 0.06), 0 10px 26px rgb(40 34 20 / 0.11);
+  --s2: var(--hf-card-shadow);
   --sg: var(--hf-btn-shadow-dark);
   position: relative;
   margin-bottom: calc(-1 * var(--hf-bottom-nav-shell-pad));
@@ -651,23 +650,13 @@
 /* 아래 구역 */
 .section {
   position: relative;
-  padding: 40px 20px 32px;
-}
-.section + .section::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 8px;
-  background: var(--band);
+  padding: 32px 20px 24px;
 }
 .checkNotice {
   padding-bottom: 0;
 }
 .section.checkNotice + .section {
   padding-top: 28px;
-}
-.section.checkNotice + .section::before {
-  content: none;
 }
 .head {
   display: flex;

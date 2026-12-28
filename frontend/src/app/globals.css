@@ -8,6 +8,7 @@
 :root {
   /* 버튼 그림자와 눌림. 홈(moon.module.css)과 다른 화면이 같이 쓴다. */
   --hf-btn-shadow: 0 1px 2px rgb(40 34 20 / 0.1), 0 3px 10px rgb(40 34 20 / 0.09);
+  --hf-card-shadow: 0 2px 4px rgb(40 34 20 / 0.06), 0 10px 26px rgb(40 34 20 / 0.11);
   --hf-btn-shadow-dark: 0 1px 2px rgb(11 59 54 / 0.22), 0 6px 16px rgb(11 59 54 / 0.22);
   --hf-btn-spring: cubic-bezier(0.3, 1.28, 0.45, 1);
 
@@ -1002,7 +1003,15 @@ body {
   animation: hf-share-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* 눌러서 실행하거나 이동하는 버튼. 글자 링크, 탭, 아이콘만 있는 버튼에는 쓰지 않는다. */
+/* 바탕에서 띄우는 칸. 카드에는 hf-lift, 고른 탭이나 한 줄짜리 칸에는 hf-lift-s를 쓴다. */
+.hf-lift {
+  box-shadow: var(--hf-card-shadow);
+}
+.hf-lift-s {
+  box-shadow: var(--hf-btn-shadow);
+}
+
+/* 눌러서 실행하거나 이동하는 버튼. 글자 링크와 탭에는 쓰지 않는다. */
 .hf-btn {
   box-shadow: var(--hf-btn-shadow);
   transition: transform 0.38s var(--hf-btn-spring), box-shadow 0.25s, background-color 0.2s, opacity 0.2s;

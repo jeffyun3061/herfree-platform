@@ -40,10 +40,10 @@ function Block({ block }: { block: ArticleBlock }) {
     case 'subheading':
       return <h3 className="mt-7 break-keep text-[16px] font-bold leading-[1.6] text-[#15695E]">{inline(block.text)}</h3>;
     case 'quote':
-      return <blockquote className="hf-display mt-8 break-keep rounded-hf-l bg-[#F3ECDD] px-6 py-7 text-[20px] font-bold leading-[1.6] tracking-[-0.01em] text-[#0B3B36] [text-wrap:balance]">{block.text}</blockquote>;
+      return <blockquote className="hf-display mt-8 hf-lift break-keep rounded-hf-l bg-[#F3ECDD] px-6 py-7 text-[20px] font-bold leading-[1.6] tracking-[-0.01em] text-[#0B3B36] [text-wrap:balance]">{block.text}</blockquote>;
     case 'speech':
       return (
-        <div className="mt-5 flex flex-col gap-3.5 rounded-hf-l border border-[#E2DACB] bg-hf-card px-5 py-5">
+        <div className="mt-5 flex flex-col gap-3.5 hf-lift rounded-hf-l bg-white px-5 py-5">
           {block.lines.map((line) => (
             <p key={line} className={cn(BODY, 'leading-[1.75]')}>{line}</p>
           ))}
@@ -59,7 +59,7 @@ function Block({ block }: { block: ArticleBlock }) {
       );
     case 'blanks':
       return (
-        <div className="mt-5 rounded-hf-l border border-[#E2DACB] bg-hf-card px-5 pb-5">
+        <div className="hf-lift mt-5 rounded-hf-l bg-white px-5 pb-5">
           <ul>
             {block.items.map(({ label, example }) => (
               <li key={label} className={cn('border-b border-dashed border-[#CCC3B2] pt-5', example ? 'pb-2.5' : 'pb-9')}>

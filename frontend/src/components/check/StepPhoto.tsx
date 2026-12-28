@@ -19,7 +19,7 @@ export function StepPhotoCard({ step, className, children }: { step: number; cla
 /** 단계 목록 앞에 두는 작은 사진. 번호를 사진 위에 적는다. */
 export function StepThumb({ step }: { step: number }) {
   return (
-    <span aria-hidden className="relative isolate flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-hf-m bg-[#0B3B36] text-[18px] font-bold text-white">
+    <span aria-hidden className="hf-lift-s relative isolate flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-hf-m bg-[#0B3B36] text-[18px] font-bold text-white">
       <img src={stepPhoto(step)} alt="" width={800} height={600} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <span className="absolute inset-0 -z-10 bg-[#07251F]/40" />
       {step}

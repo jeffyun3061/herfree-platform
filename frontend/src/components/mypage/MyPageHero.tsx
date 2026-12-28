@@ -11,7 +11,7 @@ type MyPageHeroProps = {
 /** 마이페이지 달 카드. 회원·비회원이 같이 쓴다. */
 export function MyPageHero({ avatar, title, subtitle, children }: MyPageHeroProps) {
   return (
-    <section className="overflow-hidden rounded-hf-l bg-[#0B3B36] text-white lg:flex lg:flex-col">
+    <section className="overflow-hidden hf-lift rounded-hf-l bg-[#0B3B36] text-white lg:flex lg:flex-col">
       <div className="relative lg:flex lg:flex-1 lg:flex-col">
         <MoonCardBackdrop className="-right-9 -top-[76px] w-[172px]" />
         <div className="relative flex items-center gap-3.5 px-5 pb-5 pt-6 lg:flex-1">

@@ -126,7 +126,7 @@ export function FaqExplorer() {
 
   // 폰에서는 목록 끝, PC에서는 분류 아래 옆 칸에 둔다.
   const renderAsk = (className: string) => (
-    <section aria-label="직접 물어보기" className={cn('rounded-hf-l bg-[#0B3B36] p-5 text-white', className)}>
+    <section aria-label="직접 물어보기" className={cn('hf-lift rounded-hf-l bg-[#0B3B36] p-5 text-white', className)}>
       <h2 className="break-keep text-[16px] font-bold leading-[1.5]">원하는 답이 없나요?</h2>
       <p className="mt-0.5 break-keep text-[14px] leading-[1.6] text-white/80">익명으로 물어볼 수 있어요</p>
       <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-1">
