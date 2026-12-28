@@ -69,7 +69,7 @@ function GuestJournalExample() {
         <JournalTabBar active="insights" onChange={(tab) => tab !== 'insights' && router.push(loginFor(tab))} />
         <div
           className="fixed inset-x-0 z-30 mx-auto w-[min(calc(100vw-2rem),398px)] lg:static lg:mx-0 lg:w-full"
-          style={{ bottom: 'calc(var(--hf-bottom-nav-shell-pad) + 0.75rem)' }}
+          style={{ bottom: 'calc(var(--hf-bottom-nav-h) + 0.75rem)' }}
         >
           <div className="flex items-center gap-3 rounded-hf-l bg-primary py-3 pl-5 pr-3 text-white">
             <p className="min-w-0 flex-1">

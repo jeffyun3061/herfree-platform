@@ -67,20 +67,17 @@ test('home choices keep a 44px touch area on a narrow phone', async ({ page }) =
   await fixtures(page);
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
-  const form = page.getByRole('region', { name: '개인일지 체험' });
-  await expect(form).toBeVisible();
-  for (const name of ['복용', '과로', '3']) {
-    const box = await form.getByRole('button', { name, exact: true }).boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-  }
-  const slider = form.getByRole('slider', { name: '수면 시간' });
-  expect((await slider.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await slider.press('ArrowRight');
-  await expect(slider).toHaveAttribute('aria-valuetext', '8시간');
-  // 스위치는 28px로 보이지만 바로 위 6px까지 눌린다.
-  const toggle = form.getByRole('switch', { name: '전조증상이 있었어요' });
-  await toggle.scrollIntoViewIfNeeded();
-  await toggle.click({ position: { x: 24, y: -6 }, force: true });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  const form = page.getByRole('group', { name: '바로 기록하기' });
+  await expect(form.getByRole('button', { name: '로그인하고 저장하기' })).toBeEnabled();
+  await form.getByRole('button', { name: '증상과 메모도 적기' }).click();
+  await form.getByRole('switch', { name: '증상이 있었어요', exact: true }).click();
+  const targets = [
+    ...['먹었어요', '보통', '심한 정도 3', '과로'].map((name) => form.getByRole('button', { name, exact: true })),
+    form.getByRole('switch', { name: '전조증상이 있었어요' }),
+    form.getByRole('slider', { name: '잠잔 시간' }),
+  ];
+  for (const target of targets) await expect.poll(async () => (await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await targets[5].press('ArrowRight');
+  await expect(targets[5]).toHaveAttribute('aria-valuetext', '7.5시간');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

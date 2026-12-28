@@ -1,6 +1,7 @@
 import type { ApiEnvelope } from '@/domain/common/types';
 import { publishAppNotice } from '@/lib/app-notice';
 import { clearAuth, getSessionUser } from '@/lib/auth-storage';
+import { clearJournalTryDraft } from '@/lib/journalTryDraft';
 
 /**
  * 브라우저에서는 항상 현재 페이지 origin + /api 프록시를 사용한다.
@@ -139,6 +140,7 @@ function handleUnauthorized(): void {
     path.startsWith('/reset-password');
 
   const hadSession = getSessionUser() !== null;
+  if (hadSession) clearJournalTryDraft();
   clearAuth();
 
   if (publicPath) {

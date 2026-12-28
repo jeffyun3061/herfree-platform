@@ -34,7 +34,8 @@ export function recordToSheetForm(
     recordDate: date,
     medicationStatus: record?.medicationStatus ?? 'NORMAL',
     avgSleep: record?.avgSleep ?? null,
-    stressLevel: record?.stressLevel ?? 'MEDIUM',
+    // 비워 둔 채 저장한 기록은 비운 대로 연다. 메모만 고쳐도 '보통'으로 바뀌면 안 된다.
+    stressLevel: record ? record.stressLevel : 'MEDIUM',
     hadSymptoms: mode === 'relapse' ? true : (record?.hadSymptoms ?? false),
     prodromalSymptoms: record?.prodromalSymptoms ?? [],
     severity: record?.severity ?? (mode === 'relapse' ? 3 : null),
@@ -56,7 +57,7 @@ export function sheetFormToInput(form: JournalRecordInput, sleepHours: number): 
     ...form,
     sleepHours,
     avgSleep,
-    stressLevel: form.stressLevel ?? 'MEDIUM',
+    stressLevel: form.stressLevel ?? null,
     hadSymptoms,
     prodromalSymptoms: hasProdromal ? form.prodromalSymptoms ?? [] : [],
     severity: hadSymptoms ? form.severity ?? 3 : null,

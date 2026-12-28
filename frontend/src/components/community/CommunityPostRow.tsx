@@ -79,15 +79,14 @@ export function CommunityPostRow({ post, audience, showBoard = true, compact = f
           ) : null}
         </div>
         {preview ? (
-          <p className={cn('mt-1 text-[14px] text-[#5C645A]', compact ? 'line-clamp-2 break-keep leading-[1.6] [overflow-wrap:anywhere]' : 'truncate leading-[1.5]')}>
+          <p className="mt-1 truncate text-[14px] leading-[1.5] text-[#5C645A]">
             {preview}
           </p>
         ) : null}
         {showsAnswer ? (
           <div className="mt-2 flex gap-1.5 text-[14px] leading-[1.6]">
             <ReplyArrowIcon className="mt-[3px] h-4 w-4 shrink-0 text-[#15695E]" />
-            {/* 읽는 동안 두 줄 자리를 잡아 두어 아래 글이 밀리지 않게 한다. */}
-            <p className={cn('line-clamp-2 min-w-0 break-keep text-[#44534B] [overflow-wrap:anywhere]', answer === null && 'min-h-[3.2em]')}>
+            <p className="min-w-0 truncate text-[#44534B]">
               <strong className="mr-1.5 font-bold text-[#15695E]">헤르프리</strong>
               {answer ?? '답변을 불러오는 중…'}
             </p>

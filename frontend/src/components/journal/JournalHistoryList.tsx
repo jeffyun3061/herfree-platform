@@ -120,11 +120,7 @@ function JournalRecordDetailScreen({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 overflow-y-auto bg-hf-page lg:bg-[#1E2621]/45 lg:py-12"
-      onClick={(event) => {
-        // PC에서만 가운데 창으로 뜬다. 화면을 꽉 채우는 폭에서는 옆 여백을 눌러도 닫지 않는다.
-        if (event.target === event.currentTarget && window.matchMedia('(min-width: 1024px)').matches) onClose();
-      }}
+      className="hf-in-frame fixed inset-0 z-50 overflow-y-auto bg-hf-page"
       role="dialog"
       aria-modal="true"
       aria-label="기록 상세"

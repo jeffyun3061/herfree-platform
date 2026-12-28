@@ -18,6 +18,8 @@ export type Post = {
   isMyPost: boolean;
   readable: boolean;
   staffReplied: boolean;
+  /** 비회원 홈에 보일 헤르프리 답글 앞부분. 서버에 아직 없는 칸(개발자 요청 예정)이라 오면 보이고 없으면 비운다. */
+  staffReplyPreview?: string | null;
 };
 
 // 게시글 상세 (PostDetailResponse) — isMyPost로 수정·삭제 버튼 노출을 결정한다

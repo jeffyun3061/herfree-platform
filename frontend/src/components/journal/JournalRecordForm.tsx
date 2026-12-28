@@ -13,7 +13,7 @@ import {
   JOURNAL_DETAIL_STRESS_OPTIONS,
   JOURNAL_DETAIL_TRIGGER_OPTIONS,
 } from '@/domain/journal/options';
-import { applyTryDraft, type JournalTryDraft } from '@/domain/journal/tryDraft';
+import { applyTryDraft, hasTryDraftInput, type JournalTryDraft } from '@/domain/journal/tryDraft';
 import type { WizardEntryMode } from '@/domain/journal/wizard';
 import {
   ChipButton,
@@ -61,6 +61,7 @@ export function JournalRecordForm({
   const [sleepHours, setSleepHours] = useState(7);
   const [sleepTouched, setSleepTouched] = useState(false);
   const [customProdromeText, setCustomProdromeText] = useState('');
+  const [missing, setMissing] = useState<string | null>(null);
 
   useEffect(() => {
     const baseForm = recordToSheetForm(initialRecord, targetDate, entryMode);
@@ -69,6 +70,7 @@ export function JournalRecordForm({
     setSleepHours(nextForm.sleepHours ?? 7);
     setSleepTouched(false);
     setCustomProdromeText('');
+    setMissing(null);
   }, [initialRecord, targetDate, entryMode, tryDraft]);
 
   const currentRecordDate = form.recordDate || targetDate || toDateInputValue();
@@ -118,7 +120,8 @@ export function JournalRecordForm({
     setForm((prev) => ({
       ...prev,
       hadSymptoms: !prev.hadSymptoms,
-      severity: prev.hadSymptoms ? null : prev.severity ?? 3,
+      // 홈에서 넘어온 기록은 강도도 직접 고르게 한다.
+      severity: prev.hadSymptoms ? null : prev.severity ?? (tryDraft && !initialRecord ? null : 3),
       triggers: [],
     }));
   };
@@ -134,6 +137,10 @@ export function JournalRecordForm({
   };
 
   const handleSave = async () => {
+    // 홈에서 넘어온 값에는 고르지 않은 답이 있을 수 있다. 비운 채 저장하면 '안 먹음'처럼 다른 뜻이 된다.
+    if (form.supplementTaken == null) return setMissing('영양제를 복용했는지 골라 주세요.');
+    if (form.hadSymptoms && form.severity == null) return setMissing('증상이 얼마나 심했는지 골라 주세요.');
+    setMissing(null);
     const payload = sheetFormToInput({ ...form, recordDate: currentRecordDate }, sleepHours);
     // 슬라이더는 한 시간 단위라, 손대지 않은 수면값(예: 7.5시간)은 원래 기록 그대로 보낸다.
     const keepSleep = initialRecord && !sleepTouched;
@@ -151,6 +158,12 @@ export function JournalRecordForm({
         isEditMode,
         onDateChange: (date) => setForm((prev) => ({ ...prev, recordDate: date })),
       })}
+
+      {tryDraft && hasTryDraftInput(tryDraft) && initialRecord ? (
+        <p role="status" className="mt-4 rounded-hf-m bg-[#F3ECDD] px-4 py-3 text-[14px] leading-[1.6] text-[#1E2621]">
+          이 날은 이미 기록이 있어 홈에서 고른 내용은 넣지 않았어요.
+        </p>
+      ) : null}
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
         <RecordSection first title="기본 컨디션" note="매일">
@@ -285,6 +298,7 @@ export function JournalRecordForm({
             />
           </RecordSection>
 
+          {missing ? <p role="alert" className="mb-3 rounded-hf-m bg-[#FDEEE9] px-4 py-3 text-[14px] text-[#9A2C12]">{missing}</p> : null}
           <button
             type="button"
             disabled={isSubmitting}
