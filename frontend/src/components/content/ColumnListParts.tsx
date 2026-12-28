@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PUBLIC_IMAGES } from '@/domain/assets/static';
-import { formatDate } from '@/domain/common/format';
+import { formatKstDate } from '@/domain/common/format';
 import { columnPlainText } from '@/domain/content/columnBody';
 import { isNewColumn } from '@/domain/content/columnList';
 import { CONTENT_THUMB_GRADIENTS, estimateReadMinutes, type Content } from '@/domain/content/types';
@@ -19,7 +19,7 @@ export function ColumnImage({ content, className, lazy = false }: { content: Con
 }
 
 function columnMeta(content: Content): string {
-  return `${formatDate(content.createdAt)} · ${estimateReadMinutes(content.content)}분 읽기`;
+  return `${formatKstDate(content.createdAt)} · ${estimateReadMinutes(content.content)}분 읽기`;
 }
 
 /** 처음 온 사람에게 먼저 권하는 고정 칼럼. */
