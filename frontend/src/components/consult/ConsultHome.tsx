@@ -59,7 +59,7 @@ export function ConsultHome() {
           {!staffUser && (
             <AuthEntryLink
               href={isLoggedIn ? WRITE_PATH : `/login?from=${encodeURIComponent(WRITE_PATH)}`}
-              className="mt-5 flex min-h-[52px] items-center justify-center gap-2 rounded-hf-m bg-[#0B3B36] text-[16px] font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="hf-btn hf-btn-dark mt-5 flex min-h-[52px] items-center justify-center gap-2 rounded-hf-m bg-[#0B3B36] text-[16px] font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <ConsultIcon name="pencil" className="h-[18px] w-[18px]" />
               문의 남기기
@@ -173,7 +173,7 @@ function InquiryListSection({ staffUser }: { staffUser: boolean }) {
             <button
               type="button"
               onClick={() => void (boardsError ? refetchBoards() : feed.retry())}
-              className="mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]"
+              className="hf-btn hf-btn-light mt-3 min-h-11 rounded-hf-m border border-[#CCC3B2] px-4 text-[14px] font-bold text-[#1E2621]"
             >
               다시 불러오기
             </button>
@@ -213,7 +213,7 @@ function InquiryListSection({ staffUser }: { staffUser: boolean }) {
             type="button"
             onClick={() => void feed.loadMore()}
             disabled={feed.isLoading}
-            className="mt-4 flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] transition-colors hover:bg-[#F3EDE1] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="hf-btn hf-btn-light mt-4 flex h-12 w-full items-center justify-center rounded-hf-m border border-[#CCC3B2] text-[14px] font-bold text-[#1E2621] hover:bg-[#F3EDE1] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {feed.isLoading ? '불러오는 중…' : '문의 더 보기'}
           </button>

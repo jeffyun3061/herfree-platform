@@ -9,7 +9,7 @@ import { MyPageSection } from '@/components/mypage/MyPageMenu';
 import { BookmarkIcon, SproutIcon } from '@/components/mypage/MyPageIcons';
 
 const BENEFITS = [
-  { icon: <CalendarIcon className="h-5 w-5" />, label: '무재발 일수 · 내 일지 요약', where: '개인일지' },
+  { icon: <CalendarIcon className="h-5 w-5" />, label: '평온한 날 · 내 일지 요약', where: '개인일지' },
   { icon: <PencilIcon className="h-5 w-5" />, label: '내가 쓴 글 · 받은 공감', where: '커뮤니티' },
   { icon: <BookmarkIcon className="h-5 w-5" />, label: '스크랩한 칼럼 · 글', where: '나중에 보기' },
 ];
@@ -35,7 +35,7 @@ export function GuestMyPage() {
           <div className="grid grid-cols-2 gap-2 pt-1">
             <AuthEntryLink
               href={`/signup?from=${from}`}
-              className="flex min-h-12 items-center justify-center rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary transition-opacity hover:opacity-90 max-[359px]:text-[14px]"
+              className="hf-btn flex min-h-12 items-center justify-center rounded-hf-m bg-hf-page px-2 text-[16px] font-bold text-primary hover:opacity-90 max-[359px]:text-[14px]"
             >
               무료로 회원가입
             </AuthEntryLink>

@@ -23,7 +23,7 @@ function HeaderIconLink({
   return (
     <Link
       href={href}
-      className="flex h-8 w-8 items-center justify-center text-[#3C443E]"
+      className="hf-btn hf-btn-light flex h-9 w-9 items-center justify-center rounded-full text-[#3C443E]"
       aria-label={label}
       title={label}
     >
@@ -74,7 +74,7 @@ export function MobileHeader() {
           </Link>
         </div>
 
-        <div className="flex h-8 shrink-0 items-center gap-[18px]">
+        <div className="flex h-9 shrink-0 items-center gap-2">
           {showHeaderActions ? (
             !isReady ? (
               <>
@@ -83,7 +83,7 @@ export function MobileHeader() {
                 </HeaderIconLink>
                 <Link
                   href="/login"
-                  className="text-[13px] font-medium text-[#3C443E]"
+                  className="hf-btn hf-btn-light flex h-9 items-center rounded-full px-4 text-[13px] font-semibold text-[#1E2621]"
                   aria-label="로그인"
                   title="로그인"
                 >
@@ -92,7 +92,7 @@ export function MobileHeader() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
-                  className="flex h-8 w-8 items-center justify-center text-[#3C443E]"
+                  className="hf-btn hf-btn-light flex h-9 w-9 items-center justify-center rounded-full text-[#3C443E]"
                   aria-label="메뉴"
                   title="메뉴"
                 >
@@ -111,7 +111,7 @@ export function MobileHeader() {
                 ) : (
                   <Link
                     href="/login"
-                    className="text-[13px] font-medium text-[#3C443E]"
+                    className="hf-btn hf-btn-light flex h-9 items-center rounded-full px-4 text-[13px] font-semibold text-[#1E2621]"
                     aria-label="로그인"
                     title="로그인"
                   >
@@ -121,7 +121,7 @@ export function MobileHeader() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
-                  className="flex h-8 w-8 items-center justify-center text-[#3C443E]"
+                  className="hf-btn hf-btn-light flex h-9 w-9 items-center justify-center rounded-full text-[#3C443E]"
                   aria-label="메뉴"
                   title="메뉴"
                 >

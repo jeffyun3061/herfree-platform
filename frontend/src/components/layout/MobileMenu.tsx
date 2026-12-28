@@ -79,14 +79,12 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
     if (!open) return;
     const shell = document.querySelector<HTMLElement>('.app-phone-shell');
     const bottomNav = document.querySelector<HTMLElement>('nav[aria-label="하단 메뉴"]');
-    const previousShellOverflowY = shell?.style.overflowY;
     const previousShellOverscroll = shell?.style.overscrollBehavior;
     const previousBottomNavVisibility = bottomNav?.style.visibility;
     const previousBottomNavPointerEvents = bottomNav?.style.pointerEvents;
 
     lockBodyScroll();
     if (shell) {
-      shell.style.overflowY = 'hidden';
       shell.style.overscrollBehavior = 'contain';
     }
     if (bottomNav) {
@@ -96,7 +94,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
 
     return () => {
       if (shell) {
-        shell.style.overflowY = previousShellOverflowY ?? '';
         shell.style.overscrollBehavior = previousShellOverscroll ?? '';
       }
       if (bottomNav) {
@@ -121,7 +118,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
 
   return createPortal(
     <div
-      className="fixed inset-x-0 top-0 z-[100] h-[100dvh] overflow-hidden bg-[rgba(7,22,18,.40)] backdrop-blur-[2px]"
+      className="hf-in-frame fixed inset-x-0 top-0 z-[100] h-[100dvh] overflow-hidden bg-[rgba(7,22,18,.40)] backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="전체 메뉴"
@@ -167,7 +164,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <Link
                   href="/signup"
                   onClick={onClose}
-                  className="flex flex-1 items-center justify-center rounded-[12px] bg-[#F3EDE3] py-3 text-[13.5px] font-bold text-[#0B3B36]"
+                  className="hf-btn flex flex-1 items-center justify-center rounded-[12px] bg-[#F3EDE3] py-3 text-[13.5px] font-bold text-[#0B3B36]"
                 >
                   회원가입
                 </Link>

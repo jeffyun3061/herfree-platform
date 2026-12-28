@@ -59,7 +59,7 @@ const PROVIDERS: Array<{
     signupLabel: '카카오로 시작하기',
     icon: KakaoIcon,
     className: 'bg-[#FEE500] text-[#191919]',
-    configuredClassName: 'hover:bg-[#f7db00] active:scale-[0.99]',
+    configuredClassName: 'hover:bg-[#f7db00]',
   },
   {
     provider: 'naver',
@@ -67,7 +67,7 @@ const PROVIDERS: Array<{
     signupLabel: '네이버로 시작하기',
     icon: NaverIcon,
     className: 'bg-[#03C75A] text-white',
-    configuredClassName: 'hover:bg-[#02b351] active:scale-[0.99]',
+    configuredClassName: 'hover:bg-[#02b351]',
   },
   {
     provider: 'google',
@@ -75,7 +75,7 @@ const PROVIDERS: Array<{
     signupLabel: 'Google로 시작하기',
     icon: GoogleIcon,
     className: 'border border-[#CCC3B2] bg-white text-[#1E2621]',
-    configuredClassName: 'hover:bg-[#FAF7F1] active:scale-[0.99]',
+    configuredClassName: 'hover:bg-[#FAF7F1]',
   },
 ];
 
@@ -115,7 +115,7 @@ export function SocialLoginButtons({
             type="button"
             onClick={() => handleClick(provider, label)}
             className={cn(
-              'flex h-[50px] w-full items-center justify-center gap-2.5 rounded-hf-m text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-bold transition-all',
+              'hf-btn flex h-[50px] w-full items-center justify-center gap-2.5 rounded-hf-m text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-bold',
               baseClassName,
               configured ? configuredClassName : 'opacity-55',
             )}

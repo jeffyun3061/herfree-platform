@@ -1,8 +1,11 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
+    // 사용자 화면은 PC에서도 폰과 똑같은 한 줄 화면이다. 폭에 따라 바뀌는 sm·md·lg·xl은 아래 plugins에서 관리자 화면에만 걸어 둔다.
+    screens: {},
     extend: {
       colors: {
         primary: {
@@ -106,7 +109,7 @@ const config: Config = {
         ],
       },
       maxWidth: {
-        app: '430px',
+        app: '480px',
         content: '80rem',
         prose: '42rem',
       },
@@ -128,7 +131,14 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addVariant }) => {
+      Object.entries({ sm: 640, md: 768, lg: 1024, xl: 1280 }).forEach(([name, width]) => {
+        addVariant(name, `@media (min-width: ${width}px) { :where(.admin-palette) & }`);
+      });
+      addVariant('max-lg', '&:not(:where(.admin-palette *))');
+    }),
+  ],
 };
 
 export default config;

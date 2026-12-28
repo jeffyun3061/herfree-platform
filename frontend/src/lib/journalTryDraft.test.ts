@@ -11,11 +11,11 @@ afterEach(() => {
 });
 
 describe('체험 양식 값 넘기기', () => {
-  it('고른 값만 기록 양식에 옮기고 나머지는 기본값을 둔다', () => {
+  it('고른 값만 옮기고, 고르지 않은 답은 비워 둔다', () => {
     const form = recordToSheetForm(null, DATE, 'daily');
     const next = applyTryDraft(form, { ...createEmptyTryDraft(DATE), triggers: ['OVERWORK'], memo: ' 피곤 ' });
     expect(next).toMatchObject({
-      hadSymptoms: true, severity: 3, triggers: ['OVERWORK'], memo: '피곤', sleepHours: 7, stressLevel: 'MEDIUM',
+      hadSymptoms: true, severity: null, triggers: ['OVERWORK'], memo: '피곤', sleepHours: 7, stressLevel: null,
     });
     expect(applyTryDraft(form, createEmptyTryDraft(DATE))).toMatchObject({ hadSymptoms: false, severity: null });
   });
@@ -23,6 +23,8 @@ describe('체험 양식 값 넘기기', () => {
   it('아무것도 고르지 않았거나 다른 날짜면 넘기지 않는다', () => {
     holdJournalTryDraft(createEmptyTryDraft(DATE));
     expect(peekJournalTryDraft(DATE)).toBeNull();
+    holdJournalTryDraft(createEmptyTryDraft(DATE), { keepEmpty: true });
+    expect(peekJournalTryDraft(DATE)).not.toBeNull();
     holdJournalTryDraft({ ...createEmptyTryDraft(DATE), memo: '메모' });
     expect(peekJournalTryDraft('2026-12-08')).toBeNull();
     expect(peekJournalTryDraft(DATE)?.memo).toBe('메모');

@@ -1,134 +1,80 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useRouter } from 'next/navigation';
-import { CommunityNoticeLine } from '@/components/community/CommunityNoticeLine';
-import { HomeCheckCard } from '@/components/home/HomeCheckCard';
-import { HomeColumnPreview } from '@/components/home/HomeColumnPreview';
-import { HomeCommunitySection } from '@/components/home/HomeCommunitySection';
-import { HomeDailyQuotes } from '@/components/home/HomeDailyQuotes';
-import { HomeFooterLinks } from '@/components/home/HomeFooterLinks';
-import { HomeQuestionPills } from '@/components/home/HomeQuestionPills';
-import { HomeWeekStrip } from '@/components/home/HomeWeekStrip';
-import { JournalDashboardCard, JournalStartCard } from '@/components/journal/JournalDashboardCard';
-import { MedicalDisclaimer } from '@/components/layout/MedicalDisclaimer';
-import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { Button } from '@/components/ui/Button';
-import { ErrorMessage } from '@/components/ui/ErrorMessage';
-import { useAuth } from '@/hooks/useAuth';
-import { useBoards } from '@/hooks/useBoards';
-import { useHomeCommunityPosts } from '@/hooks/useHomeCommunityPosts';
-import { useHealthDataConsent, useJournalDashboard, useJournalHomeSummary } from '@/hooks/useJournal';
-import { usePostList } from '@/hooks/usePosts';
+import { useState } from 'react';
+import { MoonCalendar } from '@/components/home/moon/MoonCalendar';
+import { MoonHome } from '@/components/home/moon/MoonHome';
+import type { RecordCardMode } from '@/components/home/moon/MoonRecordCard';
+import { todayJournalDate } from '@/domain/journal/calendar';
+import type { JournalRecord } from '@/domain/journal/types';
+import { useHealthDataConsent, useJournalDashboard, useJournalMonthlyRecords } from '@/hooks/useJournal';
 
-function MemberJournalCard() {
-  const router = useRouter();
+const NO_RECORDS: JournalRecord[] = [];
+
+export function MemberHomePage() {
+  const [today] = useState(todayJournalDate);
+  const [year, month] = today.split('-').map(Number);
   const consent = useHealthDataConsent();
   const agreed = consent.data?.agreed === true;
   const dashboard = useJournalDashboard(agreed);
-  const summary = useJournalHomeSummary(agreed);
+  const monthly = useJournalMonthlyRecords(year, month, agreed);
+  const [savedDate, setSavedDate] = useState<string | null>(null);
 
-  const recordDaily = () => router.push('/record');
-  const error = consent.error ?? dashboard.error;
+  const records = monthly.data ?? NO_RECORDS;
+  const summary = dashboard.data;
+  const error = consent.error ?? (agreed ? dashboard.error ?? monthly.error : null);
+  const isWaiting = !error && (!consent.data || (agreed && (!summary || !monthly.data)));
+  const isNew = agreed ? Boolean(summary && !summary.todayRecord && !summary.lastRelapseDate && summary.relapseFreeDays === 0 && records.length === 0) : Boolean(consent.data);
 
-  if (error) {
-    return (
-      <div className="space-y-3 border-y border-[#E2DACB] py-4 lg:self-start">
-        <ErrorMessage message={error} className="!rounded-hf-m" />
-        <Button type="button" variant="secondary" fullWidth className="!rounded-hf-m !bg-transparent !ring-primary !text-primary !shadow-none" onClick={() => void (consent.error ? consent.refetch() : dashboard.refetch())}>
-          개인일지 다시 불러오기
-        </Button>
-      </div>
-    );
-  }
-  if (consent.data && !agreed) return <JournalStartCard needsConsent onStart={recordDaily} />;
-  if (!dashboard.data || (summary.isLoading && !summary.data)) {
-    return (
-      <div
-        role="status"
-        aria-label="개인일지 불러오는 중"
-        className="h-[618px] lg:h-auto lg:min-h-[618px] animate-pulse rounded-hf-l bg-[#DDD5C5]"
-      />
-    );
-  }
-  const { todayRecord, lastRelapseDate, relapseFreeDays } = dashboard.data;
-  const hasNoRecord = !todayRecord && !lastRelapseDate && relapseFreeDays === 0;
-  if (hasNoRecord) return <JournalStartCard needsConsent={false} onStart={recordDaily} />;
+  const cardMode: RecordCardMode = !consent.data ? 'waiting' : agreed ? 'member' : 'consent';
+  const refresh = () => {
+    if (consent.error) void consent.refetch();
+    if (dashboard.error) void dashboard.refetch();
+    if (monthly.error) void monthly.refetch();
+  };
+
+  const title = (() => {
+    if (summary?.todayRecord?.hadSymptoms) return <>오늘은<br />푹 쉬어 가요</>;
+    if (isNew) return <>오늘 첫 달을<br />띄워 볼까요?</>;
+    if (summary && summary.relapseFreeDays > 0) return <>증상 없이<br />{summary.relapseFreeDays.toLocaleString('ko-KR')}일째예요</>;
+    if (summary?.todayRecord) return <>오늘 달이<br />떴어요</>;
+    return <>오늘 하루를<br />적어 볼까요?</>;
+  })();
+
+  const stat = error ? (
+    <>
+      <span role="alert">기록을 불러오지 못했어요</span>
+      <button type="button" onClick={refresh} className="min-h-11 font-bold text-white underline underline-offset-4">다시 불러오기</button>
+    </>
+  ) : isNew ? (
+    <span>하루를 적으면 그날 밤의 달이 떠요</span>
+  ) : monthly.data ? (
+    <><span>{month}월에 뜬 달</span><strong>{records.length}개</strong></>
+  ) : (
+    <span>&nbsp;</span>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <HomeWeekStrip days={dashboard.data.timelineDays} />
-      <div className="lg:grid lg:flex-1">
-        <JournalDashboardCard
-          dashboard={dashboard.data}
-          summary={summary.data}
-          onRecordDaily={recordDaily}
+    <MoonHome
+      audience="member"
+      today={today}
+      title={<span style={{ opacity: isWaiting ? 0 : 1, transition: 'opacity .3s' }}>{title}</span>}
+      stat={stat}
+      cardMode={cardMode}
+      onSaved={(record) => {
+        setSavedDate(record.recordDate);
+        void dashboard.refetch();
+        void monthly.refetch();
+      }}
+      calendar={
+        <MoonCalendar
+          month={today}
+          today={today}
+          records={records}
+          focusDate={savedDate}
+          journalHref="/journal"
+          hint={records.length > 0 ? '날을 누르면 그날 기록이 보여요.' : monthly.isLoading && agreed ? '기록을 불러오고 있어요.' : error ? '기록을 불러오면 여기에 보여요.' : '아직 비어 있어요. 오늘부터 채워 봐요.'}
         />
-      </div>
-    </div>
-  );
-}
-
-export function MemberHomePage() {
-  const { user } = useAuth();
-  const { boards } = useBoards();
-  const noticeBoardId = useMemo(
-    () => boards.find((board) => board.boardType === 'NOTICE')?.id ?? null,
-    [boards],
-  );
-  const { postPage: noticePosts, isLoading: noticeLoading } = usePostList(
-    noticeBoardId,
-    1,
-    '',
-    'createdAt,desc',
-    undefined,
-    { enabled: noticeBoardId !== null },
-  );
-  const { data: posts, isLoading, error } = useHomeCommunityPosts();
-
-  return (
-    <div className="mx-auto w-full max-w-app bg-hf-page lg:max-w-none lg:bg-transparent">
-      <ScreenHeader className="lg:hidden" />
-      <div className="flex flex-col gap-12 px-[var(--hf-page-px)] pb-5 pt-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:p-0">
-        <div className="lg:contents">
-          <h1 className="mb-3 lg:col-span-2 lg:mb-0 lg:mt-2 break-keep text-[16px] leading-[1.5] text-[#4A514B]">
-            {user?.nickname ? (
-              <>
-                <strong className="font-bold text-[#1E2621]">{user.nickname}</strong>님,{' '}
-              </>
-            ) : null}
-            오늘 컨디션은 어떠세요?
-          </h1>
-          <div className="lg:flex lg:flex-col lg:self-stretch">
-            <div className="lg:grid lg:flex-1">
-              <MemberJournalCard />
-            </div>
-            <CommunityNoticeLine post={noticePosts.content[0] ?? null} isLoading={noticeLoading} />
-            <HomeDailyQuotes className="mt-9 lg:mt-5" />
-          </div>
-        </div>
-        <div className="pc-panel lg:self-stretch lg:px-8 lg:pb-8 lg:pt-7">
-          <HomeCommunitySection
-            audience="member"
-            posts={posts ?? []}
-            isLoading={isLoading}
-            hasError={Boolean(error)}
-          />
-        </div>
-        <HomeCheckCard className="lg:col-span-2" />
-        <div className="pc-panel lg:col-span-2 lg:px-8 lg:pb-7 lg:pt-6">
-          <HomeQuestionPills />
-        </div>
-        <div className="lg:col-span-2">
-          <div className="pc-panel lg:px-8 lg:pb-3 lg:pt-7">
-            <HomeColumnPreview />
-          </div>
-          <HomeFooterLinks />
-          <MedicalDisclaimer
-            compact
-            className="mt-5 !rounded-hf-m !border-0 !bg-[#F5EFDF] !text-[12px]"
-          />
-        </div>
-      </div>
-    </div>
+      }
+    />
   );
 }

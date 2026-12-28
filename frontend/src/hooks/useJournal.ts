@@ -194,6 +194,15 @@ export function useJournalRecordByDate(date: string, enabled = true) {
   );
 }
 
+/** 홈 기록 카드용. 어느 날짜의 답인지 함께 담아, 날짜를 바꾼 직후 옛 기록 위에 저장하는 일을 막는다. */
+export function useHomeJournalRecord(date: string, enabled = true) {
+  return useApiQuery(
+    async () => ({ date, record: (await journalApi.fetchJournalRecordByDate(date)) ?? null }),
+    [date],
+    { enabled },
+  );
+}
+
 /**
  * Imperative date lookup for calendar/timeline actions.
  * `null` means no record exists; transport and authorization errors remain errors so a blank form is not opened.

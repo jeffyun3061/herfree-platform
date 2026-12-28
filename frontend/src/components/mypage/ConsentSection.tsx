@@ -14,7 +14,7 @@ type ConsentSectionProps = {
 };
 
 /** 동의 버튼 공통 모양 */
-export const CONSENT_BUTTON_CLASS = 'min-h-12 !rounded-hf-m !text-[16px] !font-bold !shadow-none';
+export const CONSENT_BUTTON_CLASS = 'min-h-12 !rounded-hf-m !text-[16px] !font-bold';
 export const CONSENT_REVOKE_CLASS = `${CONSENT_BUTTON_CLASS} !bg-transparent !text-[#A23E22] !ring-[#CCC3B2]`;
 
 export function ConsentSection({ eyebrow, title, status, agreed, lines, policyHref, message, children }: ConsentSectionProps) {

@@ -86,6 +86,7 @@ export function SegmentButton({ selected, onClick, children }: ChoiceProps) {
         'flex min-h-12 flex-1 items-center justify-center rounded-hf-m border px-3 text-[14px] transition-colors',
         FOCUS_CLASS,
         choiceTone(selected),
+        selected && 'hf-btn',
       )}
     >
       {children}
@@ -99,7 +100,7 @@ export function ChipButton({ selected, onClick, children }: ChoiceProps) {
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={cn('min-h-11 rounded-hf-m border px-4 text-[14px] transition-colors', FOCUS_CLASS, choiceTone(selected))}
+      className={cn('min-h-11 rounded-hf-m border px-4 text-[14px] transition-colors', FOCUS_CLASS, choiceTone(selected), selected && 'hf-btn')}
     >
       {children}
     </button>

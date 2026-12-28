@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { StepBackButton, StepColumns } from '@/components/check/StepArticleParts';
+import { StepPhotoCard } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { JOURNEY_STEPS, stepHref } from '@/domain/check/herfreeCheck';
 import { STEP_ARTICLES, type ArticleBlock } from '@/domain/check/stepArticle';
@@ -39,10 +40,10 @@ function Block({ block }: { block: ArticleBlock }) {
     case 'subheading':
       return <h3 className="mt-7 break-keep text-[16px] font-bold leading-[1.6] text-[#15695E]">{inline(block.text)}</h3>;
     case 'quote':
-      return <blockquote className="hf-display mt-8 break-keep rounded-hf-l bg-[#F3ECDD] px-6 py-7 text-[20px] font-bold leading-[1.6] tracking-[-0.01em] text-[#0B3B36] [text-wrap:balance]">{block.text}</blockquote>;
+      return <blockquote className="hf-display mt-8 hf-lift break-keep rounded-hf-l bg-[#F3ECDD] px-6 py-7 text-[20px] font-bold leading-[1.6] tracking-[-0.01em] text-[#0B3B36] [text-wrap:balance]">{block.text}</blockquote>;
     case 'speech':
       return (
-        <div className="mt-5 flex flex-col gap-3.5 rounded-hf-l border border-[#E2DACB] bg-hf-card px-5 py-5">
+        <div className="mt-5 flex flex-col gap-3.5 hf-lift rounded-hf-l bg-white px-5 py-5">
           {block.lines.map((line) => (
             <p key={line} className={cn(BODY, 'leading-[1.75]')}>{line}</p>
           ))}
@@ -58,7 +59,7 @@ function Block({ block }: { block: ArticleBlock }) {
       );
     case 'blanks':
       return (
-        <div className="mt-5 rounded-hf-l border border-[#E2DACB] bg-hf-card px-5 pb-5">
+        <div className="hf-lift mt-5 rounded-hf-l bg-white px-5 pb-5">
           <ul>
             {block.items.map(({ label, example }) => (
               <li key={label} className={cn('border-b border-dashed border-[#CCC3B2] pt-5', example ? 'pb-2.5' : 'pb-9')}>
@@ -113,10 +114,12 @@ export function StepArticle({ step: number }: { step: number }) {
   return (
     <article className="hf-page-x pb-10 pt-2 lg:mx-auto lg:max-w-[640px] lg:py-8">
       <StepBackButton />
-      <header className="mt-2 rounded-hf-l bg-[#0B3B36] px-6 py-7 text-white">
-        <p className="text-[14px] font-bold text-[#E7C77E]">STEP {number}</p>
-        <h1 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><PhraseTitle title={step.title} /></h1>
-        <p className="mt-2 break-keep text-[16px] leading-[1.7] text-white/90 [text-wrap:balance]">{step.goal}</p>
+      <header className="mt-2">
+        <StepPhotoCard step={number} className="min-h-[220px] justify-end pb-6 pt-10">
+          <p className="text-[14px] font-bold text-[#FFE3A1]">STEP {number}</p>
+          <h1 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><PhraseTitle title={step.title} /></h1>
+          <p className="mt-2 break-keep text-[16px] leading-[1.7] [text-wrap:balance]">{step.goal}</p>
+        </StepPhotoCard>
       </header>
 
       <div className="mt-8">
@@ -149,7 +152,7 @@ export function StepArticle({ step: number }: { step: number }) {
         </a>
         에 언제든 이야기할 수 있어요. 24시간 열려 있어요.
       </p>
-      <Link href="/check" className={cn('mt-6 flex min-h-12 items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary transition-colors hover:bg-[#F4EEE3]', FOCUS)}>
+      <Link href="/check" className={cn('hf-btn hf-btn-light mt-6 flex min-h-12 items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary hover:bg-[#F4EEE3]', FOCUS)}>
         테스트로 돌아가기
       </Link>
     </article>

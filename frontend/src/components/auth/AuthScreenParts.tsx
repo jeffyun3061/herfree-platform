@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 
 /** 로그인·가입·비밀번호 화면의 입력칸과 큰 버튼 */
 export const AUTH_FIELD_CLASS = 'min-h-[50px] !rounded-hf-m !border-[#CCC3B2] !py-3 !text-[16px] focus:!border-primary';
-export const AUTH_SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold !shadow-none';
+export const AUTH_SUBMIT_CLASS = 'min-h-[52px] !rounded-hf-m !text-[16px] !font-bold';
 export const AUTH_TEXT_LINK_CLASS =
   'flex min-h-11 items-center justify-center text-[14px] font-bold text-[#15695E] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
 

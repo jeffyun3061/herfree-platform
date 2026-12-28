@@ -119,7 +119,7 @@ function RecordPageContent() {
         {statisticsNotice}
         <div className="mx-auto max-w-app space-y-3">
           <ErrorMessage message={loadError ?? '기록을 불러오지 못했어요.'} className="!rounded-hf-m" />
-          <Button type="button" fullWidth className="min-h-12 !rounded-hf-m !shadow-none" onClick={() => void refetchRecord()}>
+          <Button type="button" fullWidth className="min-h-12 !rounded-hf-m" onClick={() => void refetchRecord()}>
             다시 불러오기
           </Button>
         </div>
