@@ -288,6 +288,8 @@ body {
     outline: none;
   }
 
+  /* Match the Tiptap editor in previews and published posts. */
+  .hf-community-body.hf-community-rich { white-space: break-spaces; }
   .hf-community-rich p { margin: 0; min-height: 1.8em; }
   .hf-community-rich h2 { margin: 1rem 0 .5rem; font-size: 1.3em; font-weight: 800; line-height: 1.6; }
   .hf-community-rich h3 { margin: .8rem 0 .4rem; font-size: 1.12em; font-weight: 700; line-height: 1.7; }
