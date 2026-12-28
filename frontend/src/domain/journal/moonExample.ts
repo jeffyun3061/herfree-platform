@@ -1,4 +1,4 @@
-/** 비회원 달력에 보이는 예시 기록. 화면에는 늘 '예시'라고 적는다. */
+/** 비회원 달력에 보이는 예시 기록. 달력 아래에 '예시'라고 적는다. */
 import { addJournalMonths, buildJournalMonthDays } from '@/domain/journal/calendar';
 import type { JournalRecord, StressLevel } from '@/domain/journal/types';
 

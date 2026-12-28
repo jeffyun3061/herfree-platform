@@ -18,7 +18,7 @@ export function GuestHomePage({ isChecking = false }: { isChecking?: boolean }) 
       audience="guest"
       today={today}
       title={<>하루를 적으면<br />달이 하나 떠요</>}
-      stat={<><span>증상 없이 (예시)</span><strong>23일째</strong></>}
+      stat={<><span>증상 없이</span><strong>23일째</strong></>}
       cardMode={isChecking ? 'waiting' : 'guest'}
       calendar={
         <MoonCalendar
