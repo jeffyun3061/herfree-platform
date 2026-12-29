@@ -1,3 +1,4 @@
+import { LinkedText } from '@/components/content/LinkedText';
 import { Fragment } from 'react';
 import { cn } from '@/lib/cn';
 import { parseRichContent } from '@/domain/post/richContent';
@@ -21,7 +22,11 @@ export function ReadableContent({ text, richContent, variant = 'article', classN
   if (variant === 'community') {
     const document = parseRichContent(richContent);
     if (document) return <div className={cn('hf-community-body hf-community-rich', className)}><RichPostDocument document={document} /></div>;
-    return <div className={cn('hf-readable-content hf-community-body', 'hf-readable-content--community', className)}>{text.replace(/\r\n?/g, '\n')}</div>;
+    return (
+      <div className={cn('hf-readable-content hf-community-body', 'hf-readable-content--community', className)}>
+        <LinkedText text={text.replace(/\r\n?/g, '\n')} />
+      </div>
+    );
   }
   const normalized = text.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   const paragraphs = normalized ? normalized.split(/\n{2,}/) : [];
