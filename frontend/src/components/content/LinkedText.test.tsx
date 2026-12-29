@@ -14,3 +14,11 @@ it('links only web URLs and leaves HTML, line breaks and punctuation literal', (
     expect(a.rel).toBe('noopener noreferrer nofollow ugc');
   }
 });
+
+it('normalizes the destination without changing the visible address', () => {
+  const text = 'HTTPS://EXAMPLE.ORG https://user@example.org javascript:alert(1)';
+  const { container } = render(<LinkedText text={text} />);
+  expect(container.textContent).toBe(text);
+  expect(container.querySelectorAll('a')).toHaveLength(1);
+  expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.org/');
+});

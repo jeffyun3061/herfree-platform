@@ -18,7 +18,9 @@ function address(raw: string) {
   try {
     const url = new URL(href);
     if (url.username || url.password || !/^https?:\/\/[^/]/i.test(href)) return null;
-    return href;
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    const scheme = url.protocol === 'https:' ? 'https://' : 'http://';
+    return { href: scheme + url.href.slice(scheme.length), label: href };
   } catch {
     return null;
   }
@@ -29,12 +31,12 @@ export function LinkedText({ text }: { text: string }) {
   let start = 0;
   for (const match of text.matchAll(token)) {
     if (match[0].startsWith('<') || /[\w:/]/.test(text.charAt(match.index - 1))) continue;
-    const href = address(match[0]);
-    if (!href) continue;
+    const link = address(match[0]);
+    if (!link) continue;
     parts.push(text.slice(start, match.index),
-      <a key={match.index} href={href} target="_blank" rel="noopener noreferrer nofollow ugc"
-        className="text-[#12645D] underline underline-offset-2 [overflow-wrap:anywhere]">{href}</a>);
-    start = match.index + href.length;
+      <a key={match.index} href={link.href} target="_blank" rel="noopener noreferrer nofollow ugc"
+        className="text-[#12645D] underline underline-offset-2 [overflow-wrap:anywhere]">{link.label}</a>);
+    start = match.index + link.label.length;
   }
   return <>{parts}{text.slice(start)}</>;
 }
