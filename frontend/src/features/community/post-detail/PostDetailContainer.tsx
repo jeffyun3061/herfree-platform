@@ -12,6 +12,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
 import { useComments } from '@/hooks/useComments';
+import { useBottomNavLeaveGuard } from '@/hooks/useBottomNavLeaveGuard';
 import { usePostBookmark } from '@/hooks/usePostBookmark';
 import { usePostDetail } from '@/hooks/usePosts';
 import { isStaffOnlyBoardType } from '@/domain/board/types';
@@ -85,6 +86,7 @@ export default function PostDetailContainer() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const commentInputRef = useRef<HTMLTextAreaElement>(null);
+  const { leaveHref, stay } = useBottomNavLeaveGuard(commentText.trim() !== '');
 
   // 회원이 자기 문의를 예전 글 주소로 열면 상담문의 화면으로 보낸다(운영자는 여기서 답변)
   const openAsInquiry =
@@ -393,6 +395,16 @@ export default function PostDetailContainer() {
         isLoading={isConfirming || postActions.isPending}
         onConfirm={() => void handleConfirm()}
         onClose={() => setPendingConfirm(null)}
+      />
+      <ConfirmModal
+        open={leaveHref !== null}
+        className={SOFT_DIALOG_CLASS}
+        title="쓰던 댓글이 있어요"
+        message="다른 화면으로 가면 쓰던 댓글은 지워져요."
+        cancelLabel="계속 쓰기"
+        confirmLabel="이동하기"
+        onConfirm={() => leaveHref && router.push(leaveHref)}
+        onClose={stay}
       />
     </>
   );

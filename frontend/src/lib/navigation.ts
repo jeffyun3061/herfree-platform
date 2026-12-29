@@ -23,7 +23,6 @@ export const HIDE_NAV_PATHS = [
   '/auth',
   '/admin',
   '/community/write',
-  '/community/posts',
   '/inquiry/write',
   '/consult/write',
 ] as const;

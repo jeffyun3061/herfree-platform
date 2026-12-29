@@ -1,3 +1,4 @@
+import { HOME_SHARE_IMAGE } from '@/domain/site/shareImage';
 import type { Metadata } from 'next';
 import ContentListContainer from '@/features/contents/ContentListContainer';
 import { loadPublicContents } from '@/lib/contentMetadata';
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/contents' },
-  openGraph: { title: '헤르프리 칼럼', description, url: '/contents', siteName: '헤르프리', locale: 'ko_KR', type: 'website' },
+  openGraph: { title: '헤르프리 칼럼', description, url: '/contents', siteName: '헤르프리', locale: 'ko_KR', type: 'website', images: [HOME_SHARE_IMAGE] },
 };
 
 // 새 칼럼이 바로 보이도록 빌드 때가 아니라 요청할 때 읽는다.
