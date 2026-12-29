@@ -126,6 +126,19 @@ public class PostService {
             Long userId,
             String period
     ) {
+        return listPosts(boardId, keyword, pageable, userId, period, false);
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${community.guest-home-preview:false}")
+    private boolean guestHomePreview;
+
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getGuestHomePosts(Long boardId, String keyword, Pageable pageable, String period) {
+        return listPosts(boardId, keyword, pageable, null, period, guestHomePreview);
+    }
+
+    private Page<PostResponse> listPosts(Long boardId, String keyword, Pageable pageable,
+                                         Long userId, String period, boolean homePreview) {
         String normalizedKeyword = normalizeKeyword(keyword);
         UserRole viewerRole = resolveViewerRole(userId);
         PostListPeriod listPeriod = PostListPeriod.from(period);
@@ -138,11 +151,21 @@ public class PostService {
                 : Map.of();
         Map<Long, Integer> reactionCountMap = resolveReactionCountMap(posts.getContent());
         Map<Long, UserProfile> profileMap = resolveProfileMap(posts.getContent());
+        Map<Long, String> replies = new java.util.HashMap<>();
+        if (homePreview) {
+            Set<Long> ids = posts.stream().filter(PostResponse::eligibleForGuestPreview)
+                    .map(Post::getId).collect(Collectors.toSet());
+            if (!ids.isEmpty()) {
+                commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE)
+                        .forEach(row -> replies.put(row.getPostId(), row.getContent()));
+            }
+        }
         return posts.map(post -> {
             String nickname = resolveNickname(profileMap, post.getUser().getId());
             boolean staffReplied = staffRepliedMap.getOrDefault(post.getId(), false);
             int reactionCount = reactionCountMap.getOrDefault(post.getId(), 0);
-            return PostResponse.of(post, nickname, userId, viewerRole, staffReplied, reactionCount);
+            return PostResponse.of(post, nickname, userId, viewerRole, staffReplied, reactionCount,
+                    homePreview, replies.get(post.getId()));
         });
     }
 

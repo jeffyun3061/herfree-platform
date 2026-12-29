@@ -82,4 +82,25 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
                 OR (c.user.id <> c.post.user.id AND u.status = 'ACTIVE'))
             """)
     boolean existsStaffReplyOnPost(@Param("postId") Long postId, @Param("status") CommentStatus status);
+
+    interface FirstStaffReply {
+        Long getPostId();
+        String getContent();
+    }
+
+    @Query("""
+            SELECT c.post.id AS postId, c.content AS content FROM Comment c
+            WHERE c.id IN (
+                SELECT MIN(r.id) FROM Comment r JOIN r.user u
+                WHERE r.post.id IN :ids AND r.status = :status AND r.parent IS NULL
+                AND u.status = 'ACTIVE' AND u.role IN ('MODERATOR', 'ADMIN', 'SUPER_ADMIN')
+                AND u.id <> r.post.user.id
+                AND (r.post.board.boardType = 'ANONYMOUS_QUESTION' OR
+                     (r.isAnonymous = false AND EXISTS (
+                        SELECT p FROM UserProfile p WHERE p.user.id = u.id AND p.nickname = '헤르프리')))
+                GROUP BY r.post.id
+            )
+            """)
+    java.util.List<FirstStaffReply> firstStaffReplies(@Param("ids") java.util.Set<Long> ids,
+                                                      @Param("status") CommentStatus status);
 }

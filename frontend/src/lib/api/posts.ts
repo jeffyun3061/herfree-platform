@@ -35,6 +35,12 @@ export function fetchPosts(
   });
 }
 
+export function fetchGuestHomePosts(boardId: number | undefined, page: number, size: number) {
+  return request<PageData<Post>>('/api/posts', {
+    query: { boardId, page, size, sort: 'createdAt,desc', homePreview: true },
+  });
+}
+
 export function fetchPost(postId: number): Promise<PostDetail> {
   return request<PostDetail>(`/api/posts/${postId}`);
 }
