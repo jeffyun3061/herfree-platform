@@ -18,10 +18,12 @@ const stagingApiURL = process.env.STAGING_API_URL?.trim().replace(/\/$/, '');
 const origin = new URL(baseURL).origin;
 const mutationEnabled = mutationEnvironmentEnabled(baseURL);
 const expectedBackendEnvironment = expectedMutationBackendEnvironment(baseURL);
-const expectedReadOnlyBackendEnvironment = new Set([
-  'https://www.herpfree.co.kr',
-  'https://herpfree.co.kr',
-]).has(origin) ? 'prod' : expectedBackendEnvironment;
+const expectedReadOnlyBackendEnvironment =
+  new URL(baseURL).hostname === '127.0.0.1' && process.env.E2E_LOCAL_H2 === 'true' && !mutationEnabled
+    ? 'test'
+    : new Set(['https://www.herpfree.co.kr', 'https://herpfree.co.kr']).has(origin)
+      ? 'prod'
+      : expectedBackendEnvironment;
 const basicAuthUsername = process.env.E2E_HTTP_USERNAME?.trim();
 const basicAuthPassword = process.env.E2E_HTTP_PASSWORD?.trim();
 const httpCredentials = basicAuthUsername && basicAuthPassword

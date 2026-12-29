@@ -224,7 +224,7 @@ test.describe('상담문의', () => {
     await mockConsult(page, 'ADMIN', { bulk: 25, pendingOnlyOld: true });
     await page.goto('/consult?status=pending');
     const list = page.getByRole('region', { name: '전체 문의' });
-    await expect(list.getByRole('button', { name: '불러온 문의 중 답변대기 0건' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(list.getByRole('button', { name: '불러온 문의 중 답변대기 0', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(list.getByText('불러온 문의 중에는 답변대기가 없어요.', { exact: false })).toBeVisible();
     await expect(list.getByText('답변을 기다리는 문의가 없어요.')).toHaveCount(0);
     await list.getByRole('button', { name: '문의 더 보기' }).click();
