@@ -76,9 +76,9 @@ function PostRow({ post, audience, answer }: { post: Post; audience: CommunityAu
     <RowLink href={communityPostHref(post.id, audience)}>
       <small>{communityBoardLabel(post)}</small>
       <h3>{post.title}</h3>
-      {preview ? <p className={cn(styles.preview, styles.one)}>{preview}</p> : null}
+      {preview ? <p className={cn(styles.preview, styles.one)}><span data-nosnippet="">{preview}</span></p> : null}
       {reply !== undefined ? (
-        <p className={cn(styles.answer, styles.one)}><b>헤르프리</b>{reply ?? '답변을 불러오고 있어요'}</p>
+        <p className={cn(styles.answer, styles.one)}><b>헤르프리</b><span data-nosnippet="">{reply ?? '답변을 불러오고 있어요'}</span></p>
       ) : post.staffReplied ? (
         <p className={cn(styles.answer, styles.one)}><b>헤르프리가 답했어요</b></p>
       ) : null}
@@ -97,7 +97,7 @@ export function MoonCommunity({ audience }: { audience: CommunityAudience }) {
   const isGuest = audience === 'guest';
   const { boards } = useBoards();
   const [boardId, setBoardId] = useState<number | undefined>(undefined);
-  const { data, isLoading, error, refetch } = useHomeCommunityPosts(RAIL_COUNT, boardId);
+  const { data, isLoading, error, refetch } = useHomeCommunityPosts(RAIL_COUNT, boardId, isGuest);
   const posts = useMemo(() => data ?? [], [data]);
   const answers = useStaffAnswers(posts, !isGuest);
   const tabsRef = useRef<HTMLDivElement>(null);
