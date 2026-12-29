@@ -1,3 +1,4 @@
+import { LinkedText } from '@/components/content/LinkedText';
 import type { Comment } from '@/domain/comment/types';
 import { displayAuthorNickname } from '@/domain/comment/types';
 import { formatRelativeTime } from '@/domain/common/format';
@@ -73,7 +74,7 @@ export function CommentItem({
           <p className="mt-1 text-[12px] text-[#666D64]">답글 · 원댓글은 이 페이지에서 볼 수 없어요</p>
         )}
         <p className={cn('whitespace-pre-wrap break-keep text-[16px] leading-[1.7] text-[#2C342E] [overflow-wrap:anywhere]', !parent && 'mt-1')}>
-          {comment.content}
+          <LinkedText text={comment.content} />
         </p>
         {hasActions && (
           <div className="-ml-2 flex flex-wrap items-center gap-x-1">

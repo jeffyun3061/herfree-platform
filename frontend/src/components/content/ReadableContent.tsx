@@ -1,3 +1,4 @@
+import { LinkedText } from '@/components/content/LinkedText';
 import { Fragment } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -16,7 +17,7 @@ export function ReadableContent({ text, variant = 'article', className }: Readab
   if (variant === 'community') {
     return (
       <div className={cn('hf-readable-content', 'hf-readable-content--community', className)}>
-        {text.replace(/\r\n?/g, '\n')}
+        <LinkedText text={text.replace(/\r\n?/g, '\n')} />
       </div>
     );
   }
