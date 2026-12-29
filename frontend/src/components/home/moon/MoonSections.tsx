@@ -10,21 +10,34 @@ import { buildPublicPath } from '@/domain/assets/static';
 import { COMMUNITY_TAB_BOARD_TYPES, isAnonymousConcernBoard, isMaskedBoardType, isSecretStoryBoardType } from '@/domain/board/privateBoard';
 import { formatFeedTime } from '@/domain/common/format';
 import { DAILY_QUOTES } from '@/domain/home/dailyQuotes';
+import { isAppGuideNotice, noticeHref } from '@/domain/post/noticeHref';
 import type { Post } from '@/domain/post/types';
 import { getVideoThumbnail } from '@/domain/video/types';
 import { useBoards } from '@/hooks/useBoards';
 import { useContentList } from '@/hooks/useContents';
 import { useHomeCommunityPosts } from '@/hooks/useHomeCommunityPosts';
+import { useMainNotice } from '@/hooks/useMainNotice';
 import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 import { useVideos } from '@/hooks/useVideos';
-import { APP_GUIDE_PATH } from '@/domain/guide/appGuide';
 import { cn } from '@/lib/cn';
 import styles from './moon.module.css';
 
 const RAIL_COUNT = 6;
 const RAIL_GAP = 14;
 
-/** 테스트 카드와 앱처럼 쓰는 법 안내. 공지 자리는 늘 앱 안내가 차지하고, 다른 공지는 메뉴의 공지사항에서 본다. */
+/** 커뮤니티 맨 위와 같은 공지 한 건. 없거나 불러오지 못하면 자리를 차지하지 않는다. */
+function MoonNotice() {
+  const { boards, isLoading: boardsLoading } = useBoards();
+  const { notice, isLoading } = useMainNotice(boards);
+  if (!notice) return boardsLoading || isLoading ? <div className={cn(styles.notice, styles.noticeWait)} aria-hidden /> : null;
+  return (
+    <Link href={noticeHref(notice)} className={styles.notice}>
+      <span><em>공지</em><b>{notice.title}</b></span>
+      <small>{isAppGuideNotice(notice) ? '휴대폰 홈 화면에 추가하면 바로 열려요' : formatFeedTime(notice.createdAt)}</small>
+    </Link>
+  );
+}
+
 export function MoonCheckAndNotice() {
   return (
     <div className={cn(styles.section, styles.checkNotice)}>
@@ -37,10 +50,7 @@ export function MoonCheckAndNotice() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>
         </Link>
       </section>
-      <Link href={APP_GUIDE_PATH} className={styles.notice}>
-        <span><em>공지</em><b>헤르프리를 앱처럼 쓰는 법</b></span>
-        <small>휴대폰 홈 화면에 추가하면 바로 열려요</small>
-      </Link>
+      <MoonNotice />
     </div>
   );
 }

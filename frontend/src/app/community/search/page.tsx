@@ -8,6 +8,7 @@ import { usePostList } from '@/hooks/usePosts';
 import { useContentList } from '@/hooks/useContents';
 import { FAQ_GROUPS } from '@/domain/faq/content';
 import { getBoardLabelClass } from '@/domain/board/types';
+import { noticeHref } from '@/domain/post/noticeHref';
 import { getContentPreview } from '@/domain/content/types';
 import { BackButton } from '@/components/ui/BackButton';
 import { communityBoardLabel } from '@/components/community/CommunityPostRow';
@@ -147,7 +148,7 @@ export default function CommunitySearchPage() {
       labelClass: getBoardLabelClass(post.boardType),
       title: post.title,
       description: post.contentPreview || '게시글 내용을 확인해 보세요.',
-      href: `/community/posts/${post.id}`,
+      href: noticeHref(post),
     }));
 
     const contentResults = contentPage.content

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { NOTICE_LIST_PATH } from '@/domain/board/privateBoard';
+import { noticeHref } from '@/domain/post/noticeHref';
 import type { Post } from '@/domain/post/types';
 
 /** 공지 전체 목록으로 가는 링크. */
@@ -23,7 +24,7 @@ export function CommunityNoticeLine({ post, isLoading }: { post: Post | null; is
   return (
     <div className="mt-3 flex items-center gap-2 hf-lift-s rounded-hf-m bg-[#F3ECDD] px-3.5 text-[14px] text-[#1E2621]">
       <Link
-        href={`/community/posts/${post.id}`}
+        href={noticeHref(post)}
         className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <span className="shrink-0 font-bold text-[#15695E]">공지</span>

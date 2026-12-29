@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { useBoards } from '@/hooks/useBoards';
 import { usePostList } from '@/hooks/usePosts';
 import { formatRelativeTime } from '@/domain/common/format';
+import { noticeHref } from '@/domain/post/noticeHref';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { AdminPublishFab, AdminPublishLink } from '@/components/admin/AdminPublishLink';
 import { SubpageTitleRow } from '@/components/mypage/MyPageSubpage';
@@ -46,7 +47,7 @@ export default function NoticePage() {
           <ul>
             {postPage.content.map((post) => (
               <li key={post.id} className="border-b border-[#E2DACB]">
-                <Link href={`/community/posts/${post.id}`} className="group flex items-center gap-3 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <Link href={noticeHref(post)} className="group flex items-center gap-3 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 break-keep text-[16px] font-bold leading-[1.45] text-[#1E2621] decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
                       {post.title}

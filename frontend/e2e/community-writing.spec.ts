@@ -108,7 +108,7 @@ test.describe('community writing', () => {
     await page.screenshot({ path: testInfo.outputPath('writing-preview.png'), fullPage: true });
 
     await page.goto('/community/posts/41');
-    await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toBeVisible();
     const body = page.locator('article .hf-readable-content--community');
     await expect(body).toHaveText(text, { useInnerText: false });
     const postedLayout = await layout(body);

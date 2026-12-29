@@ -23,7 +23,6 @@ export const HIDE_NAV_PATHS = [
   '/auth',
   '/admin',
   '/community/write',
-  '/community/posts',
 ] as const;
 
 export const HIDE_SHELL_HEADER_PATHS = [
