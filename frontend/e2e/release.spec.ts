@@ -7,6 +7,7 @@ import {
 } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { verifyIfIsolatedRelease } from './support/isolated-release-target';
 import {
   expectedMutationBackendEnvironment,
   mutationEnvironmentEnabled,
@@ -26,6 +27,11 @@ const basicAuthPassword = process.env.E2E_HTTP_PASSWORD?.trim();
 const httpCredentials = basicAuthUsername && basicAuthPassword
   ? { username: basicAuthUsername, password: basicAuthPassword }
   : undefined;
+
+test.beforeEach(() => {
+  if (process.env.ISOLATED_RELEASE_SHARE_QA === 'true') test.setTimeout(180_000);
+  verifyIfIsolatedRelease();
+});
 
 type Envelope<T> = { success: boolean; message: string; data: T };
 type TestAccount = {
@@ -136,6 +142,7 @@ async function useAccountOnPage(page: Page, account: TestAccount): Promise<void>
 
 async function deleteAccount(account: TestAccount): Promise<void> {
   try {
+    verifyIfIsolatedRelease();
     const response = await account.api.delete('/api/users/me', { headers: csrf(account) });
     expect([204, 401, 404], await response.text()).toContain(response.status());
   } finally {
@@ -304,6 +311,7 @@ test.describe('staging data flow', () => {
       expect(head).toContain('property="og:description" content="로그인 후 게시글을 확인해 주세요."');
       expect(head).not.toContain(payload.content);
     } finally {
+      verifyIfIsolatedRelease();
       if (postId) expect((await account.api.delete(`/api/posts/${postId}`, { headers: csrf(account) })).status()).toBe(204);
       await deleteAccount(account);
     }
@@ -350,6 +358,7 @@ test.describe('staging data flow', () => {
         .toHaveAttribute('href', new RegExp(`from=%2Fcommunity%2Fposts%2F${postId}`));
       await expect(page.getByText(privateBody)).toHaveCount(0);
     } finally {
+      verifyIfIsolatedRelease();
       if (postId) expect((await account.api.delete(`/api/posts/${postId}`, { headers: csrf(account) })).status()).toBe(204);
       await deleteAccount(account);
     }
@@ -365,6 +374,7 @@ test.describe('staging data flow', () => {
       await expect(page.getByRole('button', { name: '기록 저장하기' })).toBeVisible({ timeout: 8_000 });
       await expect(page.getByText('개인일지를 준비하는 중...')).toHaveCount(0);
     } finally {
+      verifyIfIsolatedRelease();
       await deleteAccount(account);
     }
   });
@@ -404,6 +414,7 @@ test.describe('staging data flow', () => {
       await expect(page.locator('#new-password')).toBeVisible();
       await expect(page.getByLabel('새 비밀번호 확인')).toBeVisible();
     } finally {
+      verifyIfIsolatedRelease();
       await deleteAccount(account);
     }
   });
@@ -434,6 +445,7 @@ test.describe('staging data flow', () => {
       await expect(page.getByText('동의 중', { exact: true })).toBeVisible();
       expect(consentWrites).toEqual([]);
     } finally {
+      verifyIfIsolatedRelease();
       await deleteAccount(account);
     }
   });
@@ -502,6 +514,7 @@ test.describe('staging data flow', () => {
       await expect(page.getByRole('heading', { name: '스크랩한 글' })).toBeVisible();
       await expect(page.getByText(title)).toBeVisible();
     } finally {
+      verifyIfIsolatedRelease();
       if (reader && bookmarkAdded && postId) {
         await reader.api.delete(`/api/posts/${postId}/bookmark`, { headers: csrf(reader) });
       }
@@ -648,6 +661,7 @@ test.describe('staging data flow', () => {
       const normalUserAdmin = await first.api.get('/api/admin/reports');
       expect([401, 403]).toContain(normalUserAdmin.status());
     } finally {
+      verifyIfIsolatedRelease();
       if (first && journalId) {
         await first.api.delete(`/api/journal/records/${journalId}`, { headers: csrf(first) });
       }
