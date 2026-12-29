@@ -39,7 +39,9 @@ async function layout(locator: Locator) {
         const range = document.createRange();
         range.setStart(node, index);
         range.setEnd(node, index + 1);
-        const rect = range.getBoundingClientRect();
+        // WebKit may include a zero-width caret on the previous line at a wrap.
+        const rect = Array.from(range.getClientRects()).find(box => box.width > 0)
+          ?? range.getBoundingClientRect();
         firstTop ??= rect.top;
         rows.push(Math.round((rect.top - firstTop) / parseFloat(styles.lineHeight)));
       }
