@@ -85,6 +85,21 @@ class ListQueryCountIntegrationTest {
     }
 
     @Test
+    void guestPreviewSelectsOnlyFirstEligibleOperatorAnswer() {
+        jdbcTemplate.update("UPDATE boards SET board_type='ANONYMOUS_QUESTION' WHERE id=?", BOARD_ID);
+        jdbcTemplate.update("UPDATE users SET role='ADMIN' WHERE id IN (9201,9202,9203,9204)");
+        jdbcTemplate.update("UPDATE comments SET parent_id=9201 WHERE id=9202");
+        var ids = java.util.Set.of(POST_ID);
+        var replies = commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE);
+        assertThat(replies).singleElement().satisfies(row -> {
+            assertThat(row.getPostId()).isEqualTo(POST_ID);
+            assertThat(row.getContent()).isEqualTo("comment-9203");
+        });
+        jdbcTemplate.update("UPDATE boards SET board_type='QUERY_COUNT_TEST' WHERE id=?", BOARD_ID);
+        assertThat(commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE)).isEmpty();
+    }
+
+    @Test
     void commentListLoadsAuthorsWithoutNPlusOne() {
         var page = commentRepository.findByPostIdAndStatusOrderByCreatedAtAsc(
                 POST_ID, CommentStatus.ACTIVE, PageRequest.of(0, 20));
