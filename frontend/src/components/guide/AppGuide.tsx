@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { BackButton } from '@/components/ui/BackButton';
 import { PublicStaticImage } from '@/components/ui/PublicStaticImage';
 import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
-import { APP_GUIDE, APP_GUIDE_IMAGE_SIZE, APP_GUIDE_PHONES, type AppGuidePhone, type AppGuideSection, type AppGuideStep } from '@/domain/guide/appGuide';
+import { APP_GUIDE, APP_GUIDE_IMAGE_SIZE, APP_GUIDE_PHONES, APP_GUIDE_TITLE, type AppGuidePhone, type AppGuideSection, type AppGuideStep } from '@/domain/guide/appGuide';
 import { cn } from '@/lib/cn';
 import { canNavigateBackInApp } from '@/lib/navigateBack';
 
@@ -76,7 +76,7 @@ export function AppGuide() {
             onClick={() => (canNavigateBackInApp() ? router.back() : router.replace('/notice'))}
             className="-ml-3 !h-11 !w-11 !text-[#1E2621] hover:!bg-[#F4EEE3]"
           />
-          <h1 className="min-w-0 truncate text-[18px] font-bold text-[#1E2621]">헤르프리를 앱처럼 쓰는 법</h1>
+          <h1 className="min-w-0 truncate text-[18px] font-bold text-[#1E2621]">{APP_GUIDE_TITLE}</h1>
         </header>
 
         <div className="space-y-3 break-keep pb-5 pt-5 text-[14px] leading-[1.7] text-[#2C342E]">

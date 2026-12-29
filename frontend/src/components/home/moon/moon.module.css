@@ -924,6 +924,12 @@
   box-shadow: 0 1px 2px rgb(160 50 20 / 0.08), 0 4px 14px rgb(160 50 20 / 0.1);
   transition: transform 0.38s var(--spring);
 }
+.noticeWait {
+  min-height: 82px;
+  border-color: transparent;
+  background: #f6f2e9;
+  box-shadow: none;
+}
 .notice:active {
   transform: scale(0.97);
 }

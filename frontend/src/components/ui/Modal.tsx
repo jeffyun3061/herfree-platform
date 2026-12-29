@@ -87,9 +87,9 @@ export function Modal({ open, title, onClose, children, className }: ModalProps)
           className,
         )}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-lg font-semibold text-cream-foreground">{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 id={titleId} className="min-w-0 break-keep text-lg font-semibold text-cream-foreground">{title}</h2>
+          <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap" onClick={onClose}>
             닫기
           </Button>
         </div>

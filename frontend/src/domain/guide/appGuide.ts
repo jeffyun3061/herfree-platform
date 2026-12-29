@@ -5,6 +5,8 @@ export type AppGuideSection = { name: string; steps: AppGuideStep[]; tip?: AppGu
 export type AppGuidePhone = 'android' | 'iphone';
 
 export const APP_GUIDE_PATH = '/notice/app';
+/** 이 제목으로 올린 공지는 글 대신 그림 안내 화면을 연다. */
+export const APP_GUIDE_TITLE = '헤르프리를 앱처럼 쓰는 법';
 /** 캡처는 모두 같은 크기다. 줄을 맞추려고 한 비율로 잘랐다. */
 export const APP_GUIDE_IMAGE_SIZE = { width: 818, height: 900 };
 
