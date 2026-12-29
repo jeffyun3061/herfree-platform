@@ -14,12 +14,13 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { getCommunityBoards, isAnonymousConcernBoard, isNoticeBoardType, isSecretStoryBoardType, NOTICE_LIST_PATH } from '@/domain/board/privateBoard';
 import { getWritableBoards, isStaffOnlyBoardType } from '@/domain/board/types';
 import { needsPostListPeriod, postListPeriodHint, postListPeriodQuery } from '@/domain/post/sort';
+import { noticeHref } from '@/domain/post/noticeHref';
 import { validatePostSearchKeyword } from '@/domain/post/search';
 import { isStaff } from '@/domain/user/types';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
 import { useCommunityFeed } from '@/hooks/useCommunityFeed';
-import { usePostList } from '@/hooks/usePosts';
+import { useMainNotice } from '@/hooks/useMainNotice';
 import { useStaffAnswers } from '@/hooks/useStaffAnswers';
 import { getErrorMessage } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
@@ -84,11 +85,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
     enabled: isReady && !isGuestSearch && !isBoardPending && !isNoticeBoard,
   });
 
-  const noticeBoardId = useMemo(() => boards.find((board) => isNoticeBoardType(board.boardType))?.id ?? null, [boards]);
-  // 서버는 상단 고정한 공지를 맨 앞에 준다. 커뮤니티에는 그 한 건만 보여준다.
-  const notice = usePostList(noticeBoardId, 1, '', 'createdAt,desc', undefined, {
-    enabled: isReady && noticeBoardId !== null && !isNoticeBoard,
-  });
+  const { noticeBoardId, notice: mainNotice, ...notice } = useMainNotice(boards, isReady && !isNoticeBoard);
 
   useEffect(() => {
     if (isNoticeBoard) {
@@ -134,7 +131,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
   const hidesNotices = selectedBoardId === null && noticeBoardId !== null && keyword === '';
   const posts = hidesNotices ? feedPosts.filter((post) => post.boardType !== 'NOTICE') : feedPosts;
   const answers = useStaffAnswers(posts, isReady && isLoggedIn);
-  const noticeTotal = notice.isLoading || notice.error ? null : notice.postPage.totalElements;
+  const noticeTotal = notice.isLoading || notice.error ? null : notice.total;
   const total = feedTotal === null ? null : hidesNotices ? (noticeTotal === null ? null : Math.max(0, feedTotal - noticeTotal)) : feedTotal;
   const listError = boardsError ?? error;
   const showList = !isGuestSearch && !listError && !isLoading && isReady && !isBoardPending && !isNoticeBoard;
@@ -164,7 +161,6 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
       </InviteBar>
     );
   };
-  const mainNotice = notice.postPage.content[0] ?? null;
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-6">
@@ -311,7 +307,7 @@ export function CommunityFeed({ initialBoardId = null }: CommunityFeedProps) {
               <h2 id="community-side-notice" className="text-[16px] font-bold text-[#1E2621]">공지</h2>
               <NoticeListLink />
             </div>
-            <Link href={`/community/posts/${mainNotice.id}`} className="flex min-h-11 items-center border-t border-[#E2DACB] py-2.5 text-[14px] leading-[1.5] text-[#1E2621] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <Link href={noticeHref(mainNotice)} className="flex min-h-11 items-center border-t border-[#E2DACB] py-2.5 text-[14px] leading-[1.5] text-[#1E2621] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <span className="line-clamp-2 break-keep">{mainNotice.title}</span>
             </Link>
           </section>

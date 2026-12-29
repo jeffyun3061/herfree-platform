@@ -30,7 +30,7 @@ async function textLayout(locator: Locator) {
   });
 }
 
-test('editor, preview and post preserve readable wrapping without the bottom menu', async ({ page }, testInfo) => {
+test('editor, preview and post preserve readable wrapping, and only the post keeps the bottom menu', async ({ page }, testInfo) => {
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const data = path === '/api/users/me' ? { id: 11, nickname: '테스트', role: 'USER' }
@@ -53,7 +53,7 @@ test('editor, preview and post preserve readable wrapping without the bottom men
   expect(previewLayout.fontSize).toBe('17px'); expect(previewLayout.overflow).toBe(false);
   await page.screenshot({ path: testInfo.outputPath('writing-preview.png'), fullPage: true });
   await page.goto('/community/posts/41');
-  await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toBeVisible();
   const published = page.locator('.hf-readable-content--community');
   await expect(published).toHaveText(body);
   expect(await textLayout(published)).toEqual(previewLayout);
