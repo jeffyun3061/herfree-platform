@@ -31,16 +31,20 @@ async function layout(locator: Locator) {
     mirror.textContent = field ? field.value : element.textContent;
     document.body.append(mirror);
     const source = field ? mirror : element;
-    const node = source.firstChild!;
+    const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
     const rows: number[] = [];
     let firstTop: number | undefined;
-    for (let index = 0; index < (node.textContent?.length ?? 0); index++) {
-      const range = document.createRange();
-      range.setStart(node, index);
-      range.setEnd(node, index + 1);
-      const rect = range.getBoundingClientRect();
-      firstTop ??= rect.top;
-      rows.push(Math.round((rect.top - firstTop) / parseFloat(styles.lineHeight)));
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let index = 0; index < (node.textContent?.length ?? 0); index++) {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        // WebKit may include a zero-width caret on the previous line at a wrap.
+        const rect = Array.from(range.getClientRects()).find(box => box.width > 0)
+          ?? range.getBoundingClientRect();
+        firstTop ??= rect.top;
+        rows.push(Math.round((rect.top - firstTop) / parseFloat(styles.lineHeight)));
+      }
     }
     mirror.remove();
     return { width: contentWidth, fontSize: styles.fontSize, lineHeight: styles.lineHeight,
@@ -111,6 +115,10 @@ test.describe('community writing', () => {
     await expect(page.getByRole('navigation', { name: '하단 메뉴' })).toBeVisible();
     const body = page.locator('article .hf-community-body');
     await expect(body).toHaveText(text, { useInnerText: false });
+    const link = body.getByRole('link');
+    await expect(link).toHaveAttribute('href', 'https://example.invalid/' + 'long-path-'.repeat(12));
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
     const postedLayout = await layout(body);
     expect(postedLayout.width).toBe(inputLayout.width);
     expect(postedLayout.fontSize).toBe(inputLayout.fontSize);

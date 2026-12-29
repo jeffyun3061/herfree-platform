@@ -1,3 +1,4 @@
+import { LinkedText } from './LinkedText';
 import { Fragment, type ReactNode } from 'react';
 import { type RichNode } from '@/domain/post/richContent';
 
@@ -14,7 +15,8 @@ export function RichPostDocument({ document }: { document: RichNode }) {
       case 'blockquote': return <blockquote key={key}>{children}</blockquote>;
       case 'hardBreak': return <br key={key} />;
       case 'text': {
-        let text: ReactNode = node.text;
+        let text: ReactNode = node.marks?.some(mark => mark.type === 'link')
+          ? node.text : <LinkedText text={node.text ?? ''} />;
         for (const mark of node.marks ?? []) {
           text = mark.type === 'bold' ? <strong>{text}</strong>
             : <a href={mark.attrs.href} target="_blank" rel="noopener noreferrer nofollow ugc">{text}</a>;
