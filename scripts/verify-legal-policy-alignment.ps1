@@ -103,7 +103,16 @@ RequireText "memo field encryption scope" $privacyPage "자유입력 메모.*AES
 RequireText "memo field encryption scope in terms" $termsPage "자유입력 메모.*AES-GCM"
 RequireText "structured health data control scope" $privacyPage "구조화된 값.*DB 저장 암호화"
 RequireText "aggregate data is not called fully anonymous" $privacyPage "완전한 익명화"
-RequireText "public/member-only visibility" $termsPage "공개.*비회원.*회원 전용"
+foreach ($terms in @($termsPage, $termsDoc)) {
+    RequireText "guest excerpt exclusions" $terms "전체 공개.*비회원.*회원 공개.*본문·답글 미리보기에서 제외"
+}
+foreach ($policy in @($privacyPage, $privacyDoc)) {
+    RequireText "member title-only link preview" $policy "회원 공개.*링크를 공유하면 비회원에게 제목만.*본문·작성자 정보·댓글이 포함되지 않습니다"
+    RequireText "anonymous concern excerpt limit" $policy "익명 고민 글의 본문 앞부분.*최대 60자"
+    RequireText "full text and comments require login" $policy "글 전체와 댓글 목록은 계속 로그인 후"
+    RequireText "no implied permission for legacy posts" $policy "기존 글은 수정 화면에서 직접 동의하기 전까지 제외됩니다"
+    if ($policy -match "본문과 댓글이 비회원에게 공개") { Fail "guest access" "Full body and comments must stay private" }
+}
 RequireText "non-medical inquiry boundary" $termsPage "상담문의.*의료 상담"
 RequireText "JWT and cookie boundary" $termsPage "HttpOnly.*SameSite.*access JWT"
 RequireText "health consent policy version is explicit" $healthConsentService 'POLICY_VERSION\s*=\s*"2026-08-04"'

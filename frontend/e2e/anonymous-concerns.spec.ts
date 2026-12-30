@@ -74,7 +74,7 @@ test('writing preview keeps exact line breaks and wrapping on the published post
   const preview=page.locator('[data-testid="community-post-preview"] .hf-readable-content--community');
   await expect(preview).toHaveText(content);
   expect(await metrics('[data-testid="community-post-preview"] .hf-readable-content--community')).toEqual(editorMetrics);
-  await page.getByLabel('제목 공개 및 회원 본문 열람 범위를 확인했습니다.').check();
+  await page.getByLabel('제목 공개와 미리보기 변경 안내를 확인했습니다.').check();
   await page.locator('button[type=submit]').last().click();
   await page.getByRole('button',{name:'글 등록',exact:true}).click();
   await expect(page).toHaveURL(/\/community\/posts\/11$/);
@@ -191,10 +191,10 @@ test('concern writing acknowledges public content and forces hidden nicknames',a
   await page.locator('#title').fill('나누고 싶은 고민');
   await page.locator('#content').fill('경험을 나누고 싶습니다.');
   await page.locator('button[type=submit]').last().click();
-  await expect(page.getByText('제목 공개 및 회원 본문 열람 범위를 확인해 주세요.')).toBeVisible();
+  await expect(page.getByText('제목 공개와 미리보기 변경 안내를 확인해 주세요.')).toBeVisible();
   expect(submitted()).toBeNull();
   await expect(page.getByText('닉네임 비공개로 작성됩니다.')).toBeVisible();
-  await page.getByLabel('제목 공개 및 회원 본문 열람 범위를 확인했습니다.').check();
+  await page.getByLabel('제목 공개와 미리보기 변경 안내를 확인했습니다.').check();
   await page.locator('button[type=submit]').last().click();
   expect(submitted()).toBeNull();
   await page.getByRole('button',{name:'글 등록',exact:true}).click();

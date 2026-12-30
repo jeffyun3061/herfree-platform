@@ -107,6 +107,7 @@ public class PostService {
                 .isAnonymous(concern || request.isAnonymous())
                 .build();
 
+        applyPreviewChoice(post, request.guestPreviewVersion());
         postRepository.save(post);
         savePostImageIfPresent(post, request.imageUrl());
         recordAnalyticsEvent(AnalyticsService.POST_CREATED, userId);
@@ -131,6 +132,15 @@ public class PostService {
 
     @org.springframework.beans.factory.annotation.Value("${community.guest-home-preview:false}")
     private boolean guestHomePreview;
+
+    public String guestPreviewPolicy() {
+        return guestHomePreview ? Post.PREVIEW_VERSION : "";
+    }
+
+    private void applyPreviewChoice(Post post, String version) {
+        post.setGuestPreviewConsent(guestHomePreview && version != null
+                && PostResponse.supportsGuestPreview(post) ? version : null);
+    }
 
     @Transactional(readOnly = true)
     public Page<PostResponse> getGuestHomePosts(Long boardId, String keyword, Pageable pageable, String period) {
@@ -303,6 +313,7 @@ public class PostService {
         post.update(request.title(), request.content(),
                 AnonymousConcernPolicy.isConcernBoard(post.getBoard().getBoardType()) || request.isAnonymous());
         postImageStorageService.assertImageUrlAllowed(userId, request.imageUrl());
+        applyPreviewChoice(post, request.guestPreviewVersion());
         updatePostImage(post, request.imageUrl());
 
         String nickname = userProfileRepository.findByUserId(userId)

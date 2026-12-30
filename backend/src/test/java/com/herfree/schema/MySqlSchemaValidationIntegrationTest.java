@@ -45,6 +45,13 @@ class MySqlSchemaValidationIntegrationTest {
     @Test
     void flywaySchemaMatchesHibernateMappings() {
         assertThat(dataSource).isNotNull();
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = 'posts'
+                AND column_name IN ('guest_preview_version', 'guest_preview_consented_at')
+                AND is_nullable = 'YES' AND column_default IS NULL
+                """, Integer.class)).isEqualTo(2);
+
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM boards WHERE board_type='ANONYMOUS_QUESTION' AND is_active=1",Integer.class)).isEqualTo(1);
     }
 }

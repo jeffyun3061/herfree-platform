@@ -47,6 +47,28 @@ public class Post extends BaseTimeEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    public static final String PREVIEW_VERSION = "home-preview-v1";
+
+    @Column(name = "guest_preview_version", length = 32)
+    private String guestPreviewVersion;
+
+    @Column(name = "guest_preview_consented_at")
+    private java.time.Instant guestPreviewConsentedAt;
+
+    public boolean hasGuestPreviewConsent() {
+        return PREVIEW_VERSION.equals(guestPreviewVersion) && guestPreviewConsentedAt != null;
+    }
+
+    public void setGuestPreviewConsent(String version) {
+        if (visibility == PostVisibility.PUBLIC && PREVIEW_VERSION.equals(version)) {
+            if (!hasGuestPreviewConsent()) guestPreviewConsentedAt = java.time.Instant.now();
+            guestPreviewVersion = version;
+        } else {
+            guestPreviewVersion = null;
+            guestPreviewConsentedAt = null;
+        }
+    }
+
     // 조회수는 매 요청마다 +1되므로, 읽기 성능에 영향을 줄 수 있다.
     // 트래픽이 많아지면 Redis 캐시로 관리하고 주기적으로 DB에 반영하는 방식을 고려한다.
     @Column(nullable = false)
@@ -100,6 +122,7 @@ public class Post extends BaseTimeEntity {
 
     // 게시글 내용 수정 — setter 대신 명시적인 도메인 메서드를 써서 "수정"이라는 행위를 표현한다
     public void update(String title, String content, boolean isAnonymous) {
+        setGuestPreviewConsent(null);
         this.title = title;
         this.content = content;
         this.isAnonymous = isAnonymous;
@@ -117,11 +140,13 @@ public class Post extends BaseTimeEntity {
 
     // 작성자 또는 탈퇴 시 soft delete — 물리 삭제를 피하는 이유는 연관 댓글·신고 데이터를 보존하기 위함이다
     public void delete() {
+        setGuestPreviewConsent(null);
         this.status = PostStatus.DELETED;
     }
 
     // 탈퇴 회원의 글은 삭제하지 않고 익명으로 전환한다 — 커뮤니티 맥락을 유지하기 위함이다
     public void anonymize() {
+        setGuestPreviewConsent(null);
         this.isAnonymous = true;
     }
 
