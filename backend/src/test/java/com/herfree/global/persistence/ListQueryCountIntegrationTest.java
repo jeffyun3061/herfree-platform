@@ -90,6 +90,8 @@ class ListQueryCountIntegrationTest {
         jdbcTemplate.update("UPDATE users SET role='ADMIN' WHERE id IN (9201,9202,9203,9204)");
         jdbcTemplate.update("UPDATE comments SET parent_id=9201 WHERE id=9202");
         var ids = java.util.Set.of(POST_ID);
+        assertThat(commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE)).isEmpty();
+        jdbcTemplate.update("UPDATE comments SET staff_preview_approved_at=CURRENT_TIMESTAMP WHERE id IN (9201,9202,9203,9204)");
         var replies = commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE);
         assertThat(replies).singleElement().satisfies(row -> {
             assertThat(row.getPostId()).isEqualTo(POST_ID);

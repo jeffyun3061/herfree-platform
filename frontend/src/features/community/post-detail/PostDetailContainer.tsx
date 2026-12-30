@@ -11,6 +11,7 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useAuth } from '@/hooks/useAuth';
 import { useBoards } from '@/hooks/useBoards';
+import { fetchGuestPreviewPolicy } from '@/lib/api/posts';
 import { useComments } from '@/hooks/useComments';
 import { useBottomNavLeaveGuard } from '@/hooks/useBottomNavLeaveGuard';
 import { usePostBookmark } from '@/hooks/usePostBookmark';
@@ -100,11 +101,27 @@ export default function PostDetailContainer() {
   const isConcernPost = isAnonymousConcernBoard(postBoard?.boardType);
   const commentIsAnonymous = (isConcernPost && post?.isMyPost)
     || (commentIdentity?.postId === postId ? commentIdentity.isAnonymous : isConcernPost);
+  const [staffPreviewEnabled, setStaffPreviewEnabled] = useState(false);
+  const [approvedDraft, setApprovedDraft] = useState<{ postId: number; text: string } | null>(null);
+  useEffect(() => {
+    if (!staffUser) return;
+    let active = true;
+    fetchGuestPreviewPolicy().then(version => {
+      if (active) setStaffPreviewEnabled(version === 'home-preview-v1');
+    }).catch(() => { if (active) setStaffPreviewEnabled(false); });
+    return () => { active = false; };
+  }, [staffUser]);
+  const canApprove = staffPreviewEnabled && staffUser && replyParentId === null &&
+    post?.visibility === 'PUBLIC' && !post.isMyPost && (isConcernPost ||
+      (!commentIsAnonymous && user?.nickname === '헤르프리' &&
+        ['FREE', 'EXPERIENCE', 'RELATIONSHIP', 'PHOBIA'].includes(postBoard?.boardType ?? '')));
+  const approved = canApprove && approvedDraft?.postId === postId && approvedDraft.text === commentText;
   const replyTarget = replyParentId === null
     ? null
     : commentPage.content.find((comment) => comment.id === replyParentId) ?? null;
 
   const startReply = (commentId: number) => {
+    setApprovedDraft(null);
     setReplyParentId(commentId);
     setCommentError(null);
     window.requestAnimationFrame(() => {
@@ -131,8 +148,10 @@ export default function PostDetailContainer() {
       content: commentText,
       isAnonymous: commentIsAnonymous,
       parentId: replyParentId,
+      staffPreviewVersion: approved ? 'home-preview-v1' : undefined,
     });
     if (created) {
+      setApprovedDraft(null);
       setCommentText('');
       setReplyParentId(null);
       setCommentIdentity(null);
@@ -330,8 +349,17 @@ export default function PostDetailContainer() {
                         </label>
                       ))}
                     </div>
-                    <p className="mt-2 break-keep text-[12px] text-[#666D64]">본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>
+                    {!canApprove && <p className="mt-2 break-keep text-[12px] text-[#666D64]">본문을 볼 수 있는 회원만 답변을 읽을 수 있어요.</p>}
                   </fieldset>
+                )}
+                {canApprove && (
+                  <label className="mt-4 block rounded-hf-m bg-[#F3F7F5] p-3 text-sm">
+                    <input type="checkbox" className="mr-2 accent-primary" checked={approved}
+                      disabled={!commentText.trim() || isSubmitting}
+                      onChange={event => setApprovedDraft(event.target.checked ? { postId, text: commentText } : null)} />
+                    [선택] 이 답글 앞부분을 비회원에게 공개합니다
+                    <span className="mt-1 block text-xs">글쓴이도 동의한 경우에만 홈과 공개 목록 API에 최대 60자가 표시됩니다. 개인을 알아볼 수 있는 내용이나 진료 정보가 없는지 확인해 주세요. 내용을 바꾸면 다시 선택해야 합니다.</span>
+                  </label>
                 )}
                 <CommentComposer
                   inputRef={commentInputRef}
@@ -351,7 +379,7 @@ export default function PostDetailContainer() {
                       익명으로 작성
                     </label>
                   ) : null}
-                  onChange={setCommentText}
+                  onChange={text => { setApprovedDraft(null); setCommentText(text); }}
                   onCancelReply={cancelReply}
                   onSubmit={() => void handleComment()}
                 />

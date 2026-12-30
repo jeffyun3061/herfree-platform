@@ -55,6 +55,13 @@ public class Comment extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean isAnonymous;
 
+    @Column(name = "staff_preview_approved_at")
+    private java.time.Instant staffPreviewApprovedAt;
+
+    public void approveStaffPreview() {
+        staffPreviewApprovedAt = java.time.Instant.now();
+    }
+
     @Builder
     private Comment(Post post, User user, Comment parent, String content, boolean isAnonymous) {
         this.post = post;
@@ -69,11 +76,13 @@ public class Comment extends BaseTimeEntity {
 
     // 작성자 또는 탈퇴 시 soft delete — 댓글을 물리 삭제하면 게시글 댓글 수가 갑자기 줄어드는 UX 문제가 생긴다
     public void delete() {
+        staffPreviewApprovedAt = null;
         this.status = CommentStatus.DELETED;
     }
 
     // 관리자에 의한 숨김 — 신고 처리 결과로 호출될 수도 있다
     public void hide() {
+        staffPreviewApprovedAt = null;
         this.status = CommentStatus.HIDDEN;
     }
 
@@ -83,6 +92,7 @@ public class Comment extends BaseTimeEntity {
 
     // 탈퇴 회원의 댓글은 삭제하지 않고 익명으로 전환한다
     public void anonymize() {
+        staffPreviewApprovedAt = null;
         this.isAnonymous = true;
     }
 }

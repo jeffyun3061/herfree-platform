@@ -572,9 +572,9 @@ function WritePostForm() {
                     <label className="flex items-start gap-2 font-bold">
                       <input type="checkbox" className="mt-1 shrink-0" checked={previewConsent}
                         onChange={event => setPreviewConsent(event.target.checked)} />
-                      [선택] 이 글과 헤르프리 답글의 앞부분을 비회원에게 공개하는 데 동의합니다.
+                      [선택] 이 글과 운영자가 공개를 선택한 헤르프리 답글의 앞부분을 비회원에게 공개하는 데 동의합니다.
                     </label>
-                    <p>가입 전 커뮤니티 소개를 위해 홈과 공개 목록 API에 각각 최대 60자까지 표시해요. 건강정보가 포함될 수 있고, 외부에 복사된 내용은 철회 후에도 남을 수 있어요.</p>
+                    <p>가입 전 커뮤니티 소개를 위해 홈과 공개 목록 API에 각각 최대 60자까지 표시해요. 나중에 달리는 답글도 포함돼요. 건강정보가 포함될 수 있고, 외부에 복사된 내용은 철회 후에도 남을 수 있어요.</p>
                     <p>동의하지 않아도 글을 올릴 수 있어요. 글 삭제 또는 동의 철회까지 적용되며, 글 수정 화면에서 체크하지 않고 저장하면 철회돼요.</p>
                   </>
                 )}

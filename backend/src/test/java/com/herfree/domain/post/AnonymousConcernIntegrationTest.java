@@ -43,6 +43,27 @@ class AnonymousConcernIntegrationTest {
 
     String token(int id,String role) { return "Bearer "+jwt.createAccessToken(String.valueOf(id),role,0); }
 
+    @Test void bothAuthorAndOperatorMustOptIn() throws Exception {
+        String home = "/api/posts?boardId=94001&homePreview=true";
+        for (String text : new String[]{"ordinary","private","abcdefgh"}) {
+            boolean admin = !text.equals("ordinary");
+            String body = """
+                    {"content":"%s","staffPreviewVersion":"%s"}
+                    """.formatted(text, text.equals("private") ? "" : "home-preview-v1");
+            mvc.perform(post("/api/posts/95001/comments")
+                    .header("Authorization", admin ? token(93002,"ADMIN") : token(93004,"USER"))
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().is2xxSuccessful());
+        }
+        assertThat(db.queryForList("SELECT content FROM comments WHERE staff_preview_approved_at IS NOT NULL", String.class)).containsExactly("abcdefgh");
+        String path = "$.data.content[0].staffReplyPreview";
+        mvc.perform(get(home)).andExpect(jsonPath(path).doesNotExist());
+        mvc.perform(patch("/api/posts/95001").header("Authorization",token(93001,"USER"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                    {"title":"test","content":"abcdefgh","guestPreviewVersion":"home-preview-v1"}
+                    """)).andExpect(status().isOk());
+        mvc.perform(get(home)).andExpect(jsonPath(path).value("abcd…"));
+    }
+
     @Test void previewRequiresTheAuthorAndStopsOnWithdrawal() throws Exception {
         String home = "/api/posts?boardId=94001&homePreview=true";
         String choice = "{\"title\":\"test\",\"content\":\"abcdefgh\",\"guestPreviewVersion\":\"home-preview-v1\"}";

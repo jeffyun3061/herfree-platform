@@ -9,6 +9,7 @@ import com.herfree.domain.comment.exception.CommentAccessDeniedException;
 import com.herfree.domain.comment.exception.CommentNotFoundException;
 import com.herfree.domain.comment.repository.CommentRepository;
 import com.herfree.domain.post.entity.Post;
+import com.herfree.domain.post.dto.response.PostResponse;
 import com.herfree.domain.post.entity.PostStatus;
 import com.herfree.domain.post.exception.PostNotFoundException;
 import com.herfree.domain.post.repository.PostRepository;
@@ -39,6 +40,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class CommentService {
+    @org.springframework.beans.factory.annotation.Value("${community.guest-home-preview:false}")
+    private boolean guestHomePreview;
+
 
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
@@ -81,12 +85,18 @@ public class CommentService {
                         && post.getUser().getId().equals(userId)))
                 .build();
 
-        commentRepository.save(comment);
-        postRepository.incrementCommentCount(postId);
-
         UserProfile profile = userProfileRepository.findByUserId(userId)
                 .orElseThrow(UserNotFoundException::new);
 
+        if (guestHomePreview && Post.PREVIEW_VERSION.equals(request.staffPreviewVersion())
+                && parent == null && StaffRolePolicy.isStaff(user.getRole())
+                && !userId.equals(post.getUser().getId()) && PostResponse.supportsGuestPreview(post)
+                && (AnonymousConcernPolicy.isConcernBoard(post.getBoard().getBoardType())
+                    || (!request.isAnonymous() && "헤르프리".equals(profile.getNickname())))) {
+            comment.approveStaffPreview();
+        }
+        commentRepository.save(comment);
+        postRepository.incrementCommentCount(postId);
         return CommentResponse.of(comment, profile.getNickname(), userId);
     }
 
