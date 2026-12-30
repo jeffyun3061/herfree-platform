@@ -13,6 +13,30 @@ import org.junit.jupiter.api.Test;
 
 class PostResponseNoticeTest {
     @Test
+    void oldAndNewPostsRequireAnExplicitCurrentChoice() {
+        Post post = Post.builder().visibility(PostVisibility.PUBLIC).build();
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        post.setGuestPreviewConsent("outdated");
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        post.setGuestPreviewConsent(Post.PREVIEW_VERSION);
+        assertThat(post.hasGuestPreviewConsent()).isTrue();
+        post.setGuestPreviewConsent(null);
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        post.setGuestPreviewConsent(Post.PREVIEW_VERSION);
+        post.update("changed", "changed", false);
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        post.setGuestPreviewConsent(Post.PREVIEW_VERSION);
+        post.anonymize();
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        post.setGuestPreviewConsent(Post.PREVIEW_VERSION);
+        post.delete();
+        assertThat(post.hasGuestPreviewConsent()).isFalse();
+        Post restricted = Post.builder().visibility(PostVisibility.MEMBERS_ONLY).build();
+        restricted.setGuestPreviewConsent(Post.PREVIEW_VERSION);
+        assertThat(restricted.hasGuestPreviewConsent()).isFalse();
+    }
+
+    @Test
     void guestExcerptsRequireOptInAndActivePublicCommunityPost() {
         Post post = mock(Post.class);
         Board board = mock(Board.class);
@@ -23,9 +47,15 @@ class PostResponseNoticeTest {
         when(post.getVisibility()).thenReturn(PostVisibility.PUBLIC);
         when(post.getContent()).thenReturn("🌙".repeat(61));
         assertThat(PostResponse.of(post, "author", null, null).contentPreview()).isEmpty();
+        assertHidden(post);
+        when(post.hasGuestPreviewConsent()).thenReturn(true);
         var result = PostResponse.of(post, "author", null, null, true, 0, true, "abcdef");
         assertThat(result.contentPreview()).isEqualTo("🌙".repeat(60) + "…");
         assertThat(result.staffReplyPreview()).isEqualTo("abc…");
+        when(post.getContent()).thenReturn("  A\n\tB  " + "🌙".repeat(1000));
+        var spaced = PostResponse.of(post, "author", null, null, true, 0, true, "a");
+        assertThat(spaced.contentPreview()).isEqualTo("A B " + "🌙".repeat(56) + "…");
+        assertThat(spaced.staffReplyPreview()).isEmpty();
         when(post.getVisibility()).thenReturn(PostVisibility.MEMBERS_ONLY);
         assertHidden(post);
         when(post.getVisibility()).thenReturn(PostVisibility.PUBLIC);

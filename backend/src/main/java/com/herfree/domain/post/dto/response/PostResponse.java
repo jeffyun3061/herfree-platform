@@ -55,6 +55,10 @@ public record PostResponse(
             "FREE", "EXPERIENCE", "RELATIONSHIP", "PHOBIA", "ANONYMOUS_QUESTION");
 
     public static boolean eligibleForGuestPreview(Post post) {
+        return post.hasGuestPreviewConsent() && supportsGuestPreview(post);
+    }
+
+    public static boolean supportsGuestPreview(Post post) {
         var board = post.getBoard();
         return board.isActive() && board.getBoardType() != null && HOME_BOARDS.contains(board.getBoardType())
                 && !PrivateBoardPolicy.isAdminMaskedBoard(board.getBoardType())
@@ -63,12 +67,29 @@ public record PostResponse(
     }
 
     private static String excerpt(String content) {
-        if (content == null || content.isBlank()) return "";
-        String plain = content.replaceAll("\\s+", " ").strip();
-        int length = plain.codePointCount(0, plain.length());
+        if (content == null) return "";
+        // Only a 61st code point is needed to decide whether to shorten a short post.
+        StringBuilder plain = new StringBuilder(64);
+        int length = 0;
+        boolean gap = false;
+        for (int i = 0; i < content.length();) {
+            int cp = content.codePointAt(i);
+            i += Character.charCount(cp);
+            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) {
+                gap = length > 0;
+                continue;
+            }
+            if (gap) {
+                plain.append(' ');
+                length++;
+                gap = false;
+            }
+            plain.appendCodePoint(cp);
+            if (++length > 60) break;
+        }
         if (length < 2) return "";
         int limit = length > 60 ? 60 : length / 2;
-        return plain.substring(0, plain.offsetByCodePoints(0, limit)) + "…";
+        return plain.substring(0, plain.offsetByCodePoints(0, limit)).stripTrailing() + "…";
     }
 
     public static PostResponse of(Post post, String authorNickname, Long currentUserId, UserRole viewerRole,

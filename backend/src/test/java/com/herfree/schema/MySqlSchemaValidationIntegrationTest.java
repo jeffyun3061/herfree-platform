@@ -52,7 +52,13 @@ class MySqlSchemaValidationIntegrationTest {
         var diagnostic = operations.overview();
         assertThat(diagnostic.database().state()).isEqualTo("UP");
         assertThat(diagnostic.database().version()).startsWith("8.4.10");
-        assertThat(diagnostic.database().migrationVersion()).isEqualTo("47");
+        assertThat(diagnostic.database().migrationVersion()).isEqualTo("48");
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = 'posts'
+                AND column_name IN ('guest_preview_version', 'guest_preview_consented_at')
+                AND is_nullable = 'YES' AND column_default IS NULL
+                """, Integer.class)).isEqualTo(2);
         assertThat(diagnostic.database().migrationsSuccessful()).isTrue();
         assertThat(diagnostic.database().tables()).extracting(com.herfree.domain.operations.DeveloperOperationsService.TableSize::name)
                 .contains("users", "posts", "admin_mfa_factors");
