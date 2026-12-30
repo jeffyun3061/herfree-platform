@@ -35,6 +35,15 @@ export function fetchPosts(
   });
 }
 
+// Keep the deployed frontend compatible with servers predating the consent API.
+export const guestPreviewClientEnabled = process.env.NEXT_PUBLIC_GUEST_HOME_PREVIEW === 'true';
+
+export function fetchGuestHomePosts(boardId: number | undefined, page: number, size: number) {
+  return request<PageData<Post>>('/api/posts', {
+    query: { boardId, page, size, sort: 'createdAt,desc', homePreview: guestPreviewClientEnabled || undefined },
+  });
+}
+
 export function fetchPost(postId: number): Promise<PostDetail> {
   return request<PostDetail>(`/api/posts/${postId}`);
 }
@@ -61,6 +70,11 @@ export function removePostBookmark(postId: number): Promise<PostBookmarkStatus> 
   return request<PostBookmarkStatus>(`/api/posts/${postId}/bookmark`, { method: 'DELETE' });
 }
 
+export function fetchGuestPreviewPolicy() {
+  if (!guestPreviewClientEnabled) return Promise.resolve('');
+  return request<string>('/api/posts/guest-preview-policy');
+}
+
 export function createPost(input: PostCreateInput): Promise<PostDetail> {
   const imageUrl = pickPostImageUrlForCreate(input.imageUrl);
   const body = {
@@ -68,6 +82,7 @@ export function createPost(input: PostCreateInput): Promise<PostDetail> {
     title: input.title,
     content: input.content,
     isAnonymous: input.isAnonymous,
+    ...(input.guestPreviewVersion ? { guestPreviewVersion: input.guestPreviewVersion } : {}),
     ...(input.publicDisclosureAccepted ? { publicDisclosureAccepted: true } : {}),
     ...(input.visibility ? { visibility: input.visibility } : {}),
     ...(imageUrl ? { imageUrl } : {}),

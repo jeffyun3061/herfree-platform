@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@SpringBootTest(properties = "community.guest-home-preview=true")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
@@ -42,6 +42,23 @@ class AnonymousConcernIntegrationTest {
     }
 
     String token(int id,String role) { return "Bearer "+jwt.createAccessToken(String.valueOf(id),role,0); }
+
+    @Test void previewRequiresTheAuthorAndStopsOnWithdrawal() throws Exception {
+        String home = "/api/posts?boardId=94001&homePreview=true";
+        String choice = "{\"title\":\"test\",\"content\":\"abcdefgh\",\"guestPreviewVersion\":\"home-preview-v1\"}";
+        mvc.perform(get(home)).andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].contentPreview").value(""));
+        mvc.perform(patch("/api/posts/95001").header("Authorization",token(93004,"USER"))
+                .contentType(MediaType.APPLICATION_JSON).content(choice)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/posts/95001").header("Authorization",token(93001,"USER"))
+                .contentType(MediaType.APPLICATION_JSON).content(choice))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.guestPreviewConsented").value(true));
+        mvc.perform(get(home)).andExpect(jsonPath("$.data.content[0].contentPreview").value("abcd…"));
+        mvc.perform(get("/api/posts?boardId=94001")).andExpect(jsonPath("$.data.content[0].contentPreview").value(""));
+        mvc.perform(patch("/api/posts/95001").header("Authorization",token(93001,"USER"))
+                .contentType(MediaType.APPLICATION_JSON).content(choice.replace("home-preview-v1","")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.guestPreviewConsented").value(false));
+        mvc.perform(get(home)).andExpect(jsonPath("$.data.content[0].contentPreview").value(""));
+    }
 
     @Test void publicPreviewHasNoIdentityAndDoesNotIncreaseViews() throws Exception {
         mvc.perform(get("/api/posts/95002/share-preview"))
@@ -93,6 +110,10 @@ class AnonymousConcernIntegrationTest {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.data.isAnonymous").value(true))
                 .andExpect(jsonPath("$.data.authorNickname").value("익명(나)"))
                 .andExpect(jsonPath("$.data.authorIpMasked").doesNotExist());
+        assertThat(db.queryForObject("SELECT guest_preview_version FROM posts WHERE title='new concern'",String.class)).isNull();
+        mvc.perform(post("/api/posts").header("Authorization",token(93001,"USER")).contentType(MediaType.APPLICATION_JSON)
+                .content(request.formatted(true).replace("new concern","new consent").replace("}",",\"guestPreviewVersion\":\"home-preview-v1\"}")))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.guestPreviewConsented").value(true));
         assertThat(db.queryForObject("SELECT is_anonymous FROM posts WHERE title='new concern'",Boolean.class)).isTrue();
     }
 

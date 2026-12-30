@@ -61,11 +61,23 @@ public class PostController {
             @RequestParam(required = false) Long boardId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false, defaultValue = "week") String period,
+            @RequestParam(defaultValue = "false") boolean homePreview,
             @AuthenticationPrincipal Long userId,
             @PageableDefault(size = 20) Pageable pageable
     ) {
+        if (homePreview && userId == null) {
+            return ResponseEntity.ok().header("X-Robots-Tag", "noindex, nofollow, nosnippet")
+                    .cacheControl(org.springframework.http.CacheControl.noStore())
+                    .body(ApiResponse.success(postService.getGuestHomePosts(boardId, keyword, pageable, period)));
+        }
         return ResponseEntity.ok(ApiResponse.success(
                 postService.getPosts(boardId, keyword, pageable, userId, period)));
+    }
+
+    @GetMapping("/guest-preview-policy")
+    public ResponseEntity<ApiResponse<String>> guestPreviewPolicy() {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(postService.guestPreviewPolicy()));
     }
 
     @GetMapping("/bookmarks")

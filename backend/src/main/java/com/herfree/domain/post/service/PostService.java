@@ -107,6 +107,7 @@ public class PostService {
                 .isAnonymous(concern || request.isAnonymous())
                 .build();
 
+        applyPreviewChoice(post, request.guestPreviewVersion());
         postRepository.save(post);
         savePostImageIfPresent(post, request.imageUrl());
         recordAnalyticsEvent(AnalyticsService.POST_CREATED, userId);
@@ -126,6 +127,28 @@ public class PostService {
             Long userId,
             String period
     ) {
+        return listPosts(boardId, keyword, pageable, userId, period, false);
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${community.guest-home-preview:false}")
+    private boolean guestHomePreview;
+
+    public String guestPreviewPolicy() {
+        return guestHomePreview ? Post.PREVIEW_VERSION : "";
+    }
+
+    private void applyPreviewChoice(Post post, String version) {
+        post.setGuestPreviewConsent(guestHomePreview && version != null
+                && PostResponse.supportsGuestPreview(post) ? version : null);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getGuestHomePosts(Long boardId, String keyword, Pageable pageable, String period) {
+        return listPosts(boardId, keyword, pageable, null, period, guestHomePreview);
+    }
+
+    private Page<PostResponse> listPosts(Long boardId, String keyword, Pageable pageable,
+                                         Long userId, String period, boolean homePreview) {
         String normalizedKeyword = normalizeKeyword(keyword);
         UserRole viewerRole = resolveViewerRole(userId);
         PostListPeriod listPeriod = PostListPeriod.from(period);
@@ -138,11 +161,21 @@ public class PostService {
                 : Map.of();
         Map<Long, Integer> reactionCountMap = resolveReactionCountMap(posts.getContent());
         Map<Long, UserProfile> profileMap = resolveProfileMap(posts.getContent());
+        Map<Long, String> replies = new java.util.HashMap<>();
+        if (homePreview) {
+            Set<Long> ids = posts.stream().filter(PostResponse::eligibleForGuestPreview)
+                    .map(Post::getId).collect(Collectors.toSet());
+            if (!ids.isEmpty()) {
+                commentRepository.firstStaffReplies(ids, CommentStatus.ACTIVE)
+                        .forEach(row -> replies.put(row.getPostId(), row.getContent()));
+            }
+        }
         return posts.map(post -> {
             String nickname = resolveNickname(profileMap, post.getUser().getId());
             boolean staffReplied = staffRepliedMap.getOrDefault(post.getId(), false);
             int reactionCount = reactionCountMap.getOrDefault(post.getId(), 0);
-            return PostResponse.of(post, nickname, userId, viewerRole, staffReplied, reactionCount);
+            return PostResponse.of(post, nickname, userId, viewerRole, staffReplied, reactionCount,
+                    homePreview, replies.get(post.getId()));
         });
     }
 
@@ -280,6 +313,7 @@ public class PostService {
         post.update(request.title(), request.content(),
                 AnonymousConcernPolicy.isConcernBoard(post.getBoard().getBoardType()) || request.isAnonymous());
         postImageStorageService.assertImageUrlAllowed(userId, request.imageUrl());
+        applyPreviewChoice(post, request.guestPreviewVersion());
         updatePostImage(post, request.imageUrl());
 
         String nickname = userProfileRepository.findByUserId(userId)

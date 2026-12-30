@@ -27,6 +27,7 @@ export type PostDetail = {
   boardName: string;
   title: string;
   content: string;
+  guestPreviewConsented?: boolean;
   authorNickname: string;
   viewCount: number;
   visibility: PostVisibility;
@@ -43,6 +44,7 @@ export type PostCreateInput = {
   boardId: number;
   title: string;
   content: string;
+  guestPreviewVersion?: string | null;
   isAnonymous: boolean;
   visibility?: PostVisibility;
   imageUrl?: string | null;
@@ -52,6 +54,7 @@ export type PostCreateInput = {
 export type PostUpdateInput = {
   title: string;
   content: string;
+  guestPreviewVersion?: string | null;
   isAnonymous: boolean;
   imageUrl?: string | null;
 };
