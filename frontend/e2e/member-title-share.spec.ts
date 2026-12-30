@@ -44,7 +44,10 @@ test('member-only posts explain title-only sharing before submission', async ({ 
   await page.goto('/community/write?boardId=1');
   await expect(page.getByText('비밀글로 작성')).toHaveCount(0);
   await expect(page.getByText('익명으로 작성')).toBeVisible();
+  await expect(page.getByText(/각각 최대 60자까지/).first()).toBeVisible();
   await page.getByRole('radio', { name: /회원 공개/ }).check();
+  await expect(page.getByText(/각각 최대 60자까지/)).toHaveCount(0);
+  await expect(page.getByText(/비회원 홈 미리보기에서 제외돼요/).first()).toBeVisible();
   await expect(page.getByText(/링크를 공유하면 비회원에게도 제목이 표시/).first()).toBeVisible();
   await page.locator('#title').fill('회원 글의 공유 제목');
   await page.getByLabel('본문', { exact: true }).fill('회원에게만 보여 줄 본문');

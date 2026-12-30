@@ -23,6 +23,7 @@ import {
   isSecretStoryBoardType,
   resolvePrivateBoardWritePath,
   SECRET_STORY_BOARD_COPY,
+  getCommunityBoardTabLabel,
 } from '@/domain/board/privateBoard';
 import { POST_TITLE_MAX_LENGTH, validatePostInput, pickPostImageUrlForCreate } from '@/domain/post/types';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -190,7 +191,7 @@ function WritePostForm() {
     const selected = boards.find((board) => board.id === boardId);
     const concern = isAnonymousConcernBoard(selected?.boardType);
     if (concern && !isEditMode && !publicDisclosureAccepted) {
-      setValidationError('제목 공개 및 회원 본문 열람 범위를 확인해 주세요.');
+      setValidationError('제목 공개와 미리보기 변경 안내를 확인해 주세요.');
       disclosureRef.current?.focus();
       return;
     }
@@ -348,11 +349,17 @@ function WritePostForm() {
           : '등록하기';
   const boardPickerDisabled = isEditMode || lockedPrivateBoard;
   const saving = isSubmitting || isAdminSubmitting || isImageUploading;
+  const homeBoard = selectedBoard && getCommunityBoardTabLabel(selectedBoard.boardType) !== undefined;
+  const previewNotice = '변경 예정 · 시행일 미정\n비회원 홈에 본문과 헤르프리 답글의 앞부분이 각각 최대 60자까지 보일 수 있어요. 건강정보가 드러나지 않도록 첫 문장을 확인해 주세요.';
   const scopeDescription = isConcernWrite
-    ? '목록과 공유 미리보기에 제목이 표시될 수 있어요.\n본문과 댓글은 로그인 후 볼 수 있어요.'
+    ? '비회원도 제목을 볼 수 있어요. 글 전체와 댓글 목록은 로그인 후 볼 수 있어요.\n' +
+      previewNotice + '\n익명 고민은 회원 공개를 선택할 수 없어요. 공개를 원하지 않으면 이곳에 올리지 마세요.'
     : visibility === 'PUBLIC'
-      ? '비회원에게 제목이 표시될 수 있어요.\n본문을 보려면 로그인해야 해요.'
-      : '목록은 회원에게 표시돼요.\n링크를 공유하면 비회원에게도 제목이 표시될 수 있어요.';
+      ? '비회원도 제목을 볼 수 있어요. 글 전체와 댓글 목록은 로그인 후 볼 수 있어요.' +
+        (homeBoard ? '\n' + previewNotice + (isEditMode
+          ? '\n기존 글도 대상이 될 수 있어요. 이 화면에서는 공개 범위를 바꿀 수 없어요.'
+          : '\n미리보기를 원하지 않으면 회원 공개를 선택하세요.') : '')
+      : '회원 공개 글의 본문과 답글은 비회원 홈 미리보기에서 제외돼요.\n링크를 공유하면 비회원에게도 제목이 표시될 수 있어요.';
   const authorDescription = isConcernWrite || isAnonymous ? '익명' : '내 닉네임';
   const saveDraft = () => {
     if (!draftKey || isMaskedWrite) return;
@@ -404,7 +411,7 @@ function WritePostForm() {
           />
           {isConcernWrite && (
             <p className="mt-3 break-keep text-[14px] leading-[1.6] text-[#44534B]">
-              닉네임을 숨겨 고민을 나눌 수 있어요. <br />제목은 비회원에게도 보일 수 있어요.
+              닉네임만 숨겨져요. <br />비회원도 제목을 볼 수 있고, 앞으로 본문 일부도 볼 수 있어요.
             </p>
           )}
         </section>
@@ -471,7 +478,7 @@ function WritePostForm() {
                   {!isEditMode && (
                     <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2">
                       <input ref={disclosureRef} type="checkbox" checked={publicDisclosureAccepted} onChange={(event) => { setPublicDisclosureAccepted(event.target.checked); setValidationError(null); }} className="h-4 w-4 shrink-0 accent-primary" />
-                      제목 공개 및 회원 본문 열람 범위를 확인했습니다.
+                      제목 공개와 미리보기 변경 안내를 확인했습니다.
                     </label>
                   )}
                 </div>
@@ -483,8 +490,8 @@ function WritePostForm() {
                     <legend className="text-[14px] font-bold text-[#1E2621]">공개 범위</legend>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {([
-                        ['PUBLIC', '전체 공개', '제목은 공개될 수 있고 본문은 로그인 후'],
-                        ['MEMBERS_ONLY', '회원 공개', '목록은 회원에게만 표시'],
+                        ['PUBLIC', '전체 공개', homeBoard ? '제목 공개 · 본문 일부 공개 예정' : '비회원에게 제목 공개'],
+                        ['MEMBERS_ONLY', '회원 공개', '비회원 본문 미리보기 제외'],
                       ] as const).map(([value, label, hint]) => (
                         <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-hf-m border border-[#CCC3B2] p-3 has-[:checked]:border-[#0B3B36] has-[:checked]:bg-[#E9F1EC]">
                           <input
@@ -528,7 +535,7 @@ function WritePostForm() {
         {!isMaskedWrite && !isEditMode && (
           <details className="mt-5 border-t border-[#E2DACB] text-[14px] text-[#5C645A]">
             <summary className="min-h-11 cursor-pointer py-3 font-medium text-[#1E2621]">글쓰기 안내</summary>
-            <p className="break-keep pb-3 leading-[1.6]">제목, 본문, 사진에 실명이나 연락처 등 개인정보를 넣지 마세요. 나만 볼 건강 기록은 개인일지에 남길 수 있어요.</p>
+            <p className="break-keep pb-3 leading-[1.6]">익명으로 써도 글에 적은 정보는 가려지지 않아요. 제목·본문·사진에 실명, 연락처, 병원명 등 나와 다른 사람을 알아볼 수 있는 정보를 넣지 마세요. 나만 볼 건강 기록은 개인일지에 남겨 주세요.</p>
           </details>
         )}
 
