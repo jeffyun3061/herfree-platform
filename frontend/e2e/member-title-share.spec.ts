@@ -83,3 +83,41 @@ test('guest opening a shared title sees the login notice and no body', async ({ 
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await page.screenshot({ path: info.outputPath('member-title-login.png') });
 });
+
+test('new public posts require an independent preview choice', async ({ page }) => {
+  let submitted: Record<string, unknown> | null = null;
+  await fixture(page, true, body => { submitted = body; });
+  await page.route('**/api/posts/guest-preview-policy', route => route.fulfill({ json: { success: true, data: 'home-preview-v1' } }));
+  await page.goto('/community/write?boardId=1');
+  const consent = page.getByRole('checkbox', { name: /비회원에게 공개/ });
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await page.getByRole('radio', { name: /회원 공개/ }).check();
+  await expect(consent).toHaveCount(0);
+  await page.getByRole('radio', { name: /전체 공개/ }).check();
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await page.locator('#title').fill('동의 테스트');
+  await page.getByLabel('본문', { exact: true }).fill('선택한 글만 공개합니다');
+  await page.locator('button[type=submit]').last().click();
+  await page.getByRole('button', { name: '글 등록', exact: true }).click();
+  await expect.poll(() => submitted).toMatchObject({guestPreviewVersion:'home-preview-v1'});
+});
+
+for (const previous of [false, true]) {
+  test('author can change preview consent on an existing post ' + previous, async ({ page }) => {
+    await fixture(page, true);
+    await page.route('**/api/posts/guest-preview-policy', route => route.fulfill({ json: { success: true, data: 'home-preview-v1' } }));
+    const data = { ...memberPost, visibility: 'PUBLIC', guestPreviewConsented: previous };
+    await page.route('**/api/posts/13', route => route.fulfill({ json: { success: true, data } }));
+    await page.goto('/community/write?postId=13');
+    const consent = page.getByRole('checkbox', { name: /비회원에게 공개/ });
+    await expect(consent).toBeVisible();
+    await expect(consent).not.toBeChecked();
+    if (!previous) await consent.check();
+    else await expect(page.getByText(/이 글은 이전에/)).toBeVisible();
+    const sent = page.waitForRequest(req => req.method() === 'PATCH' && req.url().endsWith('/api/posts/13'));
+    await page.locator('button[type=submit]').last().click();
+    expect((await sent).postDataJSON().guestPreviewVersion).toBe(previous ? null : 'home-preview-v1');
+  });
+}

@@ -74,6 +74,12 @@ public class PostController {
                 postService.getPosts(boardId, keyword, pageable, userId, period)));
     }
 
+    @GetMapping("/guest-preview-policy")
+    public ResponseEntity<ApiResponse<String>> guestPreviewPolicy() {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(postService.guestPreviewPolicy()));
+    }
+
     @GetMapping("/bookmarks")
     public ResponseEntity<ApiResponse<Page<PostResponse>>> getBookmarks(
             @AuthenticationPrincipal Long userId,

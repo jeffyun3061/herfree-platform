@@ -55,6 +55,10 @@ public record PostResponse(
             "FREE", "EXPERIENCE", "RELATIONSHIP", "PHOBIA", "ANONYMOUS_QUESTION");
 
     public static boolean eligibleForGuestPreview(Post post) {
+        return post.hasGuestPreviewConsent() && supportsGuestPreview(post);
+    }
+
+    public static boolean supportsGuestPreview(Post post) {
         var board = post.getBoard();
         return board.isActive() && board.getBoardType() != null && HOME_BOARDS.contains(board.getBoardType())
                 && !PrivateBoardPolicy.isAdminMaskedBoard(board.getBoardType())

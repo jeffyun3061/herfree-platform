@@ -30,6 +30,7 @@ export type PostDetail = {
   title: string;
   content: string;
   richContent?: string | null;
+  guestPreviewConsented?: boolean;
   authorNickname: string;
   viewCount: number;
   visibility: PostVisibility;
@@ -48,6 +49,7 @@ export type PostCreateInput = {
   title: string;
   content: string;
   richContent?: string | null;
+  guestPreviewVersion?: string | null;
   isAnonymous: boolean;
   visibility?: PostVisibility;
   imageUrl?: string | null;
@@ -58,6 +60,7 @@ export type PostUpdateInput = {
   title: string;
   content: string;
   richContent?: string | null;
+  guestPreviewVersion?: string | null;
   isAnonymous: boolean;
   imageUrl?: string | null;
 };

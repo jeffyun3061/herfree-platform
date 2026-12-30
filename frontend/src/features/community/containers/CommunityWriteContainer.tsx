@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RequireAuth } from '@/components/auth/RequireAuth';
+import { fetchGuestPreviewPolicy } from '@/lib/api/posts';
 import { useBoards } from '@/hooks/useBoards';
 import { usePostDetail, usePostMutation } from '@/hooks/usePosts';
 import { useAuth } from '@/hooks/useAuth';
@@ -72,6 +73,19 @@ function WritePostForm() {
   };
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [visibility, setVisibility] = useState<PostVisibility>('PUBLIC');
+  const [previewEnabled, setPreviewEnabled] = useState(false);
+  const [previewConsent, setPreviewConsent] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setPreviewConsent(false);
+    setPreviewEnabled(false);
+    if (user?.userId && !isStaffAdminEdit) {
+      fetchGuestPreviewPolicy().then(version => {
+        if (active) setPreviewEnabled(version === 'home-preview-v1');
+      }).catch(() => { /* No new consent if policy lookup fails. */ });
+    }
+    return () => { active = false; };
+  }, [user?.userId, editPostId, isStaffAdminEdit]);
   const [publicDisclosureAccepted, setPublicDisclosureAccepted] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isImageUploading, setIsImageUploading] = useState(false);
@@ -232,6 +246,7 @@ function WritePostForm() {
         }
 
         const result = await updatePost(editPostId, {
+          guestPreviewVersion: previewChoice,
           title,
           content,
           richContent,
@@ -249,6 +264,7 @@ function WritePostForm() {
         richContent,
         isAnonymous: concern || isAnonymous,
         visibility: concern ? 'PUBLIC' : visibility,
+        guestPreviewVersion: previewChoice,
         publicDisclosureAccepted: concern && publicDisclosureAccepted,
         imageUrl: pickPostImageUrlForCreate(imageUrl),
       });
@@ -350,15 +366,18 @@ function WritePostForm() {
   const boardPickerDisabled = isEditMode || lockedPrivateBoard;
   const saving = isSubmitting || isAdminSubmitting || isImageUploading;
   const homeBoard = selectedBoard && getCommunityBoardTabLabel(selectedBoard.boardType) !== undefined;
-  const previewNotice = '변경 예정 · 시행일 미정\n비회원 홈에 본문과 헤르프리 답글의 앞부분이 각각 최대 60자까지 보일 수 있어요. 건강정보가 드러나지 않도록 첫 문장을 확인해 주세요.';
+  const canChoosePreview = homeBoard && !isStaffAdminEdit && (isConcernWrite || visibility === 'PUBLIC')
+    && (!isEditMode || existingPost?.isMyPost === true);
+  const previewChoice = canChoosePreview && previewEnabled && previewConsent ? 'home-preview-v1' : null;
+  const previewNotice = previewEnabled
+    ? '동의한 글만 비회원 홈에 본문과 헤르프리 답글 앞부분이 각각 최대 60자까지 표시돼요.'
+    : '미리보기는 현재 신청할 수 없어요. 시행 후 동의한 글만 비회원 홈에 본문과 헤르프리 답글 앞부분이 각각 최대 60자까지 표시돼요.';
   const scopeDescription = isConcernWrite
     ? '비회원도 제목을 볼 수 있어요. 글 전체와 댓글 목록은 로그인 후 볼 수 있어요.\n' +
-      previewNotice + '\n익명 고민은 회원 공개를 선택할 수 없어요. 공개를 원하지 않으면 이곳에 올리지 마세요.'
+      previewNotice + '\n익명 고민은 회원 공개를 선택할 수 없어요. 닉네임을 숨겨도 제목은 공개돼요.'
     : visibility === 'PUBLIC'
       ? '비회원도 제목을 볼 수 있어요. 글 전체와 댓글 목록은 로그인 후 볼 수 있어요.' +
-        (homeBoard ? '\n' + previewNotice + (isEditMode
-          ? '\n기존 글도 대상이 될 수 있어요. 이 화면에서는 공개 범위를 바꿀 수 없어요.'
-          : '\n미리보기를 원하지 않으면 회원 공개를 선택하세요.') : '')
+        (homeBoard ? '\n' + previewNotice : '')
       : '회원 공개 글의 본문과 답글은 비회원 홈 미리보기에서 제외돼요.\n링크를 공유하면 비회원에게도 제목이 표시될 수 있어요.';
   const authorDescription = isConcernWrite || isAnonymous ? '익명' : '내 닉네임';
   const saveDraft = () => {
@@ -401,6 +420,7 @@ function WritePostForm() {
             selectedBoardId={boardId}
             onSelect={(next) => {
               if (next === null) return;
+              setPreviewConsent(false);
               setBoardId(next);
               setPublicDisclosureAccepted(false);
               setDraftStatus('');
@@ -411,7 +431,7 @@ function WritePostForm() {
           />
           {isConcernWrite && (
             <p className="mt-3 break-keep text-[14px] leading-[1.6] text-[#44534B]">
-              닉네임만 숨겨져요. <br />비회원도 제목을 볼 수 있고, 앞으로 본문 일부도 볼 수 있어요.
+              닉네임만 숨겨져요. <br />비회원도 제목을 볼 수 있어요. 본문 미리보기는 별도 동의가 필요해요.
             </p>
           )}
         </section>
@@ -490,7 +510,7 @@ function WritePostForm() {
                     <legend className="text-[14px] font-bold text-[#1E2621]">공개 범위</legend>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {([
-                        ['PUBLIC', '전체 공개', homeBoard ? '제목 공개 · 본문 일부 공개 예정' : '비회원에게 제목 공개'],
+                        ['PUBLIC', '전체 공개', homeBoard ? '제목 공개 · 미리보기 선택' : '비회원에게 제목 공개'],
                         ['MEMBERS_ONLY', '회원 공개', '비회원 본문 미리보기 제외'],
                       ] as const).map(([value, label, hint]) => (
                         <label key={value} className="flex min-w-0 cursor-pointer items-start gap-2 rounded-hf-m border border-[#CCC3B2] p-3 has-[:checked]:border-[#0B3B36] has-[:checked]:bg-[#E9F1EC]">
@@ -499,7 +519,7 @@ function WritePostForm() {
                             name="post-visibility"
                             value={value}
                             checked={visibility === value}
-                            onChange={() => { setVisibility(value); setDraftStatus(''); }}
+                            onChange={() => { setPreviewConsent(false); setVisibility(value); setDraftStatus(''); }}
                             className="mt-1 h-4 w-4 shrink-0 accent-primary"
                           />
                           <span className="min-w-0">
@@ -528,6 +548,24 @@ function WritePostForm() {
                   {scopeDescription}{'\n'}{isAnonymous ? '작성자는 익명으로 표시돼요.' : '내 닉네임이 표시돼요.'}
                 </p>
               </>
+            )}
+            {canChoosePreview && (previewEnabled || existingPost?.guestPreviewConsented) && (
+              <div className="mt-4 space-y-2 rounded-hf-m bg-[#E9F1EC] p-4 text-sm leading-relaxed">
+                {existingPost?.guestPreviewConsented && (
+                  <p>이 글은 이전에 미리보기에 동의했어요. 다시 체크하지 않고 수정 내용을 저장하면 동의가 철회돼요.</p>
+                )}
+                {previewEnabled && (
+                  <>
+                    <label className="flex items-start gap-2 font-bold">
+                      <input type="checkbox" className="mt-1 shrink-0" checked={previewConsent}
+                        onChange={event => setPreviewConsent(event.target.checked)} />
+                      [선택] 이 글과 헤르프리 답글의 앞부분을 비회원에게 공개하는 데 동의합니다.
+                    </label>
+                    <p>가입 전 커뮤니티 소개를 위해 홈과 공개 목록 API에 각각 최대 60자까지 표시해요. 건강정보가 포함될 수 있고, 외부에 복사된 내용은 철회 후에도 남을 수 있어요.</p>
+                    <p>동의하지 않아도 글을 올릴 수 있어요. 글 삭제 또는 동의 철회까지 적용되며, 글 수정 화면에서 체크하지 않고 저장하면 철회돼요.</p>
+                  </>
+                )}
+              </div>
             )}
           </section>
         )}
@@ -559,6 +597,9 @@ function WritePostForm() {
         <p className="break-words text-[16px] font-bold text-ink">{title.trim()}</p>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-hf-m bg-[#E9F1EC] p-3 text-[14px] text-ink">
           <dt className="text-muted">게시판</dt><dd className="font-semibold">{selectedBoard?.name}</dd>
+          {canChoosePreview && previewEnabled && (
+            <><dt className="text-muted">비회원 미리보기</dt><dd>{previewChoice ? '동의함' : '동의하지 않음'}</dd></>
+          )}
           <dt className="text-muted">공개 범위</dt><dd className="whitespace-pre-line break-keep">{scopeDescription}</dd>
           <dt className="text-muted">작성자 표시</dt><dd>{authorDescription}</dd>
         </dl>

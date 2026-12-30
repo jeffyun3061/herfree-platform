@@ -67,6 +67,10 @@ export function removePostBookmark(postId: number): Promise<PostBookmarkStatus> 
   return request<PostBookmarkStatus>(`/api/posts/${postId}/bookmark`, { method: 'DELETE' });
 }
 
+export function fetchGuestPreviewPolicy() {
+  return request<string>('/api/posts/guest-preview-policy');
+}
+
 export function createPost(input: PostCreateInput): Promise<PostDetail> {
   const imageUrl = pickPostImageUrlForCreate(input.imageUrl);
   const body = {
@@ -75,6 +79,7 @@ export function createPost(input: PostCreateInput): Promise<PostDetail> {
     content: input.content,
     ...(input.richContent ? { richContent: input.richContent } : {}),
     isAnonymous: input.isAnonymous,
+    ...(input.guestPreviewVersion ? { guestPreviewVersion: input.guestPreviewVersion } : {}),
     ...(input.publicDisclosureAccepted ? { publicDisclosureAccepted: true } : {}),
     ...(input.visibility ? { visibility: input.visibility } : {}),
     ...(imageUrl ? { imageUrl } : {}),

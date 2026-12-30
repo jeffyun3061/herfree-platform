@@ -26,7 +26,8 @@ public record PostDetailResponse(
         boolean staffReplied,
         Instant createdAt,
         Instant updatedAt,
-        String richContent
+        String richContent,
+        boolean guestPreviewConsented
 ) {
     public static PostDetailResponse of(Post post, String authorNickname, boolean isMyPost, String imageUrl) {
         return of(post, authorNickname, isMyPost, imageUrl, false, null, null);
@@ -78,7 +79,8 @@ public record PostDetailResponse(
                 staffReplied,
                 post.getCreatedAt(),
                 post.getUpdatedAt(),
-                mask ? null : post.getRichContent()
+                mask ? null : post.getRichContent(),
+                isMyPost && !mask && post.hasGuestPreviewConsent()
         );
     }
 }
