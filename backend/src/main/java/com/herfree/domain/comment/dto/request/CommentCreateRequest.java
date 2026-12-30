@@ -11,6 +11,10 @@ public record CommentCreateRequest(
         boolean isAnonymous,
 
         // 대댓글 작성 시 부모 댓글 ID — 최상위 댓글이면 null
-        Long parentId
+        Long parentId,
+        String staffPreviewVersion
 ) {
+    public CommentCreateRequest(String content, boolean isAnonymous, Long parentId) {
+        this(content, isAnonymous, parentId, null);
+    }
 }

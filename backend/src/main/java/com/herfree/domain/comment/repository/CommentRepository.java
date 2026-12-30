@@ -93,6 +93,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             WHERE c.id IN (
                 SELECT MIN(r.id) FROM Comment r JOIN r.user u
                 WHERE r.post.id IN :ids AND r.status = :status AND r.parent IS NULL
+                AND r.staffPreviewApprovedAt IS NOT NULL
                 AND u.status = 'ACTIVE' AND u.role IN ('MODERATOR', 'ADMIN', 'SUPER_ADMIN')
                 AND u.id <> r.post.user.id
                 AND (r.post.board.boardType = 'ANONYMOUS_QUESTION' OR

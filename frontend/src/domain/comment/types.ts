@@ -12,6 +12,7 @@ export type Comment = {
 };
 
 export type CommentCreateInput = {
+  staffPreviewVersion?: string;
   content: string;
   isAnonymous: boolean;
   parentId?: number | null;
