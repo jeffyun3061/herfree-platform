@@ -52,6 +52,10 @@ class PostResponseNoticeTest {
         var result = PostResponse.of(post, "author", null, null, true, 0, true, "abcdef");
         assertThat(result.contentPreview()).isEqualTo("🌙".repeat(60) + "…");
         assertThat(result.staffReplyPreview()).isEqualTo("abc…");
+        when(post.getContent()).thenReturn("  A\n\tB  " + "🌙".repeat(1000));
+        var spaced = PostResponse.of(post, "author", null, null, true, 0, true, "a");
+        assertThat(spaced.contentPreview()).isEqualTo("A B " + "🌙".repeat(56) + "…");
+        assertThat(spaced.staffReplyPreview()).isEmpty();
         when(post.getVisibility()).thenReturn(PostVisibility.MEMBERS_ONLY);
         assertHidden(post);
         when(post.getVisibility()).thenReturn(PostVisibility.PUBLIC);
