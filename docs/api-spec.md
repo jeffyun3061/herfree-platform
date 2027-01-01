@@ -650,6 +650,7 @@ Refresh Token·재발급·토큰 블랙리스트는 운영 고도화 항목으�
 프론트에서 페이지 조회, 상담 클릭, 가입 클릭 같은 행동 이벤트를 기록합니다.
 백엔드는 허용된 이벤트명만 저장하며, route는 query string을 제거한 path만 저장합니다.
 IP, User-Agent, sessionId는 원문이 아니라 `ANALYTICS_HASH_SALT` 기반 해시값으로 저장합니다.
+`test_intro_view`, `test_start`, `test_complete`, `test_result_view`, `recovery_guide_click`은 횟수만 셉니다. 로그인한 회원이 보내도 회원, 세션, IP, User-Agent를 모두 비워 저장하며, 고른 답·점수·STEP은 받지 않습니다.
 
 **Request**
 
@@ -680,6 +681,11 @@ IP, User-Agent, sessionId는 원문이 아니라 `ANALYTICS_HASH_SALT` 기반 �
 | `journal_created` | 새 일지 기록 작성 성공. 백엔드에서 직접 기록 |
 | `password_reset_requested` | 활성 계정의 비밀번호 재설정 메일 발송 요청 |
 | `admin_action` | 신고 처리, 게시글 숨김, 회원 제한 등 관리자 조치 집계 |
+| `test_intro_view` | 이해 테스트 안내 화면이 보임. 횟수만 저장 |
+| `test_start` | 시작하기 또는 다시 해보기를 누름. 횟수만 저장 |
+| `test_complete` | 마지막 문제까지 답함. 횟수만 저장 |
+| `test_result_view` | 결과 화면이 처음 나옴. 횟수만 저장 |
+| `recovery_guide_click` | 결과 화면에서 STEP 글을 엶. 어느 글인지는 저장하지 않음 |
 
 **Response**
 
@@ -715,6 +721,13 @@ IP, User-Agent, sessionId는 원문이 아니라 `ANALYTICS_HASH_SALT` 기반 �
   "topEvents7d": [
     { "eventName": "page_view", "count": 180 },
     { "eventName": "consult_click", "count": 24 }
+  ],
+  "checkEvents7d": [
+    { "eventName": "test_intro_view", "count": 40 },
+    { "eventName": "test_start", "count": 20 },
+    { "eventName": "test_complete", "count": 12 },
+    { "eventName": "test_result_view", "count": 12 },
+    { "eventName": "recovery_guide_click", "count": 9 }
   ]
 }
 ```

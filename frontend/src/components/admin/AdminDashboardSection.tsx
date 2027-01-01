@@ -29,6 +29,11 @@ const EVENT_LABELS: Record<string, string> = {
   journal_created: '일지 작성',
   password_reset_requested: '재설정 요청',
   admin_action: '관리자 조치',
+  test_intro_view: '테스트 안내 화면 봄',
+  test_start: '테스트 시작',
+  test_complete: '21문항 완료',
+  test_result_view: '결과 화면 봄',
+  recovery_guide_click: '회복 가이드 열람',
 };
 
 function formatNumber(value: number): string {
@@ -97,6 +102,23 @@ export function AdminDashboardSection() {
           <StatCard href="/admin?tab=videos" label="영상" value={data.videos} helper="등록 기준" />
           <StatCard label="이벤트" value={data.events7d} helper="최근 7일" />
         </section>
+
+        {data.checkEvents7d ? (
+          <section aria-label="이해 테스트" className="rounded-[22px] border border-[#E7DFD2] bg-[#FFFCF7] p-4 shadow-[0_14px_34px_-28px_rgba(20,31,26,.42)]">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15px] font-bold text-[#1E2621]">이해 테스트</h3>
+              <span className="rounded-full bg-[#EFF7F4] px-2.5 py-1 text-[11px] font-semibold text-[#0B3B36]">최근 7일 횟수</span>
+            </div>
+            <dl className="mt-3 divide-y divide-[#EEE7DA]">
+              {data.checkEvents7d.map(({ eventName, count }) => (
+                <div key={eventName} className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-[13px] font-medium text-[#1E2621]">{EVENT_LABELS[eventName] ?? eventName}</dt>
+                  <dd className="text-[15px] font-extrabold text-[#0B3B36]">{formatNumber(count)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
 
         <section className="rounded-[22px] border border-[#E7DFD2] bg-[#FFFCF7] p-4 shadow-[0_14px_34px_-28px_rgba(20,31,26,.42)]">
           <div className="flex items-center justify-between">

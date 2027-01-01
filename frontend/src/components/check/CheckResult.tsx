@@ -5,6 +5,7 @@ import { StepPhotoCard, StepThumb } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { PhraseTitle } from '@/components/ui/PhraseTitle';
 import { CHECK_LEVELS, CHECK_QUESTIONS, JOURNEY_STEPS, getCheckResult, stepHref, type CheckAnswer, type CheckQuestion } from '@/domain/check/herfreeCheck';
+import { captureEvent } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
 
 const TITLE = 'hf-display text-[20px] font-bold leading-[1.4] tracking-[-0.01em] text-[#1E2621]';
@@ -29,6 +30,9 @@ const QUIZ_PER_STEP = CHECK_QUESTIONS.length / JOURNEY_STEPS.length;
 /** 다시 볼 문제는 이만큼만 먼저 보여 주고 나머지는 접어 둔다. */
 const REVIEW_OPEN = 3;
 const ROW = cn('flex min-h-14 items-center gap-4 py-3.5 transition-colors hover:bg-[#F4EEE3]', FOCUS);
+
+/** 어느 단계 글인지는 보내지 않고 열었다는 것만 센다. */
+const countGuide = () => captureEvent('recovery_guide_click');
 
 type CheckResultProps = {
   answers: readonly (CheckAnswer | undefined)[];
@@ -59,7 +63,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
           <p className="text-[14px] font-bold text-[#FFE3A1]">STEP {first.step}</p>
           <h2 className="hf-display mt-1.5 break-keep text-[26px] font-bold leading-[1.4] tracking-[-0.02em] [text-wrap:balance]"><PhraseTitle title={step.title} /></h2>
           <p className="mb-6 mt-2 break-keep text-[16px] leading-[1.7] [text-wrap:balance]">{step.goal}</p>
-          <Link href={stepHref(first.step)} className={cn('hf-btn mt-auto flex h-[50px] items-center gap-1.5 rounded-[14px] bg-[#FFCF5E] pl-[22px] pr-[18px] text-[16px] font-bold text-[#2A2205]', FOCUS, 'focus-visible:outline-white')}>
+          <Link href={stepHref(first.step)} onClick={countGuide} className={cn('hf-btn mt-auto flex h-[50px] items-center gap-1.5 rounded-[14px] bg-[#FFCF5E] pl-[22px] pr-[18px] text-[16px] font-bold text-[#2A2205]', FOCUS, 'focus-visible:outline-white')}>
             글 읽기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-5 w-5"><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>
           </Link>
@@ -72,7 +76,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
           <ul className="mt-3 border-t border-[#CCC3B2]">
             {next.map(({ step: number, count }) => (
               <li key={number} className="border-b border-[#E2DACB]">
-                <Link href={stepHref(number)} className={ROW}>
+                <Link href={stepHref(number)} onClick={countGuide} className={ROW}>
                   <StepThumb step={number} />
                   <span className="min-w-0 flex-1 break-keep">
                     <span className="block text-[14px] font-bold text-[#8A6B2A]">STEP {number}</span>
@@ -150,7 +154,7 @@ export function CheckResult({ answers, titleRef, onRestart }: CheckResultProps) 
         <ol>
           {JOURNEY_STEPS.map((item, index) => (
             <li key={item.title} className="border-b border-[#E2DACB]">
-              <Link href={stepHref(index + 1)} className={ROW}>
+              <Link href={stepHref(index + 1)} onClick={countGuide} className={ROW}>
                 <StepThumb step={index + 1} />
                 <span className="min-w-0 flex-1">
                   <span className="block break-keep text-[16px] font-bold leading-[1.5] text-[#1E2621]">{item.title}</span>

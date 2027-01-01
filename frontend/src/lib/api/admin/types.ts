@@ -17,6 +17,8 @@ export type AdminStatsOverview = {
   eventsToday: number;
   events7d: number;
   topEvents7d: AdminEventCount[];
+  /** 이해 테스트 단계별 횟수. 안내 화면부터 순서대로 온다. 서버가 아직 옛 버전이면 오지 않는다. */
+  checkEvents7d?: AdminEventCount[];
 };
 
 export type AdminPostUpdateInput = {

@@ -1,22 +1,20 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
+import { CheckIntro } from '@/components/check/CheckIntro';
 import { CheckResult } from '@/components/check/CheckResult';
 import { stepPhoto } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { CHECK_ANSWERS, CHECK_QUESTIONS, CHECK_SOURCES, JOURNEY_STEPS, type CheckAnswer } from '@/domain/check/herfreeCheck';
+import { isCheckFinished, keepCheckProgress, type CheckProgress } from '@/domain/check/progress';
+import { useCheckProgress } from '@/hooks/useCheckProgress';
 import { cn } from '@/lib/cn';
+import { captureEvent } from '@/lib/analytics';
 
 const TOTAL = CHECK_QUESTIONS.length;
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const OPTION = cn('flex items-center justify-center rounded-hf-m border px-4 text-[16px] font-bold leading-[1.5] text-[#1E2621] transition-colors', FOCUS);
 const [YES, NO, UNSURE] = CHECK_ANSWERS;
-
-type Progress = { position: number; answers: (CheckAnswer | undefined)[] };
-const START: Progress = { position: 0, answers: [] };
-
-// 글을 읽고 돌아왔을 때 결과가 남아 있도록 이 창의 메모리에만 둔다. 새로 고치거나 창을 닫으면 사라진다.
-let kept = START;
 
 function AnswerMark({ answer }: { answer: 'yes' | 'no' }) {
   return (
@@ -35,9 +33,10 @@ function Sentences({ text, wrap }: { text: string; wrap: string }) {
   ));
 }
 
-/** 오해 퀴즈. 고르면 바로 정답과 설명을 보여주고, 끝나면 먼저 볼 STEP을 알려준다. 답은 저장하거나 보내지 않는다. */
+/** 오해 퀴즈. 안내 화면에서 시작하고, 고르면 바로 정답과 설명을 보여주고, 끝나면 먼저 볼 STEP을 알려준다. 답은 보내지 않는다. */
 export function HerfreeCheck() {
-  const [{ position, answers }, setProgress] = useState(kept);
+  const progress = useCheckProgress();
+  const { started, position, answers } = progress;
   const titleRef = useRef<HTMLHeadingElement>(null);
   const movedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -65,7 +64,7 @@ export function HerfreeCheck() {
     if (!movedRef.current) return;
     window.scrollTo({ top: 0 });
     titleRef.current?.focus({ preventScroll: true });
-  }, [position]);
+  }, [started, position]);
 
   // 작은 화면에서도 정답을 고르면 설명과 다음 버튼이 보이게 한다. 둘 다 안 들어가면 설명 첫 줄부터 보여준다. '잘 모르겠어요'는 누르면 사라지므로 포커스를 이어 준다.
   const picked = answers[position];
@@ -77,17 +76,27 @@ export function HerfreeCheck() {
     if (document.activeElement === document.body) nextRef.current?.focus({ preventScroll: true });
   }, [picked]);
 
-  const update = (next: Progress) => {
+  const update = (next: CheckProgress) => {
     movedRef.current = true;
-    kept = next;
-    setProgress(kept);
+    keepCheckProgress(next);
   };
-  const move = (to: number) => update({ answers, position: to });
+  // 시작, 완료, 결과는 횟수만 센다. 고른 답, 맞힌 개수, 나온 STEP은 보내지 않는다.
+  const start = () => {
+    captureEvent('test_start');
+    update({ started: true, position: 0, answers: [] });
+  };
+  const move = (to: number) => {
+    if (to === TOTAL) captureEvent('test_result_view');
+    update({ started, answers, position: to });
+  };
   const choose = (value: CheckAnswer) => {
-    if (!picked) update({ position, answers: CHECK_QUESTIONS.map((_, index) => (index === position ? value : answers[index])) });
+    if (picked) return;
+    if (position === TOTAL - 1) captureEvent('test_complete');
+    update({ started, position, answers: CHECK_QUESTIONS.map((_, index) => (index === position ? value : answers[index])) });
   };
 
-  if (position >= TOTAL) return <CheckResult answers={answers} titleRef={titleRef} onRestart={() => update(START)} />;
+  if (!started) return <CheckIntro onStart={start} />;
+  if (isCheckFinished(progress)) return <CheckResult answers={answers} titleRef={titleRef} onRestart={start} />;
 
   const question = CHECK_QUESTIONS[position];
   const correct = question.answer === 'yes' ? YES : NO;
@@ -100,7 +109,7 @@ export function HerfreeCheck() {
             이전
           </button>
         ) : (
-          <span className="text-[14px] text-[#5C645A]">로그인 없이 · 10분</span>
+          <span />
         )}
         <span className="text-[14px] tabular-nums text-[#5C645A]">
           <span className="sr-only">{`${TOTAL}개 중 ${position + 1}번째`}</span>
@@ -178,7 +187,7 @@ export function HerfreeCheck() {
           {position + 1 < TOTAL ? '다음 문제' : '결과 보기'}
         </button>
       ) : null}
-      <p className="mt-6 break-keep text-[12px] leading-[1.6] text-[#666D64]">고른 답은 저장하지 않아요. 창을 닫으면 사라져요.</p>
+      <p className="mt-6 break-keep text-[12px] leading-[1.6] text-[#666D64]">고른 답은 보내지 않아요. 창을 닫으면 사라져요.</p>
     </div>
   );
 }
