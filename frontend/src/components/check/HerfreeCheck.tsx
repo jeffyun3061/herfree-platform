@@ -5,18 +5,13 @@ import { CheckResult } from '@/components/check/CheckResult';
 import { stepPhoto } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { CHECK_ANSWERS, CHECK_QUESTIONS, CHECK_SOURCES, JOURNEY_STEPS, type CheckAnswer } from '@/domain/check/herfreeCheck';
+import { CHECK_START, keepCheckProgress, keptCheckProgress, type CheckProgress } from '@/domain/check/progress';
 import { cn } from '@/lib/cn';
 
 const TOTAL = CHECK_QUESTIONS.length;
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const OPTION = cn('flex items-center justify-center rounded-hf-m border px-4 text-[16px] font-bold leading-[1.5] text-[#1E2621] transition-colors', FOCUS);
 const [YES, NO, UNSURE] = CHECK_ANSWERS;
-
-type Progress = { position: number; answers: (CheckAnswer | undefined)[] };
-const START: Progress = { position: 0, answers: [] };
-
-// 글을 읽고 돌아왔을 때 결과가 남아 있도록 이 창의 메모리에만 둔다. 새로 고치거나 창을 닫으면 사라진다.
-let kept = START;
 
 function AnswerMark({ answer }: { answer: 'yes' | 'no' }) {
   return (
@@ -37,7 +32,7 @@ function Sentences({ text, wrap }: { text: string; wrap: string }) {
 
 /** 오해 퀴즈. 고르면 바로 정답과 설명을 보여주고, 끝나면 먼저 볼 STEP을 알려준다. 답은 저장하거나 보내지 않는다. */
 export function HerfreeCheck() {
-  const [{ position, answers }, setProgress] = useState(kept);
+  const [{ position, answers }, setProgress] = useState(keptCheckProgress);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const movedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -77,17 +72,17 @@ export function HerfreeCheck() {
     if (document.activeElement === document.body) nextRef.current?.focus({ preventScroll: true });
   }, [picked]);
 
-  const update = (next: Progress) => {
+  const update = (next: CheckProgress) => {
     movedRef.current = true;
-    kept = next;
-    setProgress(kept);
+    keepCheckProgress(next);
+    setProgress(next);
   };
   const move = (to: number) => update({ answers, position: to });
   const choose = (value: CheckAnswer) => {
     if (!picked) update({ position, answers: CHECK_QUESTIONS.map((_, index) => (index === position ? value : answers[index])) });
   };
 
-  if (position >= TOTAL) return <CheckResult answers={answers} titleRef={titleRef} onRestart={() => update(START)} />;
+  if (position >= TOTAL) return <CheckResult answers={answers} titleRef={titleRef} onRestart={() => update(CHECK_START)} />;
 
   const question = CHECK_QUESTIONS[position];
   const correct = question.answer === 'yes' ? YES : NO;

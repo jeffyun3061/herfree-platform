@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CHECK_QUESTIONS } from '../src/domain/check/herfreeCheck';
+import { CHECK_QUESTIONS, JOURNEY_STEPS } from '../src/domain/check/herfreeCheck';
 
 const TOTAL = CHECK_QUESTIONS.length;
 const LABEL = { yes: '맞아요', no: '아니에요' } as const;
@@ -191,6 +191,9 @@ test('an article leads to the next step and back through every step read', async
   await page.getByRole('link', { name: '글 읽기' }).click();
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('헤르페스, 내 인생은 끝난 걸까?');
+  // 방금 마친 테스트는 다시 권하지 않고, 결과로 돌아가는 버튼만 둔다.
+  await expect(page.getByRole('link', { name: '테스트 해보기' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '테스트로 돌아가기' })).toBeVisible();
 
   await page.getByRole('link', { name: /STEP 2 헤르페스 제대로 알기/ }).click();
   await expect(title).toHaveText('헤르페스 제대로 알기');
@@ -212,6 +215,31 @@ test('articles open directly, stay out of search, and unknown steps go to the ch
     await page.goto(`/check/read${step}`);
     await expect(page).toHaveURL(/\/check$/);
   }
+});
+
+test('a reader who opens an article first is offered the check, with the next article still open', async ({ page }) => {
+  await guest(page);
+  for (let step = 1; step <= 7; step += 1) {
+    await page.goto(`/check/read?step=${step}&utm_source=naver_kin`);
+    const { title, goal } = JOURNEY_STEPS[step - 1];
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', goal);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await page.request.get(new URL(image!).pathname)).headers()['content-type']).toBe('image/jpeg');
+    const invite = page.getByRole('region', { name: '나에게 필요한 글은 무엇일까요?' });
+    await expect(invite.getByRole('link', { name: '테스트 해보기' })).toHaveAttribute('href', '/check');
+    await expect(page.getByRole('link', { name: '테스트로 돌아가기' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^다음 글/ })).toHaveCount(step < 7 ? 1 : 0);
+    // 안내 바로 아래가 '다음 글'이다. STEP 3처럼 다른 링크가 함께 있어도 사이에 끼지 않는다.
+    if (step < 7) await expect(invite.locator('xpath=following-sibling::*[1]').getByRole('link')).toHaveText(/^다음 글/);
+  }
+  await page.getByRole('link', { name: '테스트 해보기' }).click();
+  await finish(page, numbersOf(1).slice(0, 1));
+  await page.getByRole('link', { name: '글 읽기' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('헤르페스, 내 인생은 끝난 걸까?');
+  await expect(page.getByRole('link', { name: '테스트 해보기' })).toHaveCount(0);
+  await page.getByRole('link', { name: '테스트로 돌아가기' }).click();
+  await expect(page.getByRole('region', { name: '지금 갈 단계' })).toContainText('STEP 1');
 });
 
 test('without columns an article still offers the column list', async ({ page }) => {
