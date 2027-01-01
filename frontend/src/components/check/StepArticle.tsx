@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { StepBackButton, StepColumns } from '@/components/check/StepArticleParts';
+import { StepCheckInvite, StepCheckReturn } from '@/components/check/StepCheckInvite';
 import { StepPhotoCard } from '@/components/check/StepPhoto';
 import { ChevronRightIcon } from '@/components/home/HomeIcons';
 import { JOURNEY_STEPS, stepHref } from '@/domain/check/herfreeCheck';
@@ -21,7 +22,9 @@ function inline(text: string): ReactNode[] {
   });
 }
 
-function PathRow({ state, label, href }: { state: string; label: string; href: string }) {
+type PathItem = { state: string; label: string; href: string };
+
+function PathRow({ state, label, href }: PathItem) {
   return (
     <Link href={href} className={cn('flex min-h-14 items-center gap-3 py-3.5 transition-colors hover:bg-[#F4EEE3]', FOCUS)}>
       <span className="min-w-0 flex-1 break-keep">
@@ -30,6 +33,16 @@ function PathRow({ state, label, href }: { state: string; label: string; href: s
       </span>
       <ChevronRightIcon className="h-4 w-4 shrink-0 text-[#8D8877]" />
     </Link>
+  );
+}
+
+function PathList({ items, className }: { items: PathItem[]; className: string }) {
+  return (
+    <ul className={cn('border-t border-[#CCC3B2]', className)}>
+      {items.map((item) => (
+        <li key={item.state} className="border-b border-[#E2DACB]"><PathRow {...item} /></li>
+      ))}
+    </ul>
   );
 }
 
@@ -72,13 +85,7 @@ function Block({ block }: { block: ArticleBlock }) {
         </div>
       );
     case 'paths':
-      return (
-        <ul className="mt-4 border-t border-[#CCC3B2]">
-          {block.items.map((item) => (
-            <li key={item.state} className="border-b border-[#E2DACB]"><PathRow {...item} /></li>
-          ))}
-        </ul>
-      );
+      return <PathList items={block.items} className="mt-4" />;
     case 'list': {
       const List = block.ordered ? 'ol' : 'ul';
       if (block.items.every(({ label }) => label)) {
@@ -106,10 +113,15 @@ function Block({ block }: { block: ArticleBlock }) {
   }
 }
 
-/** 테스트 결과에서 여는 단계별 글. step은 1부터 7까지다. */
+/** 테스트 결과나 밖에서 온 링크로 여는 단계별 글. step은 1부터 7까지다. */
 export function StepArticle({ step: number }: { step: number }) {
   const step = JOURNEY_STEPS[number - 1];
   const { blocks, references } = STEP_ARTICLES[number - 1];
+  // 테스트 안내는 글이 끝난 자리, '다음 글' 바로 위에 둔다. 마지막 글에는 '다음 글'이 없다.
+  const last = blocks.at(-1);
+  const links = last?.type === 'paths' ? last.items : [];
+  const body = links.length ? blocks.slice(0, -1) : blocks;
+  const others = links.slice(0, -1);
 
   return (
     <article className="hf-page-x pb-10 pt-2 lg:mx-auto lg:max-w-[640px] lg:py-8">
@@ -123,9 +135,12 @@ export function StepArticle({ step: number }: { step: number }) {
       </header>
 
       <div className="mt-8">
-        {blocks.map((block, index) => (
+        {body.map((block, index) => (
           <Block key={index} block={block} />
         ))}
+        {others.length > 0 && <PathList items={others} className="mt-4" />}
+        <StepCheckInvite />
+        {links.length > 0 && <PathList items={links.slice(-1)} className={others.length > 0 ? '-mt-px' : 'mt-4'} />}
       </div>
 
       {step.columns.length > 0 ? <StepColumns numbers={step.columns} /> : null}
@@ -152,9 +167,7 @@ export function StepArticle({ step: number }: { step: number }) {
         </a>
         에 언제든 이야기할 수 있어요. 24시간 열려 있어요.
       </p>
-      <Link href="/check" className={cn('hf-btn hf-btn-light mt-6 flex min-h-12 items-center justify-center rounded-hf-m border border-primary px-4 text-[16px] font-bold text-primary hover:bg-[#F4EEE3]', FOCUS)}>
-        테스트로 돌아가기
-      </Link>
+      <StepCheckReturn />
     </article>
   );
 }
