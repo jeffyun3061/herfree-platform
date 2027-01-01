@@ -24,6 +24,7 @@ import com.herfree.global.util.ClientIpExtractor;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -60,6 +61,11 @@ public class AnalyticsService {
     public static final String JOURNAL_CREATED = "journal_created";
     public static final String PASSWORD_RESET_REQUESTED = "password_reset_requested";
     public static final String ADMIN_ACTION = "admin_action";
+    public static final String TEST_INTRO_VIEW = "test_intro_view";
+    public static final String TEST_START = "test_start";
+    public static final String TEST_COMPLETE = "test_complete";
+    public static final String TEST_RESULT_VIEW = "test_result_view";
+    public static final String RECOVERY_GUIDE_CLICK = "recovery_guide_click";
 
     // 허용 목록 밖 이벤트는 저장하지 않는다. 프론트 버그나 임의 호출로 로그 스키마가 오염되는 것을 막기 위함이다.
     private static final Set<String> ALLOWED_EVENTS = Set.of(
@@ -77,7 +83,22 @@ public class AnalyticsService {
             POST_CREATED,
             JOURNAL_CREATED,
             PASSWORD_RESET_REQUESTED,
-            ADMIN_ACTION
+            ADMIN_ACTION,
+            TEST_INTRO_VIEW,
+            TEST_START,
+            TEST_COMPLETE,
+            TEST_RESULT_VIEW,
+            RECOVERY_GUIDE_CLICK
+    );
+
+    // 이해 테스트는 횟수만 센다. 회원은 물론 다른 이벤트와 이어 볼 수 있는 세션·IP·User-Agent 해시도 남기지 않는다.
+    // 관리자 화면에는 이 순서대로 보인다.
+    private static final List<String> COUNT_ONLY_EVENTS = List.of(
+            TEST_INTRO_VIEW,
+            TEST_START,
+            TEST_COMPLETE,
+            TEST_RESULT_VIEW,
+            RECOVERY_GUIDE_CLICK
     );
 
     private final AppEventLogRepository eventLogRepository;
@@ -127,7 +148,8 @@ public class AnalyticsService {
         Instant sevenDaysAgo = Instant.now().minus(7, ChronoUnit.DAYS);
         Instant todayStart = AppTimeZone.startOfTodayKst();
 
-        var topEvents = eventLogRepository.countByEventNameSince(sevenDaysAgo).stream()
+        var eventCounts = eventLogRepository.countByEventNameSince(sevenDaysAgo);
+        var topEvents = eventCounts.stream()
                 .limit(8)
                 .map(row -> new EventCountResponse(row.getEventName(), row.getCount()))
                 .toList();
@@ -145,8 +167,18 @@ public class AnalyticsService {
                 videoRepository.count(),
                 eventLogRepository.countByOccurredAtAfter(todayStart),
                 eventLogRepository.countByOccurredAtAfter(sevenDaysAgo),
-                topEvents
+                topEvents,
+                COUNT_ONLY_EVENTS.stream()
+                        .map(name -> new EventCountResponse(name, countOf(eventCounts, name)))
+                        .toList()
         );
+    }
+
+    private static long countOf(List<AppEventLogRepository.EventCountRow> rows, String eventName) {
+        return rows.stream()
+                .filter(row -> eventName.equals(row.getEventName()))
+                .mapToLong(AppEventLogRepository.EventCountRow::getCount)
+                .sum();
     }
 
     private void recordEvent(
@@ -158,6 +190,15 @@ public class AnalyticsService {
             HttpServletRequest httpRequest
     ) {
         if (!ALLOWED_EVENTS.contains(eventName)) {
+            return;
+        }
+
+        if (COUNT_ONLY_EVENTS.contains(eventName)) {
+            eventLogRepository.save(AppEventLog.builder()
+                    .eventName(eventName)
+                    .source(source)
+                    .route(sanitizeRoute(route))
+                    .build());
             return;
         }
 

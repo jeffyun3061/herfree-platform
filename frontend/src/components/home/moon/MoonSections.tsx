@@ -31,7 +31,7 @@ export function MoonCheckAndNotice() {
       <section aria-label="헤르페스 이해 테스트" className={styles.check}>
         <img src={buildPublicPath('images/home/check-hills.webp')} alt="" loading="lazy" width={960} height={960} />
         <h2><span>헤르페스,</span> <span>언제쯤 괜찮아질까?</span></h2>
-        <p><span>검색할수록 불안했다면,</span> <span>10분만 풀어봐요</span></p>
+        <p><span>검색할수록 불안했다면,</span> <span>약 3분만 풀어봐요</span></p>
         <Link href="/check" className={styles.cta}>
           테스트 해보기
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>

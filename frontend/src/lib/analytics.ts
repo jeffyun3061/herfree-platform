@@ -15,7 +15,21 @@ export type AnalyticsEventName =
   | 'post_created'
   | 'journal_created'
   | 'password_reset_requested'
-  | 'admin_action';
+  | 'admin_action'
+  | 'test_intro_view'
+  | 'test_start'
+  | 'test_complete'
+  | 'test_result_view'
+  | 'recovery_guide_click';
+
+/** 횟수만 세는 이벤트. 세션 ID를 붙이지 않고 외부 분석 도구에도 보내지 않는다. 회원 연결은 서버가 끊는다. */
+const COUNT_ONLY_EVENTS: readonly AnalyticsEventName[] = [
+  'test_intro_view',
+  'test_start',
+  'test_complete',
+  'test_result_view',
+  'recovery_guide_click',
+];
 
 const SESSION_KEY = 'herfree_analytics_session';
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
@@ -45,7 +59,7 @@ function currentRoute(): string {
   return window.location.pathname;
 }
 
-async function sendBackendEvent(eventName: AnalyticsEventName, route: string, sessionId: string) {
+async function sendBackendEvent(eventName: AnalyticsEventName, route: string, sessionId?: string) {
   await fetch('/api/events', {
     method: 'POST',
     headers: {
@@ -81,6 +95,10 @@ export function captureEvent(eventName: AnalyticsEventName, route = currentRoute
   if (!canTrack()) return;
 
   try {
+    if (COUNT_ONLY_EVENTS.includes(eventName)) {
+      void sendBackendEvent(eventName, route).catch(() => undefined);
+      return;
+    }
     const sessionId = getSessionId();
     void sendBackendEvent(eventName, route, sessionId).catch(() => undefined);
     void sendPostHogEvent(eventName, route, sessionId).catch(() => undefined);

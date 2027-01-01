@@ -4,9 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.herfree.domain.analytics.dto.request.EventLogRequest;
+import com.herfree.domain.analytics.dto.response.AdminStatsResponse;
+import com.herfree.domain.analytics.dto.response.EventCountResponse;
 import com.herfree.domain.analytics.entity.AppEventLog;
 import com.herfree.domain.analytics.repository.AppEventLogRepository;
 import com.herfree.domain.comment.repository.CommentRepository;
@@ -18,6 +22,8 @@ import com.herfree.domain.video.repository.VideoRepository;
 import com.herfree.domain.journal.repository.JournalRecordRepository;
 import com.herfree.global.util.ClientIpExtractor;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -98,6 +104,64 @@ class AnalyticsServiceTest {
         assertThat(saved.getSessionHash()).isNotBlank().isNotEqualTo("session-raw");
         assertThat(saved.getIpHash()).isNotBlank().isNotEqualTo("203.0.113.10");
         assertThat(saved.getUserAgentHash()).isNotBlank().isNotEqualTo("Browser/1.0");
+    }
+
+    @Test
+    void recordFrontendEvent_countsCheckWithoutAnyLinkToTheMember() {
+        HttpServletRequest request = org.mockito.Mockito.mock(HttpServletRequest.class);
+        ArgumentCaptor<AppEventLog> captor = ArgumentCaptor.forClass(AppEventLog.class);
+
+        String[] events = {"test_intro_view", "test_start", "test_complete", "test_result_view", "recovery_guide_click"};
+        for (String event : events) {
+            analyticsService.recordFrontendEvent(new EventLogRequest(event, "/check?step=3", "session-raw"), 42L, request);
+        }
+
+        verify(eventLogRepository, times(events.length)).save(captor.capture());
+        assertThat(captor.getAllValues()).extracting(AppEventLog::getEventName)
+                .containsExactly(events);
+        assertThat(captor.getAllValues()).allSatisfy(saved -> {
+            assertThat(saved.getRoute()).isEqualTo("/check");
+            assertThat(saved.getUser()).isNull();
+            assertThat(saved.getSessionHash()).isNull();
+            assertThat(saved.getIpHash()).isNull();
+            assertThat(saved.getUserAgentHash()).isNull();
+        });
+        verifyNoInteractions(userRepository, clientIpExtractor, request);
+    }
+
+    @Test
+    void getAdminStats_reportsCheckCountsEvenOutsideTheTopEvents() {
+        List<AppEventLogRepository.EventCountRow> rows = new ArrayList<>();
+        for (int index = 0; index < 8; index++) {
+            rows.add(row("event_" + index, 100 - index));
+        }
+        rows.add(row(AnalyticsService.TEST_START, 7));
+        rows.add(row(AnalyticsService.TEST_COMPLETE, 3));
+        given(eventLogRepository.countByEventNameSince(any())).willReturn(rows);
+
+        AdminStatsResponse stats = analyticsService.getAdminStats();
+
+        assertThat(stats.topEvents7d()).hasSize(8);
+        assertThat(stats.checkEvents7d()).containsExactly(
+                new EventCountResponse("test_intro_view", 0),
+                new EventCountResponse("test_start", 7),
+                new EventCountResponse("test_complete", 3),
+                new EventCountResponse("test_result_view", 0),
+                new EventCountResponse("recovery_guide_click", 0));
+    }
+
+    private static AppEventLogRepository.EventCountRow row(String eventName, long count) {
+        return new AppEventLogRepository.EventCountRow() {
+            @Override
+            public String getEventName() {
+                return eventName;
+            }
+
+            @Override
+            public long getCount() {
+                return count;
+            }
+        };
     }
 
     @Test

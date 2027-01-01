@@ -6,6 +6,7 @@ const LABEL = { yes: '맞아요', no: '아니에요' } as const;
 /** 각 STEP의 문제 번호(1부터). */
 const numbersOf = (step: number) => CHECK_QUESTIONS.flatMap((question, index) => (question.step === step ? [index + 1] : []));
 const at = (page: Page, position: number) => expect(page.getByText(`${position} / ${TOTAL}`, { exact: true })).toBeVisible();
+const begin = (page: Page) => page.getByRole('button', { name: '테스트 시작하기' }).click();
 const goOn = (page: Page, position: number) => page.getByRole('button', { name: position < TOTAL ? '다음 문제' : '결과 보기' }).click();
 
 const COLUMNS = ['#0 괜찮아지기까지', '#1 고지, 언제 말하는 게 맞을까', '#2 라이신', '#3 처음 들었던 날', '#4 왜 끝없이 재발하는가', '#5 기록으로', '#6 전조 증상', '#7 왜 나만', '#8 잠', '#9 운동', '#10 초콜릿'].map(
@@ -38,6 +39,13 @@ test('a guest can take the check without logging in and gets a place to start', 
   await page.goto('/');
   await page.getByRole('region', { name: '헤르페스 이해 테스트' }).getByRole('link').click();
   await expect(page).toHaveURL(/\/check$/);
+
+  // 첫 문제 앞에 안내 화면이 있고, 시작 버튼 하나로 바로 1번 문제로 간다.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('헤르페스, 언제쯤 괜찮아질까?');
+  await expect(page.getByText('로그인 없이 참여 가능')).toBeVisible();
+  await expect(page.getByRole('button', { name: '테스트 시작하기' })).toBeInViewport({ ratio: 1 });
+  await begin(page);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
   // 고르면 바로 정답과 설명이 나오고, 본 뒤에는 답을 바꿀 수 없다.
   await at(page, 1);
@@ -92,7 +100,8 @@ test('a guest can take the check without logging in and gets a place to start', 
   await expect(page).toHaveURL(/\/check$/);
   // 방문 기록에는 주소만 남고, 고른 답과 갈 단계는 나가지 않는다.
   expect(sent.filter((line) => /unsure|"(yes|no)"/.test(decodeURIComponent(line)))).toEqual([]);
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toMatch(/unsure|"(yes|no)"/);
+  // 새로 고쳐도 이어지도록 이 탭에만 두고, 탭을 닫아도 남는 곳에는 두지 않는다.
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toMatch(/unsure|"(yes|no)"/);
 
   // 글을 열어도 방문 통계에는 어느 단계인지 남지 않는다.
   await first.getByRole('link', { name: '글 읽기' }).click();
@@ -110,7 +119,13 @@ test('every question and its answer fit every width', async ({ page }) => {
   for (const width of [320, 390, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/check');
+    // 앞 너비에서 마친 결과가 이 탭에 남아 있으니 지우고 안내 화면부터 본다.
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await expect(page.getByRole('button', { name: '테스트 시작하기' })).toBeInViewport({ ratio: 1 });
+    expect(await fits(), `${width}px 안내`).toBe(true);
+    await begin(page);
     for (let position = 1; position <= TOTAL; position += 1) {
       await at(page, position);
       await page.getByRole('button', { name: '잘 모르겠어요' }).click();
@@ -125,6 +140,11 @@ test('every question and its answer fit every width', async ({ page }) => {
 
 /** missed 번호만 모른다고 하고 나머지는 모두 맞힌다. */
 async function finish(page: Page, missed: number[]) {
+  await begin(page);
+  await answerAll(page, missed);
+}
+
+async function answerAll(page: Page, missed: number[]) {
   for (let position = 1; position <= TOTAL; position += 1) {
     await at(page, position);
     await page.getByRole('button', { name: missed.includes(position) ? '잘 모르겠어요' : LABEL[CHECK_QUESTIONS[position - 1].answer] }).click();
@@ -210,7 +230,7 @@ test('articles open directly, stay out of search, and unknown steps go to the ch
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('나를 되찾기');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await page.getByRole('button', { name: '뒤로' }).click();
-  await expect(page.getByText(`1 / ${TOTAL}`, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '테스트 시작하기' })).toBeVisible();
   for (const step of ['', '?step=0', '?step=8']) {
     await page.goto(`/check/read${step}`);
     await expect(page).toHaveURL(/\/check$/);
@@ -283,4 +303,89 @@ test('sharing sends only the address of the check, never the answers', async ({ 
   });
   await page.getByRole('button', { name: '테스트 공유하기' }).click();
   await expect(page.getByText('링크를 복사했어요. 보낼 곳에 붙여넣으세요.')).toBeVisible();
+});
+
+test('a refresh keeps the answers, the result and the way back from an article', async ({ page }) => {
+  await guest(page);
+  await page.goto('/check');
+  await begin(page);
+  await page.getByRole('button', { name: '맞아요' }).click();
+  await goOn(page, 1);
+  await page.getByRole('button', { name: '맞아요' }).click();
+  await page.reload();
+  // 2번에서 고른 답과 설명이 그대로고, 앞 문제도 남아 있다.
+  await at(page, 2);
+  await expect(page.getByRole('status')).toContainText('맞았어요');
+  await page.getByRole('button', { name: '이전' }).click();
+  await expect(page.getByRole('status')).toContainText('많이들 헷갈려요');
+  await goOn(page, 1);
+  await goOn(page, 2);
+  for (let position = 3; position <= TOTAL; position += 1) {
+    await at(page, position);
+    await page.getByRole('button', { name: '잘 모르겠어요' }).click();
+    await goOn(page, position);
+  }
+  await page.reload();
+  await expect(page.getByRole('region', { name: '지금 갈 단계' })).toContainText('STEP 3');
+  await page.getByRole('link', { name: '글 읽기' }).click();
+  await expect(page).toHaveURL(/step=3/);
+  await page.reload();
+  await expect(page.getByRole('link', { name: '테스트로 돌아가기' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '테스트 해보기' })).toHaveCount(0);
+
+  // 알아볼 수 없는 값이 들어 있으면 안내 화면부터 다시 시작한다.
+  for (const saved of ['{', '{"started":true,"position":5,"answers":["yes"]}', '{"started":true,"position":99,"answers":[]}']) {
+    await page.evaluate((value) => sessionStorage.setItem('herfree_check', value), saved);
+    await page.goto('/check');
+    await expect(page.getByRole('button', { name: '테스트 시작하기' })).toBeVisible();
+  }
+});
+
+test('counts each stage once, without the answers or a session ID', async ({ page }) => {
+  await guest(page);
+  const counted: { eventName: string }[] = [];
+  page.on('request', (request) => {
+    const body = request.postData() ?? '';
+    if (/"(test_|recovery_)/.test(body)) counted.push(JSON.parse(body));
+  });
+  const names = () => counted.map(({ eventName }) => eventName);
+  const RUN = ['test_start', 'test_complete', 'test_result_view'];
+
+  await page.goto('/check');
+  await expect.poll(names).toEqual(['test_intro_view']);
+  await begin(page);
+  await page.getByRole('button', { name: '맞아요' }).click();
+  await goOn(page, 1);
+  // 앞 문제로 돌아가거나 새로 고쳐도 다시 세지 않는다.
+  await page.getByRole('button', { name: '이전' }).click();
+  await at(page, 1);
+  await page.reload();
+  await goOn(page, 1);
+  for (let position = 2; position <= TOTAL; position += 1) {
+    await at(page, position);
+    if (position === TOTAL) expect(names()).toEqual(['test_intro_view', 'test_start']);
+    await page.getByRole('button', { name: '잘 모르겠어요' }).click();
+    if (position === TOTAL) await expect.poll(names).toEqual(['test_intro_view', 'test_start', 'test_complete']);
+    await goOn(page, position);
+  }
+  await expect.poll(names).toEqual(['test_intro_view', ...RUN]);
+
+  // 글을 열면 한 번 세고, 돌아온 결과 화면은 다시 세지 않는다.
+  const result = page.getByRole('region', { name: '지금 갈 단계' });
+  await result.getByRole('link', { name: '글 읽기' }).click();
+  await expect(page).toHaveURL(/\/check\/read/);
+  await page.goBack();
+  await expect(result).toBeVisible();
+  await page.reload();
+  await expect(result).toBeVisible();
+  const once = ['test_intro_view', ...RUN, 'recovery_guide_click'];
+  expect(names()).toEqual(once);
+
+  // 다시 해보기는 안내 없이 1번부터 시작하고 새로 센다.
+  await page.getByRole('button', { name: '다시 해보기' }).click();
+  await answerAll(page, []);
+  await expect.poll(names).toEqual([...once, ...RUN]);
+
+  // 보내는 것은 이름과 주소뿐이다. 답, 점수, STEP, 세션 ID는 없다.
+  for (const sent of counted) expect(sent).toEqual({ eventName: sent.eventName, route: '/check' });
 });

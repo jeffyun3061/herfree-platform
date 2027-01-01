@@ -11,7 +11,8 @@ async function fixture(page: Page, role: string, stale = false, verified = true)
         queues: [{ boardType: 'INQUIRY', pending: 4, overdue: 2, oldest: new Date(Date.now() - 48 * 3600000).toISOString() }],
         oldestTasks: [{ id: 41, boardType: 'INQUIRY', createdAt: new Date(Date.now() - 48 * 3600000).toISOString() }] }
       : url.pathname === '/api/admin/stats/overview' ? { totalUsers: 60, newUsers7d: 2, activePosts: 120, newPosts7d: 5,
-        activeComments: 30, pendingReports: 3, journalRecords: 12, journalRecords7d: 1, contents: 4, videos: 2, eventsToday: 10, events7d: 30, topEvents7d: [] }
+        activeComments: 30, pendingReports: 3, journalRecords: 12, journalRecords7d: 1, contents: 4, videos: 2, eventsToday: 10, events7d: 30, topEvents7d: [],
+        checkEvents7d: [['test_intro_view', 9], ['test_start', 7], ['test_complete', 3], ['test_result_view', 3], ['recovery_guide_click', 2]].map(([eventName, count]) => ({ eventName, count })) }
       : url.pathname === '/api/admin/audit/actions' ? { content: [{ id: 1, actorId: 7, method: 'PATCH', path: '/api/admin/users/8/status', status: 200, requestId: 'fixture-action-1', at: now }], hasNext: false, page: 0 }
       : url.pathname === '/api/admin/audit/members' ? { content: [{ id: 1, actorId: 7, targetUserId: 8, action: 'STATUS_CHANGE', previousRole: null, newRole: null, previousStatus: 'ACTIVE', newStatus: 'SUSPENDED', at: now }], hasNext: false, page: 0 }
       : url.pathname === '/api/admin/developer/overview' ? { sampledAt: now, environment: 'staging', image: 'fixture-image@sha256:' + 'a'.repeat(64), uptimeSeconds: 3660, heapUsedBytes: 104857600, heapMaxBytes: 402653184,
@@ -33,6 +34,7 @@ test.describe('operations dashboards', () => {
     await expect(page.getByRole('heading', { name: '먼저 처리할 일' })).toBeVisible();
     await expect(page.getByRole('link', { name: /상담문의.*4건 미답변/ })).toHaveAttribute('href', '/consult?status=pending');
     await expect(page.getByRole('link', { name: /운영 문의\(이전\) #41/ })).toHaveAttribute('href', '/community/posts/41');
+    await expect(page.getByRole('region', { name: '이해 테스트' }).locator('dl > div')).toHaveText(['테스트 안내 화면 봄9', '테스트 시작7', '21문항 완료3', '결과 화면 봄3', '회복 가이드 열람2']);
     expect(await page.locator('#admin-tab-select option[value="developer"]').count()).toBe(0);
     await fits(page); await page.screenshot({ path: info.outputPath('operator-tasks.png'), fullPage: true });
     await page.getByLabel('관리 메뉴').selectOption('audit');

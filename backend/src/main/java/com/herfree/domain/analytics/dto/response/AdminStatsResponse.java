@@ -15,6 +15,7 @@ public record AdminStatsResponse(
         long videos,
         long eventsToday,
         long events7d,
-        List<EventCountResponse> topEvents7d
+        List<EventCountResponse> topEvents7d,
+        List<EventCountResponse> checkEvents7d
 ) {
 }
